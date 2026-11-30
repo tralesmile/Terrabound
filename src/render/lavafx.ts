@@ -98,3 +98,13 @@ export function narrowEdges(ay: number, time: number, width: number): [number, n
   const [l, r] = fallEdges(ay, time);
   return [Math.min(l, max), Math.min(r, max)];
 }
+
+/**
+ * The cooled crust rim where a magma cell meets anything that is not magma: how deep (1-3 art px) the
+ * dark edge reaches at art position `along` the edge. Lumpy and slow-creeping, so a lone cell reads as
+ * a pocket of molten rock instead of a flat orange square.
+ */
+export function crustRim(along: number, time: number): number {
+  const v = Math.sin(along * 0.9 + time * 0.5) + Math.sin(along * 0.37 - time * 0.31 + 2);
+  return v > 0.9 ? 3 : v > -0.4 ? 2 : 1;
+}

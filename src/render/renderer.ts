@@ -9,7 +9,7 @@ import { coneCrater, lavafallSpan } from '../sim/structures';
 import { apronLights, bayArc, chargeMotes, dockCable } from './bayfx';
 import { APRON_FROM, APRON_TO, VEHICLES as GARAGE_VEHICLES, bayAt } from '../sim/garage';
 import { magnetTint, pullBeads, pulledDrops } from './magnetfx';
-import { FALL_W, LAVA_BLOCK, SHIMMER_ROW, SHIMMER_ROWS, fallShade, lavaDepthShade, lavaShade, shimmerRuns, shimmerShift, narrowEdges } from './lavafx';
+import { FALL_W, LAVA_BLOCK, crustRim, SHIMMER_ROW, SHIMMER_ROWS, fallShade, lavaDepthShade, lavaShade, shimmerRuns, shimmerShift, narrowEdges } from './lavafx';
 import { acidBubble, causticDapples, depthRamp, liquidFalling, splashDrops, streamGap, streamLanding, streamWidth, surfaceGlint, waveOffsets, underwaterLook } from './liquidfx';
 import { cropAt, isCropTile, isWatered } from '../sim/farming';
 import { cropSway, drawCropTile, ripeSparkle, sprinklerDrops } from './crops';
@@ -2216,6 +2216,7 @@ export class Renderer {
     this.liquidShown = 0;
     this.splashes.length = 0;
     this.lavaShown = 0;
+    this.lavaRims = 0;
     this.lavaStreams = 0;
     this.shimmerCells.length = 0;
     this.apronShown = 0;
@@ -3010,8 +3011,9 @@ export class Renderer {
     const shade = lavaDepthShade(depth);
     if (shade > 0) {
       ctx.fillStyle = `rgba(70,0,0,${shade})`;
-      ctx.fillRect(dx, dy, ts, ts);
+      ctx.fillRect(dx, dy + topPx * u, ts, (16 - topPx) * u);
     }
+    this.drawCrustRim(ctx, world, tx, ty, dx, dy, topPx, u, time);
     if (!surface) return;
     const above = world.get(tx, ty - 1);
     // Rolling crest at the real level: the bright surface line rises and falls a pixel.
@@ -3046,6 +3048,33 @@ export class Renderer {
     if (e) {
       ctx.fillStyle = `rgba(255,190,80,${e.a})`;
       ctx.fillRect(dx + e.dx * ts, dy - e.up * ts, u * 1.5, u * 1.5);
+    }
+  }
+
+  /** Magma rim cells drawn last frame (e2e). */
+  lavaRims = 0;
+
+  /**
+   * Where molten rock meets stone or air at its sides or floor: a lumpy dark crust with a hot line just
+   * inside it, and a soft spill of light beyond, so lone cells stop reading as flat orange squares.
+   */
+  private drawCrustRim(ctx: CanvasRenderingContext2D, world: Game['world'], tx: number, ty: number, dx: number, dy: number, topPx: number, u: number, time: number): void {
+    // side: neighbour offset; the edge runs along y for the walls and along x for the floor.
+    for (const [ox, oy] of [[-1, 0], [1, 0], [0, 1]] as const) {
+      if (world.get(tx + ox, ty + oy) === T.MAGMA) continue;
+      this.lavaRims++;
+      for (let k = oy ? 0 : topPx; k < 16; k += LAVA_BLOCK) {
+        const len = Math.min(LAVA_BLOCK, 16 - k);
+        const d = crustRim((oy ? tx : ty) * 16 + k + ox * 31, time);
+        for (const [from, deep, colour] of [[0, d, '#5a1408'], [d, 1, '#ffb040']] as const) {
+          ctx.fillStyle = colour;
+          if (oy) ctx.fillRect(dx + k * u, dy + (16 - from - deep) * u, len * u, deep * u);
+          else ctx.fillRect(dx + (ox < 0 ? from : 16 - from - deep) * u, dy + k * u, deep * u, len * u);
+        }
+      }
+      ctx.fillStyle = 'rgba(255,110,30,0.13)';
+      if (oy) ctx.fillRect(dx, dy + 16 * u, 16 * u, 3 * u);
+      else ctx.fillRect(dx + (ox < 0 ? -3 : 16) * u, dy + topPx * u, 3 * u, (16 - topPx) * u);
     }
   }
 

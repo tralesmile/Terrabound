@@ -3406,6 +3406,8 @@ try {
       await page.waitForTimeout(450);
       const b = await page.screenshot({ clip });
       check('magma surface animates between frames', !a.equals(b), JSON.stringify(cell));
+      const rims = await page.evaluate(() => window.__terrabound.renderer.lavaRims);
+      check('exposed magma edges wear a cooled crust rim', rims > 0, String(rims));
       await page.screenshot({ path: path.join(out, '27b2-magma-close.png') });
     }
     // Pouring lava (frozen mid-fall) is a streaked ribbon, not a flat orange bar.
