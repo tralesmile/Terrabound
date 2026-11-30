@@ -14,6 +14,7 @@ import { HIT_FEEL, type HitClass } from './hitfeel';
 import { drillNeeded } from './drilltier';
 import { assistDig } from './digassist';
 import { ambushHarmless, ceilingPerch } from './ambush';
+import { leapHarmless } from './leaper';
 import { eliteEligible, eliteLoot, makeElite, rollElite, type EliteMod } from './elite';
 import { NEST, stepNest } from './nest';
 import { MIMIC, mimicHarmless, mimicHidden, openMimic } from './mimic';
@@ -279,6 +280,7 @@ export type GameEvent =
   | { t: 'beamfire'; x: number; y: number; tx: number; ty: number; hit: boolean }
   | { t: 'fuselit'; x: number; y: number }
   | { t: 'lurkwake'; x: number; y: number }
+  | { t: 'leapcoil'; x: number; y: number }
   | { t: 'mimicopen'; x: number; y: number }
   | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; x: number; y: number }
   | { t: 'nestswell'; x: number; y: number }
@@ -2738,6 +2740,10 @@ export class Game {
         e.woke = false;
         this.emit({ t: 'lurkwake', x: e.x, y: e.y - ENEMIES[e.kind].h });
       }
+      if (e.coiled) {
+        e.coiled = false;
+        this.emit({ t: 'leapcoil', x: e.x, y: e.y });
+      }
       if (e.unmasked) {
         e.unmasked = false;
         this.emit({ t: 'mimicopen', x: e.x, y: e.y - ENEMIES[e.kind].h });
@@ -2749,7 +2755,7 @@ export class Game {
       if (e.fired) this.resolveBeam(e, atBase);
       if (e.burst && e.hp > 0) this.resolveFuse(e, atBase);
       // A borer in the rock cannot bite; a tick only hurts with its blast.
-      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && ENEMIES[e.kind].contact > 0;
+      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && !(ENEMIES[e.kind].leap && leapHarmless(e)) && ENEMIES[e.kind].contact > 0;
       if (bites && !atBase && this.iframes === 0 && enemyOverlapsBox(e, b.x, b.y, HALF_W, BODY_H) && e.teach) {
         // A teacher's first touch shows the move without the damage, then it fights for real.
         this.teachTouch(e);

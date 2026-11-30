@@ -129,6 +129,17 @@ export function drawDropWarning(ctx: CanvasRenderingContext2D, x: number, roofY:
   ctx.globalAlpha = 1;
 }
 
+/** The pounce's landing spot: the same tightening amber floor mark as a roof drop (docs/ART.md). */
+export function drawLandingMark(ctx: CanvasRenderingContext2D, x: number, floorY: number, s: number, k: number): void {
+  const half = (13 - 6 * k) * s;
+  ctx.globalAlpha = 0.5 + 0.4 * k;
+  ctx.fillStyle = '#ffb02a';
+  ctx.fillRect(Math.round(x - half), Math.round(floorY - s), Math.round(half * 2), Math.max(1, Math.round(s)));
+  ctx.fillRect(Math.round(x - half), Math.round(floorY - 4 * s), Math.round(s * 1.5), Math.round(3 * s));
+  ctx.fillRect(Math.round(x + half - s * 1.5), Math.round(floorY - 4 * s), Math.round(s * 1.5), Math.round(3 * s));
+  ctx.globalAlpha = 1;
+}
+
 /** Dazed after a drop: little stars circling overhead say "hit me now". */
 export function drawDaze(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, t: number): void {
   ctx.fillStyle = '#ffe14a';

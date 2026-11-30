@@ -830,6 +830,22 @@ const HULK_BODY = [
 ];
 export const HULK_ROWS: string[][] = LEGS2('oddco oCo  oddco', ' oddcooCo  odcco').map((l) => [...HULK_BODY, l[0], 'oooo  ooo  ooooo']);
 
+/** Piston leaper: a plated body slung low between two tall folded spring legs. 16x11. */
+const LEAPER_BODY = [
+  '   oo',
+  '  ohho   ooooo',
+  '  ohHo oodddcoo',
+  '  oHhoodcccccceo',
+  '  ohHocccccccEeo',
+  '  oHhoCCCCCCCCoo',
+  ' ohHoooooooooo',
+  ' oHhoo  oHo',
+];
+export const LEAPER_ROWS: string[][] = [
+  [...LEAPER_BODY, '  ohHo   ohHo', '   oHho   oHho', '  oooooo oooooo'],
+  [...LEAPER_BODY, '  oHhoo  oHho', '   ohHo   ohHo', '  oooooo oooooo'],
+];
+
 const FLYER_BODY = ['  oooommoooo', '    ommMmmo', '    omeemmo', '    ommmmmo', '     oooooo', '      oo'];
 const ROTORS = ['wwwwwo    owwwww', '  wwwo    owww', '     o    o'];
 /** Drone wisp: rotor spins over 3 frames; the eye blinks via a remap at draw time. 16x7. */
@@ -1176,7 +1192,7 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat';
+export type EnemySpriteKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
@@ -1191,6 +1207,7 @@ export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: numb
   bulwark: { rows: BULWARK_ROWS, fps: 8 },
   lurker: { rows: LURKER_ROWS, fps: 5 },
   mimic: { rows: MIMIC_ROWS, fps: 8 },
+  leaper: { rows: LEAPER_ROWS, fps: 6 },
   nest: { rows: NEST_ROWS, fps: 1 },
   gnat: { rows: GNAT_ROWS, fps: 18 },
 };
@@ -1488,6 +1505,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   sentry: { sprite: 'sentry', remap: { c: '#2a3a52', h: '#cfd8ea', H: '#7a86a6', e: '#ff3a5a', E: '#ffd0d8' }, size: 1.05, burst: '#ff6a80' },
   bulwark: { sprite: 'bulwark', remap: { c: '#6a7a52', C: '#3a4630', d: '#a8ba84', h: '#e6eefc', H: '#8fa0c4', e: '#ffd24a', E: '#fff2b0' }, size: 1.15, burst: '#c0d09a' },
   lurker: { sprite: 'lurker', remap: { c: '#6a4a72', C: '#3a2842', d: '#a884b4', h: '#e8dcc0', e: '#c8ff4a', E: '#f2ffc0' }, size: 1.1, burst: '#b48ac8' },
+  leaper: { sprite: 'leaper', remap: { c: '#b8862e', C: '#6e4a18', d: '#f0c868', h: '#dfe6f4', H: '#8a94ac', e: '#ff5a3a', E: '#ffd0b0' }, size: 1.15, burst: '#e0b050' },
   mimic: { sprite: 'mimic', remap: { c: '#a8742e', C: '#6a461c', d: '#e0b060', h: '#fff6e0', H: '#ffd75a', m: '#d8486a', e: '#ff4a3a', E: '#ffd0b0' }, size: 1.2, burst: '#e0b060' },
   nest: { sprite: 'nest', remap: { c: '#8a4a30', C: '#4e2618', d: '#c07a4a', v: '#c8e06a', V: '#f0ffb0', e: '#9aff3a', E: '#e8ffc0' }, size: 1.3, burst: '#c8e06a' },
   gnat: { sprite: 'gnat', remap: { c: '#a85a34', w: '#e8f0c8', e: '#9aff3a' }, size: 1, burst: '#c8e06a' },
@@ -1611,6 +1629,7 @@ export function drawGallery(canvas: HTMLCanvasElement): void {
   // Nest and gnat under them, right of the terrain sample (the row above is full).
   drawEnemySprite(ctx, 'nest', 940, 470, z, 1, 0.4, false);
   drawEnemySprite(ctx, 'gnat', 1030, 470, z, 1, 0.4, false);
+  drawEnemySprite(ctx, 'leaper', 960, 570, z, 1, 0.4, false);
   // Field drones for every job (eye band in the job colour), to the right of the player frames.
   const DRONE_COLS: Record<string, string> = { miner: '#ffb03a', guard: '#ff5a6a', hauler: '#7dff9a', repair: '#5affd8', home: '#8a90a2' };
   let dxg = 620;

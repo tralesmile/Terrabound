@@ -755,6 +755,58 @@ try {
     check('the second enemy wave shows glowing eyes, a dust mound, an aim line, a blast ring and a roof lurker warning in the dark', wave.signs >= 4 && wave.eyes >= 1, JSON.stringify(wave));
     check('creatures in a dim cave near the lamp get a rim light', wave.rimmed >= 1, JSON.stringify(wave));
   }
+  // The piston leaper: it winds down with the amber landing mark showing, pounces, then sits dazed.
+  {
+    const posed = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.hitStop = 30;
+      g.enemies = [{ id: 71, kind: 'leaper', x: bx + 5.5, y: by, vx: 0, vy: 0, hp: 22, dir: -1, iframes: 0, age: 1, phase: 0, crouchT: 0.45, leapX: bx + 0.5, leapY: by }];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 450));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      window.__leapKeep = keep;
+      return { signs: renderer.foeSigns.signs };
+    });
+    await page.screenshot({ path: path.join(out, '05k-leaper-windup.png') });
+    const landed = await page.evaluate(async () => {
+      const g = window.__terrabound.game;
+      g.hitStop = 0;
+      let dazed = false;
+      for (let i = 0; i < 40 && !dazed; i++) {
+        await new Promise((r) => setTimeout(r, 40));
+        dazed = (g.enemies[0]?.stunT ?? 0) > 0;
+      }
+      g.hitStop = 30;
+      await new Promise((r) => setTimeout(r, 80));
+      return { dazed };
+    });
+    await page.screenshot({ path: path.join(out, '05l-leaper-dazed.png') });
+    await page.evaluate(() => {
+      const g = window.__terrabound.game;
+      const k = window.__leapKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vx = g.body.vy = 0;
+      g.hp = k.hp;
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+    check('a winding leaper marks its landing spot, pounces and lands dazed', posed.signs >= 1 && landed.dazed, JSON.stringify({ ...posed, ...landed }));
+  }
   // The mimic chest: beside a real chest it gives itself away by its lid, then springs open.
   {
     const posed = await page.evaluate(async () => {
@@ -984,15 +1036,18 @@ try {
   await page.screenshot({ path: path.join(out, '06b-kill-burst.png') });
   check('enemy kill shatters into debris', killed && burst.p >= 15 && burst.r >= 1, JSON.stringify(burst));
   // Crafting and torches: craft at the base, place deep underground, screenshot the lit cave.
-  await page.evaluate(() => {
+  // Count inside one synchronous step: an award gift (torches for a depth record) may land on any frame.
+  const crafted = await page.evaluate(() => {
     const g = window.__terrabound.game;
     g.body.x = g.world.padX + 0.5;
     g.body.y = g.world.padY;
     g.stash.rust = 10;
     g.stash.iron_scrap = 10;
+    const before = g.carried.torch ?? 0;
     window.__terrabound.act({ k: 'craft', id: 'torch' });
+    return (g.carried.torch ?? 0) - before;
   });
-  check('crafting at the base yields torches', (await page.evaluate(() => window.__terrabound.game.carried.torch)) === 2);
+  check('crafting at the base yields torches', crafted === 2, JSON.stringify({ crafted }));
   await page.evaluate(() => {
     const g = window.__terrabound.game;
     g.body.y = g.world.padY + 30;

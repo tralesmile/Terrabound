@@ -3,11 +3,12 @@ import type { World } from './world';
 import type { ItemId } from './tiles';
 import { B } from './biomes';
 import { LURK, stepAmbush } from './ambush';
+import { LEAP, stepLeaper } from './leaper';
 import { stepMimic } from './mimic';
 import { ELITES, type EliteMod } from './elite';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper';
 
 export interface EnemyDef {
   name: string;
@@ -33,6 +34,8 @@ export interface EnemyDef {
   beam?: BeamDef;
   /** Runs in, lights a fuse and blows up. Kill it or step away. */
   fuse?: FuseDef;
+  /** Winds up, then pounces on a marked spot and sits dazed (leaper.ts). */
+  leap?: boolean;
   /** Hangs from the roof and drops on whoever walks under it (ambush.ts). */
   ambush?: boolean;
   /** Poses as a chest until disturbed (mimic.ts). */
@@ -83,6 +86,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   mimic: { name: 'Mimic chest', hp: 30, speed: 3.1, contact: 14, halfW: 0.45, h: 0.8, flying: false, minDepth: 20, hop: true, mimic: true, rare: 0.2, loot: [['crystal', 3], ['copper_wire', 3], ['iron_scrap', 2]] },
   nest: { name: 'Scrap nest', hp: 42, speed: 0, contact: 0, halfW: 0.5, h: 0.8, flying: false, minDepth: 28, rooted: true, nest: true, rare: 0.25, loot: [['iron_scrap', 3], ['copper_wire', 2], ['crystal', 1]] },
   gnat: { name: 'Rust gnat', hp: 5, speed: 3.4, contact: 4, halfW: 0.2, h: 0.35, flying: true, minDepth: 28, brood: true, loot: [] },
+  leaper: { name: 'Piston leaper', hp: 22, speed: 1.8, contact: 13, halfW: 0.4, h: 0.65, flying: false, minDepth: 22, leap: true, drop: 'metal' },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
@@ -144,6 +148,13 @@ export interface Enemy {
   stunT?: number;
   woke?: boolean;
   thudded?: boolean;
+  /** Leaper: crouch seconds, the locked landing spot, airborne, cooldown and the wind-up frame flag. */
+  crouchT?: number;
+  leapX?: number;
+  leapY?: number;
+  leaping?: boolean;
+  leapCd?: number;
+  coiled?: boolean;
   /** Mimic: posing as a chest, reveal seconds, and the lid-opened frame flag. */
   disguised?: boolean;
   revealT?: number;
@@ -317,6 +328,27 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
   if (d.burrow) {
     stepBorer(world, e, d.halfW, d.h, d.speed, dt, px, py);
     return;
+  }
+  if (d.leap) {
+    const grounded = world.isSolid(Math.floor(e.x), Math.floor(e.y + 0.05));
+    const mode = stepLeaper(e, dt, px, py, grounded, Math.abs(e.vx) > d.speed * 1.5, G);
+    if (mode) {
+      if (mode === 'hold') e.vx = 0;
+      e.vy = Math.min(28, e.vy + G * dt);
+      const r = moveAxis(world, e, e.vx * dt, e.vy * dt);
+      // A wall stops the pounce short; it still comes down and sits dazed.
+      if (r.hitX) e.vx = 0;
+      if (r.hitY) {
+        if (mode === 'fly' && e.vy > 0) {
+          e.leaping = false;
+          e.vx = 0;
+          e.stunT = LEAP.daze;
+          e.thudded = true;
+        }
+        e.vy = 0;
+      }
+      return;
+    }
   }
   // Crawler: patrol, turn at walls and ledges, chase when the player is level and near.
   const near = e.raid ? Math.abs(px - e.x) > 0.3 : Math.abs(px - e.x) < 7 && Math.abs(py - e.y) < 2.5;

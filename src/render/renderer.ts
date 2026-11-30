@@ -95,7 +95,7 @@ import { weatherLight } from '../sim/weather';
 import { B, BIOME_IDS } from '../sim/biomes';
 import { ENEMY_SCALE, MOSS_H, TILE_COLORS, TS, VARIANTS, atlasCol, buildAtlas, buildMoss, buildWallAtlas, DRONE_W, TRADER_W, robotRows, MEDIC_REMAP, GUNSMITH_REMAP, SCIENTIST_REMAP, type RobotKind, npcSitRows, npcBedHeadRows, blanketRows, npcHop, MERCHANT_REMAP, MERCHANT_CRATE, drawEnemySprite, enemyFrame, ENEMY_LOOKS, ENEMY_W, drawPlayer, drawRows, PAL, droneRows, makeCanvas, wallRow, VEHICLES, vehicleRows, wheelSpinTime, cargoRattle } from './sprites';
 import { beamLine } from '../sim/enemyai';
-import { EYE_DARK, drawAimLine, drawBurrowMound, drawEyeGlow, drawFuseRing, drawDaze, drawDropWarning, floorUnder, fuseFlash } from './foefx';
+import { EYE_DARK, drawAimLine, drawBurrowMound, drawEyeGlow, drawFuseRing, drawDaze, drawDropWarning, drawLandingMark, floorUnder, fuseFlash } from './foefx';
 import { glintColor, glintPhase, glintsAt, tracked } from './glint';
 import { TRACE, traceAt, traceLight, tracePulse, traceStyle, type Trace } from './walltrace';
 import { AIR_COST, DARK_MAX, LEVEL_CAP, SKY_LEVEL, brightness, computeLight, frameSources, levelAt, type LightGrid } from './lightmap';
@@ -107,6 +107,7 @@ import { scorchK } from './scorchfx';
 import { CONE_PUFFS, CRACK_VARIANTS, DRIFT_H, DRIFT_VARIANTS, conePuff, crackAt, crackPixels, driftPixels } from './ashfx';
 import { GRIME_VARIANTS, HANG_H, HANG_VARIANTS, RCRACK_VARIANTS, grimeAt, grimePixels, SOOT_VARIANTS, hangAt, hangKind, hangPixels, ruinCrackAt, ruinCrackPixels, sootAt, sootPixels } from './ruinfx';
 import { layerAt } from '../sim/layers';
+import { leapWindup } from '../sim/leaper';
 import { setAura, type SetAura } from './setfx';
 import { boltHalo, crescent, swingStyle, swingSweep, type SwingStyle, type SwingSweep } from './swingfx';
 import { heldArt, type HeldArt } from './heldfx';
@@ -588,7 +589,7 @@ export class Renderer {
       }
       const hit = hitSquash(e.iframes);
       // Hoppers crouch for 0.4 s before each leap (sim-timed telegraph); a hit squash wins over it.
-      const crouch = hit.sx === 1 && e.vy === 0 ? (crouchSquash(hopWindup(e.kind, e.age, e.phase)) ?? rearScale(slamWindup(e))) : null;
+      const crouch = hit.sx === 1 && e.vy === 0 ? (crouchSquash(Math.max(hopWindup(e.kind, e.age, e.phase), leapWindup(e))) ?? rearScale(slamWindup(e))) : null;
       // A nest puffs up and shudders before it hatches; spent, it sags.
       const bloat = d.nest && hit.sx === 1 ? nestScale(nestSwell(e), nestSpent(e), this.reduceFlash ? 0 : time) : null;
       const sq = bloat ?? crouch ?? hit;
@@ -3557,7 +3558,12 @@ export class Renderer {
         drawDropWarning(ctx, x, y - d.h * ts, this.sy(floorUnder(game.world, e.x, e.y), shakeY), u, time, Math.min(1, e.dropT / LURK.shake), e.id);
         signs++;
       }
-      if (d.ambush && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time);
+      if (d.leap && (e.crouchT !== undefined || e.leaping) && e.leapX !== undefined && e.leapY !== undefined) {
+        const floor = this.sy(floorUnder(game.world, e.leapX, e.leapY - 1), shakeY);
+        drawLandingMark(ctx, this.sx(e.leapX, shakeX), floor, u, e.leaping ? 1 : leapWindup(e));
+        signs++;
+      }
+      if ((d.ambush || d.leap) && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time);
       if (this.light) {
         const lit = brightness(levelAt(this.light, Math.floor(e.x), Math.floor(e.y - d.h / 2)));
         const b = game.body;

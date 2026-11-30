@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ENEMY_FRAMES, ENEMY_LOOKS, ENEMY_W, PAL, raiderRemap } from '../src/render/sprites';
 import { eyeOffset } from '../src/render/foefx';
 
-const NATIVES = ['vine', 'mite', 'ember', 'hulk'] as const;
+const NATIVES = ['vine', 'mite', 'ember', 'hulk', 'leaper'] as const;
 
 describe('biome natives have their own sprites', () => {
   it('each uses a sprite no other enemy uses', () => {
