@@ -26,6 +26,7 @@ export const TEACH: Record<EnemyKind, string> = {
   bulwark: 'Bulwark: its shield blocks hits. Jump over and strike its back.',
   lurker: 'Roof lurker: shakes, then drops. Step aside and strike while it is dazed.',
   leaper: 'Piston leaper: crouches, marks its landing. Step off, then hit it while dazed.',
+  ram: 'Shard ram: paws, then charges straight. Jump it, or let a wall stop it.',
   hulk: 'Frost hulk: rears up, then slams the ground. Jump or back off when it rears.',
 };
 

@@ -97,7 +97,7 @@ import { weatherLight } from '../sim/weather';
 import { B, BIOME_IDS } from '../sim/biomes';
 import { ENEMY_SCALE, MOSS_H, TILE_COLORS, TS, VARIANTS, atlasCol, buildAtlas, buildMoss, buildWallAtlas, DRONE_W, TRADER_W, robotRows, MEDIC_REMAP, GUNSMITH_REMAP, SCIENTIST_REMAP, type RobotKind, npcSitRows, npcBedHeadRows, blanketRows, npcHop, MERCHANT_REMAP, MERCHANT_CRATE, drawEnemySprite, enemyFrame, ENEMY_LOOKS, ENEMY_W, drawPlayer, drawRows, PAL, droneRows, makeCanvas, wallRow, VEHICLES, vehicleRows, wheelSpinTime, cargoRattle } from './sprites';
 import { beamLine } from '../sim/enemyai';
-import { EYE_DARK, drawAimLine, drawBurrowMound, drawEyeGlow, drawFuseRing, drawDaze, drawDropWarning, drawLandingMark, floorUnder, fuseFlash } from './foefx';
+import { EYE_DARK, drawAimLine, drawBurrowMound, drawEyeGlow, drawFuseRing, drawDaze, drawDropWarning, drawLandingMark, drawChargeLane, floorUnder, fuseFlash } from './foefx';
 import { glintColor, glintPhase, glintsAt, tracked } from './glint';
 import { TRACE, traceAt, traceLight, tracePulse, traceStyle, type Trace } from './walltrace';
 import { AIR_COST, DARK_MAX, LEVEL_CAP, SKY_LEVEL, brightness, computeLight, frameSources, levelAt, type LightGrid } from './lightmap';
@@ -110,6 +110,7 @@ import { CONE_PUFFS, CRACK_VARIANTS, DRIFT_H, DRIFT_VARIANTS, conePuff, crackAt,
 import { GRIME_VARIANTS, HANG_H, HANG_VARIANTS, RCRACK_VARIANTS, grimeAt, grimePixels, SOOT_VARIANTS, hangAt, hangKind, hangPixels, ruinCrackAt, ruinCrackPixels, sootAt, sootPixels } from './ruinfx';
 import { layerAt } from '../sim/layers';
 import { leapWindup } from '../sim/leaper';
+import { chargeLane, chargeWindup } from '../sim/charger';
 import { setAura, type SetAura } from './setfx';
 import { boltHalo, crescent, swingStyle, swingSweep, type SwingStyle, type SwingSweep } from './swingfx';
 import { heldArt, type HeldArt } from './heldfx';
@@ -3566,7 +3567,14 @@ export class Renderer {
         drawLandingMark(ctx, this.sx(e.leapX, shakeX), floor, u, e.leaping ? 1 : leapWindup(e));
         signs++;
       }
-      if ((d.ambush || d.leap) && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time);
+      if (d.charge && e.pawT !== undefined) {
+        const len = chargeLane(game.world, e.x, e.y, d.halfW, d.h, e.dir);
+        drawChargeLane(ctx, this.sx(e.x + e.dir * d.halfW, shakeX), this.sx(e.x + e.dir * len, shakeX), this.sy(floorUnder(game.world, e.x, e.y - 1), shakeY), u, chargeWindup(e), time);
+        signs++;
+      }
+      // Hooves tear grit loose all through the run (cosmetic).
+      if (d.charge && e.rushT !== undefined && Math.random() < 0.6) this.fx?.dust(e.x - e.dir * d.halfW, e.y, '#b9a6d8', 1, 1.5);
+      if ((d.ambush || d.leap || d.charge) && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time);
       if (this.light) {
         const lit = brightness(levelAt(this.light, Math.floor(e.x), Math.floor(e.y - d.h / 2)));
         const b = game.body;

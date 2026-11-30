@@ -15,6 +15,7 @@ import { drillNeeded } from './drilltier';
 import { assistDig } from './digassist';
 import { ambushHarmless, ceilingPerch } from './ambush';
 import { leapHarmless } from './leaper';
+import { chargeHarmless, RAM } from './charger';
 import { eliteEligible, eliteLoot, makeElite, rollElite, type EliteMod } from './elite';
 import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
@@ -282,6 +283,8 @@ export type GameEvent =
   | { t: 'fuselit'; x: number; y: number }
   | { t: 'lurkwake'; x: number; y: number }
   | { t: 'leapcoil'; x: number; y: number }
+  | { t: 'rampaw'; x: number; y: number }
+  | { t: 'ramcrash'; x: number; y: number; dir: number }
   | { t: 'mimicopen'; x: number; y: number }
   | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; x: number; y: number }
   | { t: 'puffswell'; x: number; y: number }
@@ -2768,6 +2771,15 @@ export class Game {
         e.coiled = false;
         this.emit({ t: 'leapcoil', x: e.x, y: e.y });
       }
+      if (e.pawed) {
+        e.pawed = false;
+        this.emit({ t: 'rampaw', x: e.x, y: e.y });
+      }
+      if (e.crashed) {
+        e.crashed = false;
+        const d = ENEMIES[e.kind];
+        this.emit({ t: 'ramcrash', x: e.x + e.dir * d.halfW, y: e.y - d.h / 2, dir: e.dir });
+      }
       if (e.unmasked) {
         e.unmasked = false;
         this.emit({ t: 'mimicopen', x: e.x, y: e.y - ENEMIES[e.kind].h });
@@ -2779,12 +2791,13 @@ export class Game {
       if (e.fired) this.resolveBeam(e, atBase);
       if (e.burst && e.hp > 0) this.resolveFuse(e, atBase);
       // A borer in the rock cannot bite; a tick only hurts with its blast.
-      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && !(ENEMIES[e.kind].leap && leapHarmless(e)) && ENEMIES[e.kind].contact > 0;
+      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && !(ENEMIES[e.kind].leap && leapHarmless(e)) && !(ENEMIES[e.kind].charge && chargeHarmless(e)) && ENEMIES[e.kind].contact > 0;
       if (bites && !atBase && this.iframes === 0 && enemyOverlapsBox(e, b.x, b.y, HALF_W, BODY_H) && e.teach) {
         // A teacher's first touch shows the move without the damage, then it fights for real.
         this.teachTouch(e);
       } else if (bites && !atBase && this.iframes === 0 && !ENEMIES[e.kind].passive && enemyOverlapsBox(e, b.x, b.y, HALF_W, BODY_H)) {
-        this.hurt(ENEMIES[e.kind].contact);
+        // A ram at full tilt hits much harder than one bumping into you.
+        this.hurt(e.rushT !== undefined ? RAM.dmg : ENEMIES[e.kind].contact);
         this.iframes = IFRAMES;
         b.vx = (b.x >= e.x ? 1 : -1) * 8;
         b.vy = Math.min(b.vy, -6);

@@ -807,6 +807,67 @@ try {
     });
     check('a winding leaper marks its landing spot, pounces and lands dazed', posed.signs >= 1 && landed.dazed, JSON.stringify({ ...posed, ...landed }));
   }
+  // The shard ram: it paws with its amber lane showing, charges, and a one-block step stops it dazed.
+  {
+    const posed = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [], met: [...g.save.met] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      // A one-block step behind the player: the thing that stops the run.
+      g.world.set(bx - 2, by - 1, 2);
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.save.met.push('ram');
+      g.hitStop = 30;
+      g.enemies = [{ id: 72, kind: 'ram', x: bx + 6, y: by, vx: 0, vy: 0, hp: 32, dir: -1, iframes: 0, age: 1, phase: 0, pawT: 0.55 }];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 450));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      window.__ramKeep = keep;
+      return { signs: renderer.foeSigns.signs, bx, by };
+    });
+    await page.screenshot({ path: path.join(out, '05n-ram-paw.png') });
+    const hit = await page.evaluate(async ({ bx, by }) => {
+      const g = window.__terrabound.game;
+      // Step out of the lane (onto a ledge above it) and let the ram run into the step.
+      g.body.y = by - 3;
+      for (let dx = 0; dx <= 1; dx++) g.world.set(bx + dx, by - 3, 2);
+      g.hitStop = 0;
+      let crashed = false;
+      for (let i = 0; i < 60 && !crashed; i++) {
+        await new Promise((r) => setTimeout(r, 40));
+        crashed = (g.enemies[0]?.stunT ?? 0) > 0.6;
+      }
+      await new Promise((r) => setTimeout(r, 60));
+      g.hitStop = 30;
+      await new Promise((r) => setTimeout(r, 80));
+      return { crashed, x: g.enemies[0]?.x - bx };
+    }, posed);
+    await page.screenshot({ path: path.join(out, '05o-ram-dazed.png') });
+    await page.evaluate(() => {
+      const g = window.__terrabound.game;
+      const k = window.__ramKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vx = g.body.vy = 0;
+      g.hp = k.hp;
+      g.save.met.length = 0;
+      g.save.met.push(...k.met);
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+    check('a pawing shard ram shows its lane, charges into a block step and sits dazed', posed.signs >= 1 && hit.crashed && hit.x < 1, JSON.stringify({ ...posed, ...hit }));
+  }
   // The mimic chest: beside a real chest it gives itself away by its lid, then springs open.
   {
     const posed = await page.evaluate(async () => {

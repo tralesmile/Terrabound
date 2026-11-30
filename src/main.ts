@@ -954,6 +954,15 @@ function boot(): void {
         fx.burst(e.x, e.y - 0.3, '#ffd27a', 8, 4);
         fx.addShake(0.15);
         break;
+      case 'rampaw':
+        fx.dust(e.x, e.y, '#b9a6d8', 6, 2);
+        break;
+      case 'ramcrash':
+        // Head first into the wall: chips, grit and a jolt.
+        fx.dust(e.x, e.y + 0.3, '#b9a6d8', 12, 3);
+        fx.burst(e.x, e.y, '#e8dcff', 10, 5);
+        fx.addShake(0.2);
+        break;
       case 'beamfire':
         fx.tracer(e.x, e.y, e.tx, e.ty, '#ff3a5a');
         fx.burst(e.tx, e.ty, '#ff8aa0', 6, 4);

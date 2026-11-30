@@ -41,6 +41,7 @@ const CREATURE_NOTES: Record<EnemyKind, string> = {
   gnat: 'Born only from scrap nests. One swing is enough. Leaves nothing behind.',
   lurker: 'Hangs from cave roofs below 16 m. Watch for falling grit, then step aside.',
   leaper: 'A sprung scavenger below 22 m. The amber mark is where it lands. Drops metal.',
+  ram: 'Crystal Flats only. Its charge cannot turn: a wall stops it and leaves it dazed.',
   hulk: 'Frozen Spires only. Slow and armoured. Keep your distance and shoot.',
   hog: 'Harmless Overgrown Ruins wildlife. Slow and sturdy; drops prime meat.',
   goat: 'Harmless Frozen Spires wildlife. Nimble; drops prime meat.',

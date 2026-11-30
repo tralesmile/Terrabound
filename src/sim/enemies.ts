@@ -5,10 +5,11 @@ import { B } from './biomes';
 import { LURK, stepAmbush } from './ambush';
 import { LEAP, stepLeaper } from './leaper';
 import { stepMimic } from './mimic';
+import { stepCharger, endRush, RAM } from './charger';
 import { ELITES, type EliteMod } from './elite';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram';
 
 export interface EnemyDef {
   name: string;
@@ -36,6 +37,8 @@ export interface EnemyDef {
   fuse?: FuseDef;
   /** Winds up, then pounces on a marked spot and sits dazed (leaper.ts). */
   leap?: boolean;
+  /** Paws, then charges in a straight line until a wall or its breath stops it (charger.ts). */
+  charge?: boolean;
   /** Hangs from the roof and drops on whoever walks under it (ambush.ts). */
   ambush?: boolean;
   /** Poses as a chest until disturbed (mimic.ts). */
@@ -90,6 +93,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   gnat: { name: 'Rust gnat', hp: 5, speed: 3.4, contact: 4, halfW: 0.2, h: 0.35, flying: true, minDepth: 28, brood: true, loot: [] },
   leaper: { name: 'Piston leaper', hp: 22, speed: 1.8, contact: 13, halfW: 0.4, h: 0.65, flying: false, minDepth: 22, leap: true, drop: 'metal' },
   puffer: { name: 'Spore puffer', hp: 28, speed: 0, contact: 0, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.JUNGLE, rooted: true, puffer: true, rare: 0.5, loot: [['biomass', 3]] },
+  ram: { name: 'Shard ram', hp: 32, speed: 1.7, contact: 8, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.CRYSTAL, charge: true, loot: [['crystal', 2]] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
@@ -158,6 +162,12 @@ export interface Enemy {
   leaping?: boolean;
   leapCd?: number;
   coiled?: boolean;
+  /** Charger: paw seconds, run seconds, cooldown, and the paw and wall-hit frame flags. */
+  pawT?: number;
+  rushT?: number;
+  chargeCd?: number;
+  pawed?: boolean;
+  crashed?: boolean;
   /** Mimic: posing as a chest, reveal seconds, and the lid-opened frame flag. */
   disguised?: boolean;
   revealT?: number;
@@ -356,6 +366,19 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
         }
         e.vy = 0;
       }
+      return;
+    }
+  }
+  if (d.charge && !e.raid) {
+    const grounded = world.isSolid(Math.floor(e.x), Math.floor(e.y + 0.05));
+    const mode = stepCharger(e, dt, px, py, grounded);
+    if (mode) {
+      if (mode === 'hold') e.vx = 0;
+      e.vy = Math.min(28, e.vy + G * dt);
+      const r = moveAxis(world, e, e.vx * dt, e.vy * dt);
+      if (r.hitY) e.vy = 0;
+      // Any wall stops the run cold, a single block too: that is the counter.
+      if (r.hitX && mode === 'rush') endRush(e, RAM.crash, true);
       return;
     }
   }

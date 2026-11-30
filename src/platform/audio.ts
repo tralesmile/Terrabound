@@ -213,6 +213,17 @@ export class Sfx {
         // A spring winding tight: three rising ticks, then step off the mark.
         if (this.ok('leapcoil', 300)) [180, 240, 330].forEach((f, i) => this.tone(f, 0.09, 'square', 0.045, f * 1.2, i * 0.18));
         break;
+      case 'rampaw':
+        // Two scrapes of a hoof on stone: it is about to run.
+        if (this.ok('rampaw', 300)) [0, 0.28].forEach((d) => this.noise(0.06, 0.16, d));
+        break;
+      case 'ramcrash':
+        // A heavy thud with a glassy ring off the horn.
+        if (this.ok('ramcrash', 200)) {
+          this.tone(110, 0.2, 'square', 0.1, 45);
+          this.tone(1560, 0.25, 'triangle', 0.045, 1180, 0.03);
+        }
+        break;
       case 'mimicopen':
         // A wooden creak, then a wet snap of teeth.
         if (this.ok('mimicopen', 200)) {

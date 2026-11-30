@@ -151,3 +151,23 @@ export function drawDaze(ctx: CanvasRenderingContext2D, x: number, y: number, s:
     ctx.fillRect(px, py - s, s, 3 * s);
   }
 }
+
+/** The ram's lane: an amber floor stripe with chevrons running the way it will charge (docs/ART.md). */
+export function drawChargeLane(ctx: CanvasRenderingContext2D, x: number, endX: number, floorY: number, s: number, k: number, t: number): void {
+  const dir = endX < x ? -1 : 1;
+  const len = Math.abs(endX - x);
+  ctx.globalAlpha = 0.35 + 0.5 * k;
+  ctx.fillStyle = '#ffb02a';
+  ctx.fillRect(Math.round(Math.min(x, endX)), Math.round(floorY - s), Math.round(len), Math.max(1, Math.round(s)));
+  const step = 14 * s;
+  for (let d = (t * 60 * s) % step; d < len - 3 * s; d += step) {
+    const cx = x + dir * d;
+    for (let i = 0; i < 3; i++) {
+      ctx.fillRect(Math.round(cx + dir * i * s), Math.round(floorY - (7 - i) * s), Math.round(s), Math.round(s));
+      ctx.fillRect(Math.round(cx + dir * i * s), Math.round(floorY - (3 + i) * s), Math.round(s), Math.round(s));
+    }
+  }
+  // The end bar: where the run stops (a wall, or its breath).
+  ctx.fillRect(Math.round(endX - s), Math.round(floorY - 8 * s), Math.round(s * 2), Math.round(7 * s));
+  ctx.globalAlpha = 1;
+}

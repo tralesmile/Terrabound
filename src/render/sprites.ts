@@ -848,6 +848,23 @@ export const LEAPER_ROWS: string[][] = [
   [...LEAPER_BODY, '  oHhoo  oHho', '   ohHo   ohHo', '  oooooo oooooo'],
 ];
 
+/** Shard ram: a low, heavy beast under a ridge of crystal, with one long prism horn thrust forward. 16x11. */
+const RAM_BODY = [
+  '       o',
+  '   o  oho',
+  '  oho ohho    oo',
+  '  ohHoohHho ooho',
+  ' oohHooHHooohho',
+  ' oddddddddddho',
+  'odccccccccccceo',
+  'occcccccccccEeo',
+  ' oCCCCCCCCCCCo',
+];
+export const RAM_ROWS: string[][] = [
+  [...RAM_BODY, ' oCCo ooo  oCCo', ' oooo      oooo'],
+  [...RAM_BODY, '  oCCo oo oCCo', '  oooo    oooo'],
+];
+
 const FLYER_BODY = ['  oooommoooo', '    ommMmmo', '    omeemmo', '    ommmmmo', '     oooooo', '      oo'];
 const ROTORS = ['wwwwwo    owwwww', '  wwwo    owww', '     o    o'];
 /** Drone wisp: rotor spins over 3 frames; the eye blinks via a remap at draw time. 16x7. */
@@ -1194,7 +1211,7 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper';
+export type EnemySpriteKind = 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'ram';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
@@ -1210,6 +1227,7 @@ export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: numb
   lurker: { rows: LURKER_ROWS, fps: 5 },
   mimic: { rows: MIMIC_ROWS, fps: 8 },
   leaper: { rows: LEAPER_ROWS, fps: 6 },
+  ram: { rows: RAM_ROWS, fps: 7 },
   nest: { rows: NEST_ROWS, fps: 1 },
   gnat: { rows: GNAT_ROWS, fps: 18 },
   puffer: { rows: PUFFER_ROWS, fps: 3 },
@@ -1513,6 +1531,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   bulwark: { sprite: 'bulwark', remap: { c: '#6a7a52', C: '#3a4630', d: '#a8ba84', h: '#e6eefc', H: '#8fa0c4', e: '#ffd24a', E: '#fff2b0' }, size: 1.15, burst: '#c0d09a' },
   lurker: { sprite: 'lurker', remap: { c: '#6a4a72', C: '#3a2842', d: '#a884b4', h: '#e8dcc0', e: '#c8ff4a', E: '#f2ffc0' }, size: 1.1, burst: '#b48ac8' },
   leaper: { sprite: 'leaper', remap: { c: '#b8862e', C: '#6e4a18', d: '#f0c868', h: '#dfe6f4', H: '#8a94ac', e: '#ff5a3a', E: '#ffd0b0' }, size: 1.15, burst: '#e0b050' },
+  ram: { sprite: 'ram', remap: { c: '#848cc8', C: '#4a4f80', d: '#c8d0fa', h: '#d9fbff', H: '#b57cf0', e: '#ffcf4a', E: '#fff2b0' }, size: 1.2, burst: '#c8a0ff' },
   mimic: { sprite: 'mimic', remap: { c: '#a8742e', C: '#6a461c', d: '#e0b060', h: '#fff6e0', H: '#ffd75a', m: '#d8486a', e: '#ff4a3a', E: '#ffd0b0' }, size: 1.2, burst: '#e0b060' },
   nest: { sprite: 'nest', remap: { c: '#8a4a30', C: '#4e2618', d: '#c07a4a', v: '#c8e06a', V: '#f0ffb0', e: '#9aff3a', E: '#e8ffc0' }, size: 1.3, burst: '#c8e06a' },
   gnat: { sprite: 'gnat', remap: { c: '#a85a34', w: '#e8f0c8', e: '#9aff3a' }, size: 1, burst: '#c8e06a' },
@@ -1639,6 +1658,7 @@ export function drawGallery(canvas: HTMLCanvasElement): void {
   drawEnemySprite(ctx, 'gnat', 1030, 470, z, 1, 0.4, false);
   drawEnemySprite(ctx, 'leaper', 960, 570, z, 1, 0.4, false);
   drawEnemySprite(ctx, 'puffer', 1040, 580, z, 1, 0.1, false);
+  drawEnemySprite(ctx, 'ram', 960, 660, z, 1, 0.1, false);
   // Surface wildlife in its own block, so each can be judged.
   (['hare', 'hog', 'goat', 'lizard'] as const).forEach((k, i) => drawEnemySprite(ctx, k, 640 + i * 90, 660, z, 1, 0.4, false));
   // Field drones for every job (eye band in the job colour), to the right of the player frames.
