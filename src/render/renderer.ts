@@ -21,6 +21,8 @@ import { REACH } from '../sim/game';
 import { onLadder, stepEase } from '../sim/physics';
 import { ENEMIES, hopWindup, slamWindup } from '../sim/enemies';
 import { drawDisguise, lidLift } from './mimicart';
+import { drawNestSwell, nestScale } from './nestfx';
+import { nestSpent, nestSwell } from '../sim/nest';
 import { MIMIC, mimicTwitch } from '../sim/mimic';
 import { easeLead, leadTarget, type Lead } from './camlead';
 import { traumaOffset } from './trauma';
@@ -584,7 +586,9 @@ export class Renderer {
       const hit = hitSquash(e.iframes);
       // Hoppers crouch for 0.4 s before each leap (sim-timed telegraph); a hit squash wins over it.
       const crouch = hit.sx === 1 && e.vy === 0 ? (crouchSquash(hopWindup(e.kind, e.age, e.phase)) ?? rearScale(slamWindup(e))) : null;
-      const sq = crouch ?? hit;
+      // A nest puffs up and shudders before it hatches; spent, it sags.
+      const bloat = d.nest && hit.sx === 1 ? nestScale(nestSwell(e), nestSpent(e), this.reduceFlash ? 0 : time) : null;
+      const sq = bloat ?? crouch ?? hit;
       const blink = !this.reduceFlash && d.fuse !== undefined && fuseFlash(e.fuseT, d.fuse.fuse);
       // A borer inside the rock is only a faint shape under its dust mound (drawFoeSigns).
       if (e.buried) ctx.globalAlpha = 0.3;
@@ -3537,6 +3541,11 @@ export class Renderer {
       if (d.beam && e.aimT !== undefined) {
         const l = beamLine(game.world, e);
         drawAimLine(ctx, this.sx(l.x0, shakeX), this.sy(l.y0, shakeY), this.sx(l.x1, shakeX), this.sy(l.y1, shakeY), u, e.aimT >= d.beam.track, time);
+        signs++;
+      }
+      if (d.nest && e.hatchT !== undefined) {
+        // About to hatch: the sacs glow and spit spores, over the darkness (the swarm tell).
+        drawNestSwell(ctx, x, y - (d.h * ts) / 2, u, time, nestSwell(e), e.id);
         signs++;
       }
       if (d.fuse && e.fuseT !== undefined) {

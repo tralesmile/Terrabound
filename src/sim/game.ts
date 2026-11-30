@@ -14,6 +14,7 @@ import { HIT_FEEL, type HitClass } from './hitfeel';
 import { drillNeeded } from './drilltier';
 import { assistDig } from './digassist';
 import { ambushHarmless, ceilingPerch } from './ambush';
+import { NEST, stepNest } from './nest';
 import { MIMIC, mimicHarmless, mimicHidden, openMimic } from './mimic';
 import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
@@ -278,6 +279,8 @@ export type GameEvent =
   | { t: 'fuselit'; x: number; y: number }
   | { t: 'lurkwake'; x: number; y: number }
   | { t: 'mimicopen'; x: number; y: number }
+  | { t: 'nestswell'; x: number; y: number }
+  | { t: 'nesthatch'; x: number; y: number }
   | { t: 'tickburst'; x: number; y: number; radius: number; hit: boolean }
   | { t: 'shieldblock'; x: number; y: number; dir: number }
   | { t: 'shoot'; x: number; y: number }
@@ -362,6 +365,7 @@ export class Game {
   private nextEnemyId = 1;
   private spawnCd = 3;
   private bladeCd = 0;
+  private readonly deadNests = new Set<number>();
   private pistolCd = 0;
   /** Jumps saved by the ledge pop-up (tests and e2e). */
   ledgeSaves = 0;
@@ -2412,8 +2416,10 @@ export class Game {
     const f = HIT_FEEL[c];
     e.hp -= dmg;
     e.iframes = ENEMY_HIT_IFRAMES;
-    e.vx = dir * f.knock;
-    e.vy = ENEMIES[e.kind].flying ? e.vy : -f.lift;
+    if (!ENEMIES[e.kind].rooted) {
+      e.vx = dir * f.knock;
+      e.vy = ENEMIES[e.kind].flying ? e.vy : -f.lift;
+    }
     if (f.stop > 0) this.hitStop = Math.max(this.hitStop, f.stop);
     this.emit({ t: 'enemyhit', x: e.x, y: e.y - 0.5, dmg, cls: c });
   }
@@ -2652,6 +2658,50 @@ export class Game {
     } else this.gasTick = 0;
   }
 
+  /** Nests (nest.ts): swell while the player is near and in sight, then spit gnats into the cave. */
+  private stepBrood(nest: Enemy, dt: number): void {
+    const b = this.body;
+    const top = nest.y - ENEMIES.nest.h;
+    const resting = nest.hatchT === undefined;
+    const awake = Math.hypot(b.x - nest.x, b.y - nest.y) <= NEST.notice && clearSight(this.world, nest.x, top - 0.1, b.x, b.y - BODY_H / 2);
+    const out = stepNest(nest, dt, awake, this.enemies.filter((o) => o.mother === nest.id && o.hp > 0).length);
+    if (resting && nest.hatchT !== undefined) this.emit({ t: 'nestswell', x: nest.x, y: top });
+    let born = 0;
+    for (let i = 0; i < out; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const g = makeEnemy(this.nextEnemyId, 'gnat', nest.x + side * 0.25, top - 0.05, this.rng() * 6.28);
+      if (enemyBoxHits(this.world, g)) {
+        // A low roof: come out of the nest's side instead, or give the gnat back to the nest.
+        g.y = nest.y - 0.05;
+        if (enemyBoxHits(this.world, g)) continue;
+      }
+      this.nextEnemyId++;
+      g.mother = nest.id;
+      g.hp *= LAYERS[layerAt(nest.y - this.world.padY)].enemyHp;
+      g.vx = side * 3;
+      g.vy = -4;
+      if (shouldTeach(this.save.met, 'gnat') && !this.enemies.some((o) => o.kind === 'gnat' && o.teach)) g.teach = true;
+      // The list being stepped grows here on purpose: a newborn takes its first step this frame.
+      this.enemies.push(g);
+      born++;
+    }
+    nest.brooded = (nest.brooded ?? 0) - (out - born);
+    if (born > 0) this.emit({ t: 'nesthatch', x: nest.x, y: top });
+  }
+
+  /** A dead nest takes its swarm with it: gnats burst and drop nothing. */
+  private wiltOrphans(alive: Enemy[]): Enemy[] {
+    if (this.deadNests.size === 0) return alive;
+    const dead = this.deadNests;
+    const out = alive.filter((o) => {
+      if (o.mother === undefined || !dead.has(o.mother)) return true;
+      this.emit({ t: 'enemykill', x: o.x, y: o.y - 0.5, kind: o.kind });
+      return false;
+    });
+    dead.clear();
+    return out;
+  }
+
   private stepEnemies(dt: number): void {
     this.bladeCd = Math.max(0, this.bladeCd - dt);
     this.swing = Math.max(0, this.swing - dt);
@@ -2675,6 +2725,7 @@ export class Game {
         if (!aimed && e.aimT !== undefined) this.emit({ t: 'beamaim', x: e.x, y: e.y - EYE_UP });
         if (!lit && e.fuseT !== undefined) this.emit({ t: 'fuselit', x: e.x, y: e.y - 0.3 });
       }
+      if (ENEMIES[e.kind].nest && !atBase) this.stepBrood(e, dt);
       if (e.slammed) this.resolveSlam(e, atBase);
       if (e.surfaced) {
         e.surfaced = false;
@@ -2720,13 +2771,14 @@ export class Game {
       }
       if (e.hp <= 0) {
         this.emit({ t: 'enemykill', x: e.x, y: e.y - 0.5, kind: e.kind });
+        if (ENEMIES[e.kind].nest) this.deadNests.add(e.id);
         const loot = ENEMIES[e.kind].loot ?? [[ENEMIES[e.kind].drop ?? 'iron_scrap', 1] as const];
         loot.forEach(([item, n], i) => addDrop(this.drops, makeDrop(item, n, e.x, e.y - 0.4, (hash2(e.id, 3 + i, 77) - 0.5) * 4, -6)));
         // Eclipse kills sometimes drop a crystal too.
-        if (hash2(e.id, 5, 91) < weatherEnemy(this.weather).bonus) addDrop(this.drops, makeDrop('crystal', 1, e.x, e.y - 0.6, 1, -7));
+        if (!ENEMIES[e.kind].brood && hash2(e.id, 5, 91) < weatherEnemy(this.weather).bonus) addDrop(this.drops, makeDrop('crystal', 1, e.x, e.y - 0.6, 1, -7));
       }
     }
-    this.enemies = alive;
+    this.enemies = this.wiltOrphans(alive);
     this.stepRaid(dt);
     if (atBase) {
       // The pad is safe: wild enemies vanish, raiders keep coming for the base.

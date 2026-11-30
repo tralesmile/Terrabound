@@ -794,6 +794,51 @@ try {
       g.hitStop = 0;
     });
   }
+  // The scrap nest: swelling with its spore tell beside its own small gnats, in the dark.
+  {
+    const nest = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.hitStop = 30;
+      g.save.met.push('nest', 'gnat');
+      const mk = (id, kind, x, y, extra) => ({ id, kind, x, y, vx: 0, vy: 0, hp: 30, dir: -1, iframes: 0, age: 0.2, phase: 0, ...extra });
+      g.enemies = [
+        mk(81, 'nest', bx + 5.5, by - 0.01, { hatchT: 0.75, brooded: 2 }),
+        mk(82, 'gnat', bx + 3.3, by - 1.6, { mother: 81 }),
+        mk(83, 'gnat', bx + 4.4, by - 2.6, { mother: 81, age: 0.28 }),
+      ];
+      window.__nestKeep = keep;
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 350));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      return { ...renderer.foeSigns };
+    });
+    await page.screenshot({ path: path.join(out, '05j-scrap-nest.png'), clip: { x: 440, y: 240, width: 480, height: 220 } });
+    check('a swelling scrap nest shows its spore tell in the dark, with its gnats readable', nest.signs >= 1 && nest.eyes + nest.rimmed >= 1, JSON.stringify(nest));
+    await page.evaluate(() => {
+      const { game: g } = window.__terrabound;
+      const k = window.__nestKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vy = 0;
+      g.hp = k.hp;
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+  }
   // Anticipation: a Frost hulk rears up (wind-up pose), then its slam lands with a shockwave.
   const rear = await page.evaluate(async () => {
     const { game: g, fx } = window.__terrabound;

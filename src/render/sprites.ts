@@ -757,6 +757,16 @@ export const MIMIC_ROWS: string[][] = [
   ['   oo      oo', '  h h      h h'],
 ].map((l) => [...MIMIC_BODY, ...l].map((r) => r.slice(0, 16)));
 
+/** Scrap nest: a lumpy rust mound studded with pale egg sacs round one watching eye. 16x11. */
+const NEST_BODY = ['      oooo', '    ooddddooo', '   odVvddccdVo', '  odcVvccccVvco', '  occcccceeccccdo', ' odVvcccceeccVVo', ' ocVvcCCccccCvvco', 'occccCVVCCcccCCco', 'oCCccCvvCCCccCCCo', 'oCCCCCCCCCCCCCCCo', 'oooooooooooooooo'].map((r) => r.slice(0, 16));
+export const NEST_ROWS: string[][] = [NEST_BODY];
+
+/** Rust gnat: a tiny two-eyed biter on beating wings. 16x6, mostly empty so it reads as small. */
+export const GNAT_ROWS: string[][] = [
+  ['    ww    ww', '     wwoowww', '      occo', '      oeeo', '       oo'].map((r) => r.slice(0, 16)),
+  ['', '      oooo', '    wwoccoww', '   ww oeeo ww', '       oo'],
+];
+
 const FLYER_BODY = ['  oooommoooo', '    ommMmmo', '    omeemmo', '    ommmmmo', '     oooooo', '      oo'];
 const ROTORS = ['wwwwwo    owwwww', '  wwwo    owww', '     o    o'];
 /** Drone wisp: rotor spins over 3 frames; the eye blinks via a remap at draw time. 16x7. */
@@ -1103,7 +1113,7 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'crawler' | 'flyer' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic';
+export type EnemySpriteKind = 'crawler' | 'flyer' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
@@ -1114,6 +1124,8 @@ export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: numb
   bulwark: { rows: BULWARK_ROWS, fps: 8 },
   lurker: { rows: LURKER_ROWS, fps: 5 },
   mimic: { rows: MIMIC_ROWS, fps: 8 },
+  nest: { rows: NEST_ROWS, fps: 1 },
+  gnat: { rows: GNAT_ROWS, fps: 18 },
 };
 
 /** Picks the animation frame for an enemy at time t. Pure. */
@@ -1410,6 +1422,8 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   bulwark: { sprite: 'bulwark', remap: { c: '#6a7a52', C: '#3a4630', d: '#a8ba84', h: '#e6eefc', H: '#8fa0c4', e: '#ffd24a', E: '#fff2b0' }, size: 1.15, burst: '#c0d09a' },
   lurker: { sprite: 'lurker', remap: { c: '#6a4a72', C: '#3a2842', d: '#a884b4', h: '#e8dcc0', e: '#c8ff4a', E: '#f2ffc0' }, size: 1.1, burst: '#b48ac8' },
   mimic: { sprite: 'mimic', remap: { c: '#a8742e', C: '#6a461c', d: '#e0b060', h: '#fff6e0', H: '#ffd75a', m: '#d8486a', e: '#ff4a3a', E: '#ffd0b0' }, size: 1.2, burst: '#e0b060' },
+  nest: { sprite: 'nest', remap: { c: '#8a4a30', C: '#4e2618', d: '#c07a4a', v: '#c8e06a', V: '#f0ffb0', e: '#9aff3a', E: '#e8ffc0' }, size: 1.3, burst: '#c8e06a' },
+  gnat: { sprite: 'gnat', remap: { c: '#a85a34', w: '#e8f0c8', e: '#9aff3a' }, size: 0.85, burst: '#c8e06a' },
   hare: { sprite: 'crawler', remap: { c: '#c9a37a', C: '#7a5a3a', d: '#f2e2c8', e: '#2a1a14', E: '#2a1a14' }, size: 0.62, burst: '#d8b890' },
   hulk: { sprite: 'crawler', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#f4fbff', e: '#36e0e8', E: '#c8ffff' }, size: 1.45, burst: '#cfe8ff' },
 };
@@ -1523,7 +1537,7 @@ export function drawGallery(canvas: HTMLCanvasElement): void {
   }
   // The second wave on its own row so each silhouette can be judged.
   let nx = 620;
-  for (const k of ['borer', 'tick', 'sentry', 'bulwark', 'lurker', 'mimic'] as EnemyKind[]) {
+  for (const k of ['borer', 'tick', 'sentry', 'bulwark', 'lurker', 'mimic', 'nest', 'gnat'] as EnemyKind[]) {
     drawEnemySprite(ctx, k, nx, 330, z, 1, 0.4, false);
     nx += ENEMY_W * z * ENEMY_LOOKS[k].size + 14;
   }

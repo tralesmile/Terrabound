@@ -217,6 +217,17 @@ export class Sfx {
           this.tone(90, 0.16, 'square', 0.09, 50, 0.3);
         }
         break;
+      case 'nestswell':
+        // A wet gurgle that climbs while the sacs fill.
+        if (this.ok('nestswell', 300)) [90, 120, 160, 215].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.07, f * 1.5, i * 0.2));
+        break;
+      case 'nesthatch':
+        // A pop and a burst of thin wing buzz.
+        if (this.ok('nesthatch', 250)) {
+          this.noise(0.1, 0.18);
+          [700, 940, 820].forEach((f, i) => this.tone(f, 0.12, 'sawtooth', 0.035, f * 1.2, i * 0.05));
+        }
+        break;
       case 'fuselit':
         // Three quick beeps, each higher: get away.
         if (this.ok('fuselit', 150)) [880, 1040, 1320].forEach((f, i) => this.tone(f, 0.07, 'square', 0.06, undefined, i * 0.2));

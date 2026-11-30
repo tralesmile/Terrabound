@@ -6,7 +6,7 @@ import { LURK, stepAmbush } from './ambush';
 import { stepMimic } from './mimic';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat';
 
 export interface EnemyDef {
   name: string;
@@ -36,6 +36,12 @@ export interface EnemyDef {
   ambush?: boolean;
   /** Poses as a chest until disturbed (mimic.ts). */
   mimic?: boolean;
+  /** Never moves or gets knocked back (a growth on the floor). */
+  rooted?: boolean;
+  /** Spits gnats (nest.ts). */
+  nest?: boolean;
+  /** Only ever born from a nest: never picked by the spawner. */
+  brood?: boolean;
   /** Share of spawn picks that go through; a rare kind also never has two alive. */
   rare?: number;
   /** Everything it drops when destroyed (replaces `drop`). */
@@ -74,6 +80,8 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   bulwark: { name: 'Bulwark', hp: 34, speed: 1.5, contact: 14, halfW: 0.5, h: 0.8, flying: false, minDepth: 32, drop: 'metal', shield: true },
   lurker: { name: 'Roof lurker', hp: 20, speed: 2.5, contact: 14, halfW: 0.4, h: 0.65, flying: false, minDepth: 16, ambush: true },
   mimic: { name: 'Mimic chest', hp: 30, speed: 3.1, contact: 14, halfW: 0.45, h: 0.8, flying: false, minDepth: 20, hop: true, mimic: true, rare: 0.2, loot: [['crystal', 3], ['copper_wire', 3], ['iron_scrap', 2]] },
+  nest: { name: 'Scrap nest', hp: 42, speed: 0, contact: 0, halfW: 0.5, h: 0.8, flying: false, minDepth: 28, rooted: true, nest: true, rare: 0.25, loot: [['iron_scrap', 3], ['copper_wire', 2], ['crystal', 1]] },
+  gnat: { name: 'Rust gnat', hp: 5, speed: 3.4, contact: 4, halfW: 0.2, h: 0.35, flying: true, minDepth: 28, brood: true, loot: [] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
@@ -81,7 +89,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
 export function spawnableKinds(depth: number, biome: number, flyingOnly = false): EnemyKind[] {
   return (Object.keys(ENEMIES) as EnemyKind[]).filter((k) => {
     const d = ENEMIES[k];
-    if (d.passive) return false;
+    if (d.passive || d.brood) return false;
     if (flyingOnly && !d.flying) return false;
     if (!flyingOnly && depth < d.minDepth) return false;
     return d.biome === undefined || d.biome === biome;
@@ -139,6 +147,11 @@ export interface Enemy {
   disguised?: boolean;
   revealT?: number;
   unmasked?: boolean;
+  /** Nest: swell seconds (undefined = resting), rest left and gnats made. A gnat's mother nest id. */
+  hatchT?: number;
+  hatchCd?: number;
+  brooded?: number;
+  mother?: number;
   /** Bulwark: seconds the player has been behind it. */
   turnT?: number;
 }
@@ -266,6 +279,13 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
     if (r.hitX) e.vx = -e.vx * 0.5;
     if (r.hitY) e.vy = -e.vy * 0.5;
     if (Math.abs(e.vx) > 0.2) e.dir = e.vx > 0 ? 1 : -1;
+    return;
+  }
+  if (d.rooted) {
+    // Rooted: it only falls if the floor under it is dug away.
+    e.vx = 0;
+    e.vy = Math.min(28, Math.max(0, e.vy) + G * dt);
+    if (moveAxis(world, e, 0, e.vy * dt).hitY) e.vy = 0;
     return;
   }
   if (d.ambush) {
