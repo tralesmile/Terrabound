@@ -3404,6 +3404,11 @@ export class Game {
     return BIOME_BOSSES.filter((id) => this.save.bosses.includes(id)).length;
   }
 
+  /** Every boss beaten at least once (read-only; the story cards read it). */
+  beatenBosses(): readonly string[] {
+    return this.save.bosses;
+  }
+
   /** Bosses that open the layer gates: the biome bosses plus the Circuit layer's Logic Warden. */
   gateBossesBeaten(): number {
     return GATE_BOSSES.filter((id) => this.save.bosses.includes(id)).length;

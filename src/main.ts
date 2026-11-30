@@ -44,6 +44,7 @@ import { isNight } from './sim/daynight';
 import { WEATHER } from './sim/weather';
 import { shareCard } from './ui/share';
 import { BOSSES, SLAM_RADIUS } from './sim/bosses';
+import { introCard, outroCard } from './sim/story';
 import { ROLE_INFO, nextAct, nextCond } from './sim/drones';
 import { UI, entryNpc, tradeEntries, type UiAction } from './ui/ui';
 import { RESEARCH } from './sim/research';
@@ -341,6 +342,9 @@ function boot(): void {
       case 'settool':
         game.setTool(a.t);
         ui.toast(TOOL_NAMES[a.t], '#36e0e8');
+        break;
+      case 'storyskip':
+        ui.storyCard = null;
         break;
       case 'share': {
         // Share the world view, not the menu on top of it.
@@ -643,6 +647,7 @@ function boot(): void {
         break;
       }
       case 'death':
+        ui.storyCard = null;
         ui.toast(`SIGNAL LOST - ${e.lost} items lost${e.medic ? ' (Patch saved 3/4 of your pack)' : ''}`, '#ff5a5a');
         ui.dive = e.report;
         fx.addShake(1);
@@ -746,6 +751,7 @@ function boot(): void {
         break;
       case 'bossspawn':
         ui.toast(`${BOSSES[e.id].name} approaches!`, '#ff5a5a', 3);
+        ui.showStory(introCard(e.id, BOSSES[e.id].name), BOSSES[e.id].accent);
         fx.addShake(0.8);
         ui.invOpen = false;
         break;
@@ -777,6 +783,11 @@ function boot(): void {
         break;
       case 'bossdown':
         ui.toast(`${BOSSES[e.id].name} defeated!`, '#ffcf4a', 4);
+        {
+          const card = outroCard(e.id, e.first, game.beatenBosses());
+          if (card) ui.showStory(card, '#ffcf4a');
+          else ui.storyCard = null;
+        }
         if (e.first) ui.toast(`Trophy: ${GEAR[BOSSES[e.id].gear].name} (equip it in GEAR)`, '#9ff6a0', 5);
         fx.addShake(1);
         saveNow();
@@ -833,6 +844,7 @@ function boot(): void {
         ui.victory = true;
         break;
       case 'bossgone':
+        ui.storyCard = null;
         ui.toast('The boss withdrew (you left the arena)', '#8a90a2');
         break;
       case 'nosummon':

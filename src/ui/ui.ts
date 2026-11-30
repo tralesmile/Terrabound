@@ -3,6 +3,8 @@ import { sliceAngle, wheelEntries } from '../platform/radial';
 import { BREATH, breathLabel } from '../sim/breath';
 import { PREFIXES, RARITY, REFORGE_COST, oddsText, prefixedName, type PrefixId, type WeaponSlot } from '../sim/rarity';
 import { diveTitle, reportRows, tripChips, type DiveReport, type TripReport } from '../sim/divereport';
+import { STORY_LIFE, storyAlpha, storyLayout } from './storycard';
+import type { StoryCard } from '../sim/story';
 import { BANK_CARD_LIFE, bankCardAge, bankCardFade, bankCardLayout } from './bankcard';
 import { PAINTS, PAINT_SLOTS, unlockedPaints, type PaintSlot } from '../sim/paints';
 import { codexCounts, logParts, readLogs, stepLog, type CodexSection } from '../sim/codex';
@@ -134,6 +136,7 @@ export type UiAction =
   | { k: 'victoryclose' }
   | { k: 'diveclose' }
   | { k: 'share' }
+  | { k: 'storyskip' }
   | { k: 'drones' }
   | { k: 'raids' }
   | { k: 'baynext'; d: number }
@@ -301,6 +304,15 @@ export class UI {
   /** Hotbar slot rects by key (placeable item id, or 'inv' for the bag), refreshed each HUD frame. */
   private slotPos = new Map<string, { x: number; y: number; s: number }>();
 
+  /** Boss story card (two lines, never blocks play); its close box skips it. */
+  storyCard: { card: StoryCard; accent: string; age: number } | null = null;
+  /** Where the story card was drawn last frame (e2e checks), null when hidden. */
+  storyRect: { x: number; y: number; w: number; h: number; rows: number } | null = null;
+
+  showStory(card: StoryCard, accent: string): void {
+    this.storyCard = { card, accent, age: 0 };
+  }
+
   /** Trip banked card (light, non-modal) shown above the bar after banking at the pad. */
   bankCard: { trip: TripReport; age: number } | null = null;
   /** Where the trip card was drawn last frame (e2e checks), null when hidden. */
@@ -358,6 +370,10 @@ export class UI {
     if (this.bankCard) {
       this.bankCard.age += dt;
       if (this.bankCard.age >= BANK_CARD_LIFE) this.bankCard = null;
+    }
+    if (this.storyCard) {
+      this.storyCard.age += dt;
+      if (this.storyCard.age >= STORY_LIFE) this.storyCard = null;
     }
     this.flyers.update(dt, (i) => (this.slotPos.has(i) ? i : 'inv'));
   }
@@ -809,6 +825,36 @@ export class UI {
     const d = game.drones.find((f) => f.key === bay.key);
     const now = d ? `Now: ${ACT_INFO[d.act].name}${d.mode === 'dock' ? ' (docked)' : ''}` : 'Now: docked';
     this.text(ctx, `${now}. Otherwise it does its role.`, px + u, y + u * 0.4, Math.round(u * 0.72), '#7dff9a', 'left', pw - u * 2);
+  }
+
+  /** Boss story card: accent title over its two lines, above the bar (and above the trip card if both show). */
+  private drawStoryCard(ctx: CanvasRenderingContext2D, w: number, u: number, bottom: number): void {
+    this.storyRect = null;
+    const c = this.storyCard;
+    if (!c || this.dive) return;
+    const alpha = storyAlpha(c.age);
+    if (alpha <= 0) return;
+    const ts = Math.round(u * 0.95);
+    const ls = Math.round(u * 0.78);
+    ctx.font = `bold ${ls}px ${FONT}`;
+    const measure = (s: string): number => ctx.measureText(s).width;
+    const rows = c.card.lines.flatMap((line, i) => wrapText(line, w - u * 6.4, measure, 3).map((text) => ({ text, i })));
+    const rowW = Math.max(...rows.map((r) => measure(r.text)));
+    ctx.font = `bold ${ts}px ${FONT}`;
+    const L = storyLayout(w, u, bottom, Math.max(rowW, measure(c.card.title)), rows.length);
+    this.rects.push({ x: L.close.x, y: L.close.y, w: L.close.s, h: L.close.s, a: { k: 'storyskip' } });
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(12,10,22,0.9)';
+    ctx.fillRect(L.x, L.y, L.w, L.h);
+    ctx.fillStyle = c.accent;
+    ctx.fillRect(L.x, L.y, Math.max(3, u * 0.22), L.h);
+    ctx.fillRect(L.x, L.y, L.w, Math.max(1, u * 0.1));
+    this.text(ctx, c.card.title, w / 2, L.titleY, ts, c.accent, 'center', L.w - u);
+    rows.forEach((r, k) => this.text(ctx, r.text, w / 2, L.rowY[k], ls, r.i === 0 ? '#f0f2fa' : '#b9bfd6', 'center', L.w - u));
+    this.text(ctx, 'x', L.close.x + L.close.s / 2, L.close.y + L.close.s * 0.68, ts, '#8a90a2', 'center');
+    ctx.restore();
+    this.storyRect = { x: L.x, y: L.y, w: L.w, h: L.h, rows: rows.length };
   }
 
   /** Trip banked card: green head with the item count, then chips for the trip's highlights. */
@@ -1869,6 +1915,7 @@ export class UI {
     this.text(ctx, game.tool === 'rod' && game.fishing ? (game.fishing.bite > 0 ? 'BITE! Click now!' : 'Waiting for a bite...') : heldName, w / 2, sy - u * 0.5, Math.round(u * 0.85), game.fishing && game.fishing.bite > 0 ? '#ffcf4a' : '#c9d0e4', 'center');
     if (this.bankCard) this.bankCard.age = bankCardAge(this.bankCard.age, Math.hypot(game.body.x - game.world.padX, game.body.y - game.world.padY));
     this.drawBankCard(ctx, w, u, sy - u * 1.5, time);
+    this.drawStoryCard(ctx, w, u, this.bankCardRect ? this.bankCardRect.y : sy - u * 1.5);
 
     // Toasts: newest on top, left-aligned under the HUD text.
     const tl = toastColumn(u, x, anc.rightLimit, hudLow);

@@ -2909,6 +2909,18 @@ try {
   if (summonBtn) await page.mouse.click(summonBtn.x + summonBtn.w / 2, summonBtn.y + summonBtn.h / 2);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(out, '26-boss.png') });
+  {
+    const story = await page.evaluate(() => {
+      const { ui } = window.__terrabound;
+      const r = ui.storyRect;
+      const skip = ui.rects.find((x) => x.a.k === 'storyskip');
+      return { r, skip, inside: !!r && r.x >= 0 && r.y >= 0 && r.x + r.w <= innerWidth && r.y + r.h <= innerHeight, title: ui.storyCard?.card.title };
+    });
+    check('a boss arrives with its two-line story card, on screen with a close box', story.inside && !!story.skip && story.title === 'JUNK COLOSSUS', JSON.stringify(story));
+    if (story.skip) await page.mouse.click(story.skip.x + story.skip.w / 2, story.skip.y + story.skip.h / 2);
+    await page.waitForTimeout(120);
+    check('the close box skips the story card', await page.evaluate(() => window.__terrabound.ui.storyRect === null && window.__terrabound.ui.storyCard === null));
+  }
   const bossState = await page.evaluate(() => ({ boss: window.__terrabound.game.boss?.id ?? null, inv: window.__terrabound.ui.invOpen }));
   check('SUMMON in the inventory calls the Junk Colossus', bossState.boss === 'colossus' && !bossState.inv, JSON.stringify(bossState));
   if (bossState.boss) {
@@ -5765,6 +5777,13 @@ try {
       };
     });
     await spage.screenshot({ path: path.join(out, '28g-mobile-boss-hud.png') });
+    const phoneStory = await spage.evaluate(() => {
+      const { ui } = window.__terrabound;
+      const r = ui.storyRect;
+      const hit = (a, b) => !!a && !!b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+      return { r, w: innerWidth, h: innerHeight, onBoss: hit(r, ui.bossRect), onToast: ui.toastRects.some((t) => hit(r, t)) };
+    });
+    check('small phone: the longest story card wraps on screen, clear of the boss bar and toasts', !!phoneStory.r && phoneStory.r.x >= 0 && phoneStory.r.x + phoneStory.r.w <= phoneStory.w && phoneStory.r.y + phoneStory.r.h <= phoneStory.h && !phoneStory.onBoss && !phoneStory.onToast, JSON.stringify(phoneStory));
     check('small phone: the boss bar and title clear the HP bars, the buttons and the toasts', bossHud.boss && !!bossHud.b && !bossHud.onBars && !bossHud.onBtn && !bossHud.onToast && bossHud.toasts >= 1, JSON.stringify(bossHud));
     await spage.close();
   }

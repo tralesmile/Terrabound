@@ -76,7 +76,7 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 - [x] (run 100: `quests.ts`, workshop QUESTS tab, 12 deliveries, save v33) Quest log and 3 short quest lines per robot, rewarded from the stash, never timed.
 - [x] (run 101) Quest follow-ups: robots bring up their latest finished-quest line; gold "!" over a robot whose quest you can hand in, plus a dot on the QUESTS tab.
 - [ ] Track gear costs from the GEAR tab too.
-- [ ] Act beats: two-line boss intro and outro cards; Hollow AI radio transmissions that change as it is weakened; ruins and logs placed by act.
+- [ ] Act beats: (run 109 done: two-line boss intro and outro cards and Hollow radio that grows less sure, `story.ts` + `storycard.ts`; still open: ruins and logs placed by act) two-line boss intro and outro cards; Hollow AI radio transmissions that change as it is weakened; ruins and logs placed by act.
 - [ ] Three endings at the Hollow AI, credits, then New Game+ "Loop N" with mutators and carry-over cosmetics (no power gating).
 - [ ] Lore expansion from 12 to about 40 logs across the acts, with synthesised voice bleeps.
 
