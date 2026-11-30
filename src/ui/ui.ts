@@ -7,7 +7,7 @@ import { BANK_CARD_LIFE, bankCardAge, bankCardFade, bankCardLayout } from './ban
 import { PAINTS, PAINT_SLOTS, unlockedPaints, type PaintSlot } from '../sim/paints';
 import { codexCounts, logParts, readLogs, stepLog, type CodexSection } from '../sim/codex';
 import { AWARDS, awardGift, awardProgress } from '../sim/achievements';
-import { GOAL_STEPS } from '../sim/ftue';
+import { GOAL_STEPS, goalBody } from '../sim/ftue';
 import { QUESTS, QUEST_NPCS, activeQuest, questsDone, type QuestNpc } from '../sim/quests';
 import type { Tracker } from '../sim/tracker';
 import { PREFS, prefValueLabel, touchHint, type PrefKey } from '../sim/settings';
@@ -38,7 +38,7 @@ import { parseSeen, serializeSeen } from './seengear';
 import { loadSeenRaw, saveSeenRaw } from '../platform/storage';
 import { CODEX, LORE, RECALL_TIME } from '../sim/explore';
 import { ITEM_IDS, ITEMS, PLACEABLE, visiblePlaceables, BAR_SLOT_KEYS, invCount, invTotal, type Inventory, type ItemId } from '../sim/tiles';
-import { UPGRADES } from '../sim/upgrades';
+import { UPGRADES, upgradeById } from '../sim/upgrades';
 import { RECIPES } from '../sim/recipes';
 import { ACT_INFO, COND_INFO, RULE_MAX, ROLE_INFO } from '../sim/drones';
 import { BUFFS, BUFF_IDS, BUFF_TIME, MEAL_BUFF } from '../sim/farming';
@@ -2008,14 +2008,18 @@ export class UI {
   /** Guided-goal card on screen this frame (e2e), or null. */
   /** The tracked-goal card drawn last frame (e2e). */
   trackerRect: { x: number; y: number; w: number; h: number; title: string; hint: string; ready: boolean } | null = null;
-  goalRect: { x: number; y: number; w: number; h: number; id: string; lines: number } | null = null;
+  goalRect: { x: number; y: number; w: number; h: number; id: string; lines: number; text: string } | null = null;
 
   /** Slim GOAL card: a "2/7" step badge, the step text (keys filled in) and count on one row, a hairline progress bar. */
   private drawGoal(ctx: CanvasRenderingContext2D, game: Game, g: NonNullable<Game['goal']>, x: number, y: number, maxW: number, u: number, time: number): number {
     const bodyFs = Math.round(u * 0.76);
     const badgeFs = Math.round(u * 0.56);
-    const raw = this.touch ? g.step.touch : g.step.text;
-    const body = raw.replace('{shop}', keyLabel(game.keys.shop));
+    const first = g.step.id === 'upgrade' ? upgradeById(game.affordableUpgrades()[0] ?? '') : undefined;
+    const said = goalBody(g.step, this.touch, first?.name ?? null);
+    const body = said.text.replace('{shop}', keyLabel(game.keys.shop));
+    // Something to buy turns the card gold: the same gold as a quest ready to hand in.
+    const rgb = said.ready ? '255,207,74' : '54,224,232';
+    const solid = said.ready ? '#ffcf4a' : '#36e0e8';
     const badge = `${g.index + 1}/${GOAL_STEPS.length}`;
     const counted = g.step.goal > 1;
     const count = `${g.have}/${g.step.goal}`;
@@ -2032,15 +2036,15 @@ export class UI {
     const pulse = 0.5 + 0.5 * Math.sin(time * 3);
     ctx.fillStyle = 'rgba(8,10,18,0.66)';
     ctx.fillRect(x, y, pw, ph);
-    ctx.fillStyle = `rgba(54,224,232,${0.7 + 0.3 * pulse})`;
+    ctx.fillStyle = `rgba(${rgb},${0.7 + 0.3 * pulse})`;
     ctx.fillRect(x, y, Math.max(2, u * 0.18), ph);
     // Step badge: a small cyan chip, vertically centred on the first text line.
     const rowMid = y + L.pad * 0.65 + L.lineH * 0.5;
     const bh = badgeFs * 1.35;
     const bx = x + u * 0.18 + L.pad;
-    ctx.fillStyle = 'rgba(54,224,232,0.2)';
+    ctx.fillStyle = `rgba(${rgb},0.2)`;
     ctx.fillRect(bx, rowMid - bh / 2, L.badgeW, bh);
-    this.text(ctx, badge, bx + L.badgeW / 2, rowMid, badgeFs, '#36e0e8', 'center', L.badgeW);
+    this.text(ctx, badge, bx + L.badgeW / 2, rowMid, badgeFs, solid, 'center', L.badgeW);
     let ly = y + L.pad * 0.65;
     for (const l of lines) {
       this.text(ctx, l, x + L.textX, ly + L.lineH * 0.5, bodyFs, '#eef1f8', 'left', L.textW);
@@ -2052,10 +2056,10 @@ export class UI {
       const bx0 = x + Math.max(2, u * 0.18);
       ctx.fillStyle = '#2a3046';
       ctx.fillRect(bx0, by, pw - (bx0 - x), L.barH);
-      ctx.fillStyle = '#36e0e8';
+      ctx.fillStyle = solid;
       ctx.fillRect(bx0, by, (pw - (bx0 - x)) * Math.min(1, g.have / g.step.goal), L.barH);
     }
-    this.goalRect = { x, y, w: pw, h: ph, id: g.step.id, lines: lines.length };
+    this.goalRect = { x, y, w: pw, h: ph, id: g.step.id, lines: lines.length, text: body };
     return ph;
   }
 

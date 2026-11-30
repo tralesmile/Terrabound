@@ -27,6 +27,17 @@ export const FTUE_STEPS: readonly GoalStep[] = [
   { id: 'craft', text: 'Craft something in the workshop', touch: 'Craft something in the workshop', stat: 'crafted', goal: 1 },
 ];
 
+/**
+ * The card's words. The "buy an upgrade" step names an upgrade the stash can pay for right now, so
+ * the first dive ends on something visible to buy (`ready` is that name, or null when none is).
+ */
+export function goalBody(step: GoalStep, touch: boolean, ready: string | null): { text: string; ready: boolean } {
+  if (step.id === 'upgrade' && ready) {
+    return { text: touch ? `${ready} is ready! Tap SHOP at the pad` : `${ready} is ready! Open the workshop ({shop})`, ready: true };
+  }
+  return { text: touch ? step.touch : step.text, ready: false };
+}
+
 /** Index of the first unfinished step, or FTUE_STEPS.length when the chain is complete. */
 export function goalIndex(aw: Awards): number {
   const i = FTUE_STEPS.findIndex((s) => (aw.n[s.stat] ?? 0) < s.goal);

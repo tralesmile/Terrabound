@@ -1116,7 +1116,8 @@ function boot(): void {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ui.hover = input.mouse.has && !ui.touch ? { x: input.mouse.x, y: input.mouse.y } : null;
       // Items lying in the world name themselves under the mouse.
-      const wp = ui.hover && ui.screen === 'play' ? renderer.screenToWorld(input.mouse.x * dpr, input.mouse.y * dpr) : null;
+      // Not under an open window: the map, bag or workshop covers the world, so its blocks stay quiet.
+      const wp = ui.hover && ui.screen === 'play' && !menu ? renderer.screenToWorld(input.mouse.x * dpr, input.mouse.y * dpr) : null;
       const hd = wp ? dropAt(game.drops, wp.x, wp.y) : null;
       ui.worldTip = hd ? itemTip(hd.item, hd.n) : null;
       // A block or machine names itself once the mouse rests on it (never while a button is held,

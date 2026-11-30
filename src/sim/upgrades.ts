@@ -20,7 +20,8 @@ export const UPGRADES: UpgradeDef[] = [
     name: 'Battery cell',
     desc: '+60 battery',
     maxLevel: 8,
-    cost: (l) => ({ iron_scrap: scale(4, l), ...(l >= 3 ? { copper_wire: scale(3, l - 3) } : {}) }),
+    // The first cell is cheap on purpose: even a straight-down first dive brings home 3 iron (firstdive.test.ts).
+    cost: (l) => ({ iron_scrap: l === 0 ? 3 : scale(4, l), ...(l >= 3 ? { copper_wire: scale(3, l - 3) } : {}) }),
   },
   {
     id: 'pick',

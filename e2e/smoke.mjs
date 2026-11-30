@@ -491,6 +491,28 @@ try {
   await page.screenshot({ path: path.join(out, '49-goal.png') });
   check('finishing a goal toasts and shows the next goal', goal2.id === 'deep' && goal2.toast, JSON.stringify(goal2));
 
+  // First-dive payoff: at the "buy an upgrade" step the card names something the stash can pay for.
+  {
+    const keep = await page.evaluate(() => {
+      const g = window.__terrabound.game;
+      const k = { n: { ...g.save.awards.n }, stash: { ...g.stash } };
+      g.save.awards.n = { ...g.save.awards.n, mined: 99, depth: 99, banked: 99, upgrades: 0 };
+      for (const key of Object.keys(g.stash)) delete g.stash[key];
+      g.stash.iron_scrap = 20;
+      return k;
+    });
+    await page.waitForTimeout(250);
+    const ready = await page.evaluate(() => window.__terrabound.ui.goalRect);
+    await page.screenshot({ path: path.join(out, '49b-goal-upgrade-ready.png') });
+    check('after the first bank the goal card names an upgrade you can afford', ready?.id === 'upgrade' && /Battery cell is ready/.test(ready.text), JSON.stringify(ready));
+    await page.evaluate((k) => {
+      const g = window.__terrabound.game;
+      g.save.awards.n = k.n;
+      for (const key of Object.keys(g.stash)) delete g.stash[key];
+      Object.assign(g.stash, k.stash);
+    }, keep);
+  }
+
   // Shop flow at the base: grant resources, buy through the real UI action, verify persistence across reload.
   await page.evaluate(() => {
     const t = window.__terrabound;
@@ -4967,7 +4989,12 @@ try {
   const mapState = await page.evaluate(() => ({ open: window.__terrabound.ui.mapOpen, t: window.__terrabound.game.time }));
   await page.waitForTimeout(300);
   const paused = (await page.evaluate(() => window.__terrabound.game.time)) === mapState.t;
+  // The world under an open map stays quiet: no block tooltip floating over the chart.
+  await page.mouse.move(640, 470);
+  await page.waitForTimeout(900);
+  const mapTip = await page.evaluate(() => window.__terrabound.ui.worldTip?.title ?? null);
   await page.screenshot({ path: path.join(out, '13-map.png') });
+  check('no block tooltip shows through the open map', mapTip === null, JSON.stringify(mapTip));
   check('M opens the map and pauses the dive', mapState.open && paused, JSON.stringify(mapState));
   await page.keyboard.press('KeyM');
   check('M closes the map', !(await page.evaluate(() => window.__terrabound.ui.mapOpen)));
