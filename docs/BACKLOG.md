@@ -36,8 +36,8 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 
 ### P12-B Enemies, bosses and biomes (more to fight)
 
-- [ ] (run 103: wave 2 done, `enemyai.ts`: rock borer, fuse tick, lens sentry, bulwark; run 104: ceiling dropper done as the Roof lurker, `ambush.ts`; 12 hostile kinds; run 106: mimic chest done, `mimic.ts`, 13 hostile kinds. Still open: leaper variants, swarm, spawner nest; own sprites for the old recolours) Enemy roster from 6 to about 30, 4-6 per run, at least 5 per biome with distinct behaviours: burrower (tunnels through blocks), sniper (telegraphed beam), swarm, shielded (hit the back), leaper, bomber, mimic chest, spawner nest (destroy it). Each needs a sprite, sound, drop, codex entry and a spawn-rule test.
-- [ ] Elite variants: rare, glowing, one modifier, better drop, odds shown to the player.
+- [ ] (run 103: wave 2 done, `enemyai.ts`: rock borer, fuse tick, lens sentry, bulwark; run 104: ceiling dropper done as the Roof lurker, `ambush.ts`; 12 hostile kinds; run 106: mimic chest done, `mimic.ts`, 13 hostile kinds. run 107: swarm and spawner done as the Scrap nest and Rust gnats, `nest.ts`, 15 kinds. Still open: leaper variants; own sprites for the old recolours) Enemy roster from 6 to about 30, 4-6 per run, at least 5 per biome with distinct behaviours: burrower (tunnels through blocks), sniper (telegraphed beam), swarm, shielded (hit the back), leaper, bomber, mimic chest, spawner nest (destroy it). Each needs a sprite, sound, drop, codex entry and a spawn-rule test.
+- [x] (run 107, `elite.ts`: Plated, Swift, Hoarder; 1 in 16, only kinds already met, odds told on first sight) Elite variants: rare, glowing, one modifier, better drop, odds shown to the player.
 - [ ] One optional repeatable mini-boss per biome between the 7 main bosses (cosmetic trophy).
 - [ ] World events: Hollow Surge (drone wave at night), acid rain, magnetic storm (extra battery drain), solar flare; telegraphed in the HUD, never mandatory to survive by skipping a dive.
 - [ ] New biomes, one per 2-3 runs, each with its own mechanic, palette ramp, music mood, hazard and boss hint: Flooded Ruins (liquids and pressure), Fungal Caverns (spores, light, bounce), Dune Sea (sand, buried vaults, sandworm), Corrupted Zone (a "Hollow bloom" that spreads until machines clean it), Orbital Wreck (low gravity).
@@ -106,8 +106,10 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
 
-- [ ] 2026-11-30 (run 106): warning-colour audit: one cue, one meaning (amber teach "!", amber fuse ring, amber drop shadow, red aim line and raider chevron); write the table in `docs/ART.md` and pin it with a test, because mixed cues make hits feel unfair.
-- [ ] 2026-11-30 (run 106): elite variants should only appear on a kind this save has already met (learn the pattern before a twist on it).
+- [ ] 2026-11-30 (run 107): elite trophy tally in the codex (which elite of which creature you have beaten, cosmetic paint at milestones); Dome Keeper's top complaints are repetition and thin unlocks, and this gives dives a new thing to hunt with no power creep.
+- [ ] 2026-11-30 (run 107): controller walk-through of every menu with the faked pad in e2e (Core Keeper reviewers name broken controller support).
+- [ ] (run 107: table written in `docs/ART.md`; elite hues pinned by test; still to do: pin the older cues) 2026-11-30 (run 106): warning-colour audit: one cue, one meaning (amber teach "!", amber fuse ring, amber drop shadow, red aim line and raider chevron); write the table in `docs/ART.md` and pin it with a test, because mixed cues make hits feel unfair.
+- [x] (run 107) 2026-11-30 (run 106): elite variants should only appear on a kind this save has already met (learn the pattern before a twist on it).
 - [ ] 2026-11-27 (run 105): animate magma and water surfaces first within P12-F "Animated tiles" (a few pre-drawn frames cycled slowly): magma still reads as flat orange bars in the deep screenshots.
 - [ ] 2026-11-27 (run 105): new worlds take about 0.4 s to generate on a server core (likely 1 s on a phone) at start and after a death; measure on-device and show a "rebuilding" card, or generate in slices.
 - [x] (run 105, `ledgePop` in physics.ts) 2026-11-27 (run 104): forgiveness part 2: pop up onto a ledge when a rising or falling body misses its top by under a quarter tile (corner correction and shaft drop-in shipped this run).

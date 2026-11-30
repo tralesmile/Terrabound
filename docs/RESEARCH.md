@@ -114,3 +114,7 @@ Thorson's "Celeste and Forgiveness" lists small hidden helps: coyote time and ju
 
 ## 2026-11-27 run 105 (topic 1, code-drawn art and lighting)
 A 2026 article on 2D lighting advises keeping ambient as a tint, adding a tight rim to silhouettes scaled by how much the player must read it, and not relying on red/green rims alone. A 2D water write-up pre-draws frames and cycles them about every 0.15 s, which suits our canvas chunks. Searches on Core Keeper darkness gave only forum titles. Done now: lamp-side creature rim, softer for harmless critters. Added: animated liquid surfaces first (P12-H). Sources: https://gamineai.com/blog/lighting-2d-action-game-silhouettes-rim-ambient-shader-basics-2026 https://injuly.in/blog/water-shader/index.html
+
+## 2026-11-30 run 107 (topic 3, player reviews)
+VaporLens summaries (AI digests of Steam reviews, not raw reviews). Core Keeper: missing tutorial or guidance is the biggest complaint, then grind, awkward controls, broken controller support, multiplayer bugs. Dome Keeper: repetition, thin content and depth, little customisation, weak unlocks; loved for the loop, pixel art and music. Done now: elites and the scrap nest add new decisions to a repeat dive. Added: elite codex trophies and a controller menu walk-through (P12-H). Sources: https://vaporlens.app/app/1621690/core_keeper/stats/analysis https://vaporlens.app/app/1637320/dome_keeper
+

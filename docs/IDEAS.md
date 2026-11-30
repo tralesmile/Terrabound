@@ -1,5 +1,12 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-11-30 run 107
+
+- Done: scrap nest and gnats (a target worth a detour), elite variants (a reason to look twice at a familiar foe), magma crust rim (lone pockets were flat orange squares), cone warning drawn over its own smoke.
+- Weakest graphics: Circuit and deep layers are large near-black fields; try faint far-wall circuit traces that glow near the lamp.
+- Weakest feel: the blade has no extra payoff for clearing a swarm; a short multi-kill chime ladder would sell it. Weakest controls: touch has no quick block wheel.
+- Weakest progression: first upgrade in the first dive is still unaudited. Weakest UI: toasts cover the upper left in fights. Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-11-30 run 106
 
 - Done: falling magma is a streaked ribbon with ragged edges (was flat orange bars, run 105's weakest graphics); controller radial hotbar; mimic chest.

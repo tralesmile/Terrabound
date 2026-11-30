@@ -415,3 +415,10 @@
 - `world.version` changes on every drip, so anything cached on it is recomputed constantly. Cache on a narrower counter (see `roomVersion`).
 - I edited files while a background `npm run ship` was gating, so the gate would have tested code other than the commit being pushed; I stopped it and restarted. Guard: `ship.sh` now refuses to push if tracked files changed or HEAD moved during the gate.
 - Adding a third value to a stepper broke an e2e that relied on the old clamp (`d: 1` at the top was a no-op). In e2e, set a pref to a value with a loop, not one step.
+
+## 2026-11-30 run 107
+- Baseline e2e was red on a pixel sample: an ember spit crossed the cone's magma bead at some animation phases, so it passed or failed by timing (CI showed one pass and one fail). Guard: telegraphs are drawn last, above their own particles. When a pixel check flakes, ask what else draws on that pixel.
+- The Hollow shell check counted debris still alive after a wait (11 of 14 on a slow frame). Guard: it now records the `fx.burst` call itself (the 2026-11-20 "measure the input" rule).
+- Spawn code scales `hp` by layer and weather, but the health bar, lurker wake and mimic wake compared against the base `ENEMIES` hp. Guard: every spawn path sets `maxHp`; `elite.test.ts` checks spawns have `maxHp === hp`. A new spawn path must set it too.
+- Hit-stop freezes the whole sim, so a test that kills something and steps 2 frames sees nothing happen; step 0.3 s.
+

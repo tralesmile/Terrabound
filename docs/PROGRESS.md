@@ -1235,3 +1235,11 @@ Run 64 shipped one green commit (2399893) but stopped before its docs. **Done:**
 **Next:** enemy roster rest (spawner nest, swarm, leaper) or elite variants; warning-colour audit; first-upgrade-in-first-dive audit; world-gen hitch on death.
 
 **Known issues:** balance bot does not fight, so mimic difficulty and payout are untested in real play. Radial hotbar untested on real hardware. Mimic leap reuses the mite hop.
+
+## 2026-11-30 Scheduled run 107
+
+**Done:** baseline was red (e2e cone rumble: an ember spit covered the magma bead at some phases); the warning is now drawn last. (1) Scrap nest and Rust gnats (`nest.ts`, `render/nestfx.ts`): the roster's swarm and spawner; the nest swells 0.9 s before it spits, 3 gnats alive, 8 in all, breaking it drops the swarm, gnats drop nothing. 15 hostile kinds. (2) Elite variants (`elite.ts`, `render/elitefx.ts`): Plated, Swift, Hoarder; 1 in 16 wild spawns of kinds already met, one at a time, double loot plus crystal, odds told on sight. Fixed: health bars, lurker wake and mimic wake used base health, not spawn health. (3) Polish: magma pockets wear a creeping crust rim and light spill. Also steadied the Hollow shell debris check. Warning-colour table in `docs/ART.md`. Research topic 3. No save change (new kinds pass `sanitizeMet`). 190 passed test files, 1305 passed tests; JS about 214 KB gzip; balance bot unchanged (24/24 affordable, 12/96 deaths). Screenshots `05j-scrap-nest`, `10-gallery`, `27b-magma`, `27b2-magma-close`.
+
+**Next:** enemy roster rest (leaper variants, own sprites for the old recolours), optional repeatable mini-boss or world events (P12-B), rest of the warning-colour audit, first-upgrade-in-first-dive audit.
+
+**Known issues:** the balance bot does not fight, so nest and elite difficulty and payout are untested in real play. Elite and nest sounds not heard on real hardware. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
