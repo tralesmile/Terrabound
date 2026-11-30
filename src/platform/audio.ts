@@ -209,6 +209,14 @@ export class Sfx {
         // A dry creak and two falling pebbles: look up.
         if (this.ok('lurkwake', 200)) [220, 170, 130].forEach((f, i) => this.tone(f, 0.08, 'sawtooth', 0.05, undefined, i * 0.14));
         break;
+      case 'mimicopen':
+        // A wooden creak, then a wet snap of teeth.
+        if (this.ok('mimicopen', 200)) {
+          this.tone(150, 0.22, 'sawtooth', 0.07, 320);
+          this.noise(0.07, 0.2);
+          this.tone(90, 0.16, 'square', 0.09, 50, 0.3);
+        }
+        break;
       case 'fuselit':
         // Three quick beeps, each higher: get away.
         if (this.ok('fuselit', 150)) [880, 1040, 1320].forEach((f, i) => this.tone(f, 0.07, 'square', 0.06, undefined, i * 0.2));

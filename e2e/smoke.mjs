@@ -733,6 +733,67 @@ try {
     check('the second enemy wave shows glowing eyes, a dust mound, an aim line, a blast ring and a roof lurker warning in the dark', wave.signs >= 4 && wave.eyes >= 1, JSON.stringify(wave));
     check('creatures in a dim cave near the lamp get a rim light', wave.rimmed >= 1, JSON.stringify(wave));
   }
+  // The mimic chest: beside a real chest it gives itself away by its lid, then springs open.
+  {
+    const posed = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      // A real chest on the left for comparison (22 = chest tile), the mimic on the right mid-breath.
+      g.world.set(bx - 3, by - 1, 22);
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.save.met.push('mimic');
+      g.enemies = [{ id: 71, kind: 'mimic', x: bx + 3.5, y: by, vx: 0, vy: 0, hp: 30, dir: -1, iframes: 0, age: 0.25, phase: 0, disguised: true }];
+      g.hitStop = 30;
+      ui.toasts = [];
+      window.__mimicKeep = keep;
+      await new Promise((r) => setTimeout(r, 300));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      return { ...renderer.mimicsShown, rimmed: renderer.foeSigns.rimmed, eyes: renderer.foeSigns.eyes };
+    });
+    const clip = { x: 400, y: 260, width: 480, height: 200 };
+    await page.screenshot({ path: path.join(out, '05h-mimic-disguised.png'), clip });
+    check('a disguised mimic draws as a chest with a gaping lid and nothing that betrays it in the dark', posed.hidden === 1 && posed.gaping === 1 && posed.rimmed === 0 && posed.eyes === 0, JSON.stringify(posed));
+    await page.keyboard.press('KeyE');
+    const sprung = await page.evaluate(async () => {
+      const { game: g, renderer, ui } = window.__terrabound;
+      // E may have opened the real chest first if it was nearer; the mimic is the nearer one only after a step.
+      if (g.chestOpen) {
+        g.chestOpen = null;
+        g.body.x += 1.5;
+        g.interact();
+      }
+      g.enemies[0].revealT = 0.45;
+      await new Promise((r) => setTimeout(r, 150));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      return { disguised: g.enemies[0].disguised, ...renderer.mimicsShown };
+    });
+    await page.screenshot({ path: path.join(out, '05i-mimic-open.png'), clip });
+    check('using a mimic springs it into its teeth-bared reveal', sprung.disguised === false && sprung.opening === 1 && sprung.hidden === 0, JSON.stringify(sprung));
+    await page.evaluate(() => {
+      const { game: g } = window.__terrabound;
+      const k = window.__mimicKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vy = 0;
+      g.hp = k.hp;
+      g.enemies = [];
+      g.chestOpen = null;
+      g.hitStop = 0;
+    });
+  }
   // Anticipation: a Frost hulk rears up (wind-up pose), then its slam lands with a shockwave.
   const rear = await page.evaluate(async () => {
     const { game: g, fx } = window.__terrabound;

@@ -8,6 +8,7 @@ import { ENEMIES, type Enemy, type EnemyKind } from './enemies';
 /** One short line per kind: what it does and how to beat it (max two lines on a phone). */
 export const TEACH: Record<EnemyKind, string> = {
   crawler: 'Scrap crawler: patrols, charges when level with you. Jump it or strike first.',
+  mimic: 'Mimic chest: a chest whose lid breathes. It gapes, then leaps. Strike first.',
   flyer: 'Drone wisp: floats straight at you. Shoot it or swing as it closes in.',
   vine: 'Vine stalker: fast jungle runner. Hit it, step back, hit again.',
   mite: 'Shard mite: crouches, then leaps. Step away when it crouches.',

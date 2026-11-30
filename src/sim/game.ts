@@ -14,6 +14,7 @@ import { HIT_FEEL, type HitClass } from './hitfeel';
 import { drillNeeded } from './drilltier';
 import { assistDig } from './digassist';
 import { ambushHarmless, ceilingPerch } from './ambush';
+import { MIMIC, mimicHarmless, mimicHidden, openMimic } from './mimic';
 import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
 import { blastBreaks } from './blastreach';
@@ -276,6 +277,7 @@ export type GameEvent =
   | { t: 'beamfire'; x: number; y: number; tx: number; ty: number; hit: boolean }
   | { t: 'fuselit'; x: number; y: number }
   | { t: 'lurkwake'; x: number; y: number }
+  | { t: 'mimicopen'; x: number; y: number }
   | { t: 'tickburst'; x: number; y: number; radius: number; hit: boolean }
   | { t: 'shieldblock'; x: number; y: number; dir: number }
   | { t: 'shoot'; x: number; y: number }
@@ -1439,7 +1441,7 @@ export class Game {
     p.cd = Math.max(0, p.cd - dt);
     if (p.cd > 0) return;
     for (const e of this.enemies) {
-      if (e.hp <= 0 || Math.hypot(e.x - p.x, e.y - 0.4 - p.y) > 4) continue;
+      if (e.hp <= 0 || mimicHidden(e) || Math.hypot(e.x - p.x, e.y - 0.4 - p.y) > 4) continue;
       this.damageEnemy(e, zap, Math.sign(e.x - p.x) || 1, 'summon');
       this.emit({ t: 'zap', x: p.x, y: p.y, tx: e.x, ty: e.y - 0.4 });
       p.cd = 1;
@@ -1504,7 +1506,7 @@ export class Game {
     if (this.enemies.length === 0 || this.fuses.length >= CHARGE.maxFuses) return;
     for (const e of this.enemies) {
       const d = ENEMIES[e.kind];
-      if (d.passive) continue;
+      if (d.passive || mimicHidden(e)) continue;
       const x0 = Math.floor(e.x - d.halfW), x1 = Math.floor(e.x + d.halfW);
       const y0 = Math.floor(e.y - d.h), y1 = Math.floor(e.y);
       for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
@@ -2423,7 +2425,7 @@ export class Game {
       const d = ENEMIES[e.kind];
       if (e.hp <= 0 || e.buried) continue;
       const y = e.y - d.h / 2;
-      if (d.passive && !(tapped && Math.hypot(e.x - tapped.x, y - tapped.y) <= AIM_ASSIST.tap)) continue;
+      if ((d.passive || mimicHidden(e)) && !(tapped && Math.hypot(e.x - tapped.x, y - tapped.y) <= AIM_ASSIST.tap)) continue;
       out.push({ id: e.id, x: e.x, y });
     }
     if (this.boss) out.push({ id: -1, x: this.boss.x, y: this.boss.y - BOSSES[this.boss.id].h / 2 });
@@ -2682,6 +2684,10 @@ export class Game {
         e.woke = false;
         this.emit({ t: 'lurkwake', x: e.x, y: e.y - ENEMIES[e.kind].h });
       }
+      if (e.unmasked) {
+        e.unmasked = false;
+        this.emit({ t: 'mimicopen', x: e.x, y: e.y - ENEMIES[e.kind].h });
+      }
       if (e.thudded) {
         e.thudded = false;
         this.emit({ t: 'surface', x: e.x, y: e.y });
@@ -2689,7 +2695,7 @@ export class Game {
       if (e.fired) this.resolveBeam(e, atBase);
       if (e.burst && e.hp > 0) this.resolveFuse(e, atBase);
       // A borer in the rock cannot bite; a tick only hurts with its blast.
-      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && ENEMIES[e.kind].contact > 0;
+      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && ENEMIES[e.kind].contact > 0;
       if (bites && !atBase && this.iframes === 0 && enemyOverlapsBox(e, b.x, b.y, HALF_W, BODY_H) && e.teach) {
         // A teacher's first touch shows the move without the damage, then it fights for real.
         this.teachTouch(e);
@@ -2714,7 +2720,8 @@ export class Game {
       }
       if (e.hp <= 0) {
         this.emit({ t: 'enemykill', x: e.x, y: e.y - 0.5, kind: e.kind });
-        addDrop(this.drops, makeDrop(ENEMIES[e.kind].drop ?? 'iron_scrap', 1, e.x, e.y - 0.4, (hash2(e.id, 3, 77) - 0.5) * 4, -6));
+        const loot = ENEMIES[e.kind].loot ?? [[ENEMIES[e.kind].drop ?? 'iron_scrap', 1] as const];
+        loot.forEach(([item, n], i) => addDrop(this.drops, makeDrop(item, n, e.x, e.y - 0.4, (hash2(e.id, 3 + i, 77) - 0.5) * 4, -6)));
         // Eclipse kills sometimes drop a crystal too.
         if (hash2(e.id, 5, 91) < weatherEnemy(this.weather).bonus) addDrop(this.drops, makeDrop('crystal', 1, e.x, e.y - 0.6, 1, -7));
       }
@@ -2948,7 +2955,8 @@ export class Game {
 
   /** First sight of an unmet kind: remember it and name its pattern once (teach.ts). */
   private meetEnemies(): void {
-    const e = firstMeet(this.save.met, this.enemies, this.body.x, this.body.y);
+    // A disguised mimic is not "seen" yet: naming it would give it away.
+    const e = firstMeet(this.save.met, this.enemies.filter((o) => !mimicHidden(o)), this.body.x, this.body.y);
     if (!e) return;
     this.save.met.push(e.kind);
     this.emit({ t: 'teach', kind: e.kind, x: e.x, y: e.y - ENEMIES[e.kind].h });
@@ -3022,6 +3030,8 @@ export class Game {
     const kinds = spawnableKinds(this.depth, this.world.biome[col], nightSurface);
     if (kinds.length === 0) return null;
     const kind = kinds[Math.floor(this.rng() * kinds.length)];
+    const rare = ENEMIES[kind].rare;
+    if (rare !== undefined && (this.enemies.some((o) => o.kind === kind) || this.rng() >= rare)) return null;
     const b = this.body;
     for (let i = 0; i < 12; i++) {
       const side = this.rng() < 0.5 ? -1 : 1;
@@ -3046,6 +3056,11 @@ export class Game {
       e.hp *= LAYERS[layerAt(e.y - this.world.padY)].enemyHp * weatherEnemy(this.weather).hp;
       // The first wild one of a kind this save never met teaches its pattern before it can hurt.
       if (shouldTeach(this.save.met, kind) && !this.enemies.some((o) => o.kind === kind && o.teach)) e.teach = true;
+      if (ENEMIES[kind].mimic) {
+        e.disguised = true;
+        // It breathes from the moment it settles, at its own point in the cycle.
+        e.phase = this.rng() * MIMIC.breathe;
+      }
       this.nextEnemyId++;
       this.enemies.push(e);
       return e;
@@ -3126,6 +3141,12 @@ export class Game {
     }
     if (this.garageOpen) {
       this.garageOpen = null;
+      return true;
+    }
+    // "Opening" a mimic springs it, with the whole harmless reveal to back away in.
+    const fake = this.enemies.find((e) => mimicHidden(e) && Math.hypot(e.x - b.x, e.y - 0.4 - (b.y - 0.9)) <= MIMIC.poke);
+    if (fake && (!best || Math.hypot(fake.x - b.x, fake.y - 0.4 - (b.y - 0.9)) < best.d)) {
+      openMimic(fake);
       return true;
     }
     const gar = this.garageNear();

@@ -20,6 +20,8 @@ import { wideSide } from '../sim/wide';
 import { REACH } from '../sim/game';
 import { onLadder, stepEase } from '../sim/physics';
 import { ENEMIES, hopWindup, slamWindup } from '../sim/enemies';
+import { drawDisguise, lidLift } from './mimicart';
+import { MIMIC, mimicTwitch } from '../sim/mimic';
 import { easeLead, leadTarget, type Lead } from './camlead';
 import { traumaOffset } from './trauma';
 import { digCrackPixels, crackStage } from './digfx';
@@ -562,6 +564,7 @@ export class Renderer {
       const alive = new Set(game.enemies.map((en) => en.id));
       for (const id of this.enemySinks.keys()) if (!alive.has(id)) this.enemySinks.delete(id);
     }
+    this.mimicsShown = { hidden: 0, gaping: 0, opening: 0 };
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
       const ex = this.sx(e.x, shakeX);
@@ -585,7 +588,25 @@ export class Renderer {
       const blink = !this.reduceFlash && d.fuse !== undefined && fuseFlash(e.fuseT, d.fuse.fuse);
       // A borer inside the rock is only a faint shape under its dust mound (drawFoeSigns).
       if (e.buried) ctx.globalAlpha = 0.3;
-      if (e.hang) {
+      if (e.disguised) {
+        const lift = lidLift(mimicTwitch(e.age, e.phase));
+        drawDisguise(ctx, this.decor.chest, this.sx(e.x - 0.5, shakeX), this.sy(e.y - 1, shakeY), ts, lift);
+        this.mimicsShown.hidden++;
+        if (lift > 0) this.mimicsShown.gaping++;
+        // No bar, no "!" and no rim: anything extra would give the disguise away.
+        continue;
+      }
+      if (e.revealT !== undefined) {
+        // Sprung: it rears up and rattles while the lid swings open.
+        const k = e.revealT / MIMIC.reveal;
+        const jit = this.reduceFlash ? 0 : Math.round(Math.sin(time * 55)) * scale;
+        this.mimicsShown.opening++;
+        ctx.save();
+        ctx.translate(ex + jit, ey);
+        ctx.scale(1, 0.7 + 0.45 * Math.min(1, k * 2));
+        drawEnemySprite(ctx, e.kind, 0, 0, scale * ENEMY_SCALE, e.dir, 0, false, false, this.ambientAt(e.y));
+        ctx.restore();
+      } else if (e.hang) {
         // Upside down on the roof, trembling before it lets go.
         const jit = e.dropT !== undefined && !this.reduceFlash ? Math.round(Math.sin(time * 60)) * scale : 0;
         ctx.save();
@@ -3475,7 +3496,7 @@ export class Renderer {
       const d = ENEMIES[e.kind];
       const x = this.sx(e.x, shakeX);
       const y = this.sy(e.y, shakeY);
-      if (x < -ts * 12 || y < -ts * 12 || x > this.w + ts * 12 || y > this.h + ts * 12) continue;
+      if (e.disguised || x < -ts * 12 || y < -ts * 12 || x > this.w + ts * 12 || y > this.h + ts * 12) continue;
       if (e.buried) {
         drawBurrowMound(ctx, x, y - (d.h * ts) / 2, u, time, e.id);
         signs++;
@@ -3512,6 +3533,9 @@ export class Renderer {
     }
     this.foeSigns = { eyes, signs, rimmed };
   }
+
+  /** Mimic poses drawn last frame (e2e). */
+  mimicsShown = { hidden: 0, gaping: 0, opening: 0 };
 
   /** Glowing eyes and warning signs drawn last frame (e2e). */
   foeSigns = { eyes: 0, signs: 0, rimmed: 0 };

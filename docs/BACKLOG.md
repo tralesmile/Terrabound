@@ -36,7 +36,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 
 ### P12-B Enemies, bosses and biomes (more to fight)
 
-- [ ] (run 103: wave 2 done, `enemyai.ts`: rock borer, fuse tick, lens sentry, bulwark; run 104: ceiling dropper done as the Roof lurker, `ambush.ts`; 12 hostile kinds. Still open: leaper variants, swarm, mimic chest, spawner nest; own sprites for the old recolours) Enemy roster from 6 to about 30, 4-6 per run, at least 5 per biome with distinct behaviours: burrower (tunnels through blocks), sniper (telegraphed beam), swarm, shielded (hit the back), leaper, bomber, mimic chest, spawner nest (destroy it). Each needs a sprite, sound, drop, codex entry and a spawn-rule test.
+- [ ] (run 103: wave 2 done, `enemyai.ts`: rock borer, fuse tick, lens sentry, bulwark; run 104: ceiling dropper done as the Roof lurker, `ambush.ts`; 12 hostile kinds; run 106: mimic chest done, `mimic.ts`, 13 hostile kinds. Still open: leaper variants, swarm, spawner nest; own sprites for the old recolours) Enemy roster from 6 to about 30, 4-6 per run, at least 5 per biome with distinct behaviours: burrower (tunnels through blocks), sniper (telegraphed beam), swarm, shielded (hit the back), leaper, bomber, mimic chest, spawner nest (destroy it). Each needs a sprite, sound, drop, codex entry and a spawn-rule test.
 - [ ] Elite variants: rare, glowing, one modifier, better drop, odds shown to the player.
 - [ ] One optional repeatable mini-boss per biome between the 7 main bosses (cosmetic trophy).
 - [ ] World events: Hollow Surge (drone wave at night), acid rain, magnetic storm (extra battery drain), solar flare; telegraphed in the HUD, never mandatory to survive by skipping a dive.

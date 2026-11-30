@@ -75,7 +75,7 @@ export function turretTarget(world: World, t: Turret, enemies: readonly Enemy[],
   let best: Enemy | null = null;
   let bestScore = Infinity;
   for (const e of enemies) {
-    if (e.hp <= 0) continue;
+    if (e.hp <= 0 || e.disguised) continue;
     const cy = e.y - ENEMIES[e.kind].h / 2;
     const d = Math.hypot(e.x - ox, cy - oy);
     if (d > range) continue;

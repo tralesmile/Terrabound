@@ -3,9 +3,10 @@ import type { World } from './world';
 import type { ItemId } from './tiles';
 import { B } from './biomes';
 import { LURK, stepAmbush } from './ambush';
+import { stepMimic } from './mimic';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic';
 
 export interface EnemyDef {
   name: string;
@@ -33,6 +34,12 @@ export interface EnemyDef {
   fuse?: FuseDef;
   /** Hangs from the roof and drops on whoever walks under it (ambush.ts). */
   ambush?: boolean;
+  /** Poses as a chest until disturbed (mimic.ts). */
+  mimic?: boolean;
+  /** Share of spawn picks that go through; a rare kind also never has two alive. */
+  rare?: number;
+  /** Everything it drops when destroyed (replaces `drop`). */
+  loot?: readonly (readonly [ItemId, number])[];
   /** A front shield stops blade and bolts; it turns slowly, so get behind it. Blasts ignore it. */
   shield?: boolean;
   /** Wildlife: never hurts, runs from the player, spawns on the sunlit surface (see Game.trySpawnWild). */
@@ -66,6 +73,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   sentry: { name: 'Lens sentry', hp: 22, speed: 0.9, contact: 6, halfW: 0.35, h: 0.85, flying: false, minDepth: 40, drop: 'crystal', beam: { range: 10, track: 0.7, lock: 0.45, dmg: 13, cd: 2.4 } },
   bulwark: { name: 'Bulwark', hp: 34, speed: 1.5, contact: 14, halfW: 0.5, h: 0.8, flying: false, minDepth: 32, drop: 'metal', shield: true },
   lurker: { name: 'Roof lurker', hp: 20, speed: 2.5, contact: 14, halfW: 0.4, h: 0.65, flying: false, minDepth: 16, ambush: true },
+  mimic: { name: 'Mimic chest', hp: 30, speed: 3.1, contact: 14, halfW: 0.45, h: 0.8, flying: false, minDepth: 20, hop: true, mimic: true, rare: 0.2, loot: [['crystal', 3], ['copper_wire', 3], ['iron_scrap', 2]] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
@@ -127,6 +135,10 @@ export interface Enemy {
   stunT?: number;
   woke?: boolean;
   thudded?: boolean;
+  /** Mimic: posing as a chest, reveal seconds, and the lid-opened frame flag. */
+  disguised?: boolean;
+  revealT?: number;
+  unmasked?: boolean;
   /** Bulwark: seconds the player has been behind it. */
   turnT?: number;
 }
@@ -268,6 +280,13 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
       }
       return;
     }
+  }
+  if (d.mimic && stepMimic(e, d.hp, dt, px, py)) {
+    // A chest does not walk: it only falls if the floor under it is dug away.
+    e.vx = 0;
+    e.vy = Math.min(28, e.vy + G * dt);
+    if (moveAxis(world, e, 0, e.vy * dt).hitY) e.vy = 0;
+    return;
   }
   if (d.burrow) {
     stepBorer(world, e, d.halfW, d.h, d.speed, dt, px, py);

@@ -210,6 +210,8 @@ export interface DroneTarget {
   x: number;
   y: number;
   hp: number;
+  /** A mimic still posing as a chest (mimic.ts). */
+  disguised?: boolean;
 }
 
 export interface DroneCtx {
@@ -419,7 +421,7 @@ export function stepFieldDrones(drones: FieldDrone[], ctx: DroneCtx, dt: number)
       let best: DroneTarget | null = null;
       let bd = GUARD_RANGE;
       for (const e of ctx.enemies) {
-        if (e.hp <= 0) continue;
+        if (e.hp <= 0 || e.disguised) continue;
         const dist = Math.hypot(e.x - d.x, e.y - 0.4 - d.y);
         if (dist <= bd) {
           bd = dist;
