@@ -91,3 +91,10 @@ export function fallEdges(ay: number, time: number): [number, number] {
   const v = ay - time * FALL_SPEED;
   return [Math.round(1 + Math.sin(v * 0.21)), Math.round(1 + Math.sin(v * 0.17 + 2))];
 }
+
+/** fallEdges for any width: a thin trickle keeps at least a two-pixel core with its dark rims. */
+export function narrowEdges(ay: number, time: number, width: number): [number, number] {
+  const max = Math.max(0, Math.floor((width - 4) / 2));
+  const [l, r] = fallEdges(ay, time);
+  return [Math.min(l, max), Math.min(r, max)];
+}

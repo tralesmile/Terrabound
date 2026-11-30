@@ -9,7 +9,7 @@ import { coneCrater, lavafallSpan } from '../sim/structures';
 import { apronLights, bayArc, chargeMotes, dockCable } from './bayfx';
 import { APRON_FROM, APRON_TO, VEHICLES as GARAGE_VEHICLES, bayAt } from '../sim/garage';
 import { magnetTint, pullBeads, pulledDrops } from './magnetfx';
-import { FALL_W, LAVA_BLOCK, SHIMMER_ROW, SHIMMER_ROWS, fallShade, lavaDepthShade, lavaShade, shimmerRuns, shimmerShift, fallEdges } from './lavafx';
+import { FALL_W, LAVA_BLOCK, SHIMMER_ROW, SHIMMER_ROWS, fallShade, lavaDepthShade, lavaShade, shimmerRuns, shimmerShift, narrowEdges } from './lavafx';
 import { acidBubble, causticDapples, depthRamp, liquidFalling, splashDrops, streamGap, streamLanding, streamWidth, surfaceGlint, waveOffsets, underwaterLook } from './liquidfx';
 import { cropAt, isCropTile, isWatered } from '../sim/farming';
 import { cropSway, drawCropTile, ripeSparkle, sprinklerDrops } from './crops';
@@ -2209,6 +2209,7 @@ export class Renderer {
     this.liquidShown = 0;
     this.splashes.length = 0;
     this.lavaShown = 0;
+    this.lavaStreams = 0;
     this.shimmerCells.length = 0;
     this.apronShown = 0;
     for (let ty = Math.max(0, y0); ty <= Math.min(world.h - 1, y1); ty++) {
@@ -2787,6 +2788,32 @@ export class Renderer {
   /** How many times a shell drop threw debris (e2e hook). */
   shellBreaks = 0;
   shellDebris = '';
+  /** Falling lava cells drawn last frame (e2e). */
+  lavaStreams = 0;
+
+  /**
+   * A pouring ribbon of lava `width` art px wide and `rows` tall from screen (left, top): ragged edges
+   * and streaks that scroll down. `from` is the art row of the top, so stacked cells read as one pour.
+   */
+  private drawLavaSheet(ctx: CanvasRenderingContext2D, left: number, top: number, rows: number, width: number, from: number, time: number): void {
+    const u = this.scale;
+    for (let k = 0; k < rows; k += LAVA_BLOCK) {
+      const ay = from + k;
+      const [inL, inR] = narrowEdges(ay, time, width);
+      ctx.fillStyle = '#ff5a1f';
+      ctx.fillRect(left + inL * u, top + k * u, (width - inL - inR) * u, LAVA_BLOCK * u);
+      ctx.fillStyle = '#a8260e';
+      ctx.fillRect(left + inL * u, top + k * u, u, LAVA_BLOCK * u);
+      ctx.fillRect(left + (width - inR - 1) * u, top + k * u, u, LAVA_BLOCK * u);
+      for (let ax = inL + 1; ax < width - inR - 1; ax++) {
+        const s = fallShade(ax, ay, time, width);
+        if (s === 1) continue;
+        ctx.fillStyle = s === 0 ? '#a8260e' : LAVA_SHADES[s];
+        ctx.fillRect(left + ax * u, top + k * u, u, LAVA_BLOCK * u);
+      }
+    }
+  }
+
   /** Lavafall sheets drawn last frame (e2e) and the air cells they pour through (light sources). */
   lavafallsShown = 0;
   private fallCells = new Set<number>();
@@ -2842,20 +2869,7 @@ export class Renderer {
       ctx.fillRect(left - 3 * u, top, (FALL_W + 6) * u, rows * u);
       ctx.restore();
       // The sheet: wavy ragged edges that ripple downward, base melt, then streaks in whole art px.
-      for (let ay = 0; ay < rows; ay += LAVA_BLOCK) {
-        const [inL, inR] = fallEdges(ay, time);
-        ctx.fillStyle = '#ff5a1f';
-        ctx.fillRect(left + inL * u, top + ay * u, (FALL_W - inL - inR) * u, LAVA_BLOCK * u);
-        ctx.fillStyle = '#a8260e';
-        ctx.fillRect(left + inL * u, top + ay * u, u, LAVA_BLOCK * u);
-        ctx.fillRect(left + (FALL_W - inR - 1) * u, top + ay * u, u, LAVA_BLOCK * u);
-        for (let ax = inL + 1; ax < FALL_W - inR - 1; ax++) {
-          const s = fallShade(ax, ay, time, FALL_W);
-          if (s === 1) continue;
-          ctx.fillStyle = s === 0 ? '#a8260e' : LAVA_SHADES[s];
-          ctx.fillRect(left + ax * u, top + ay * u, u, LAVA_BLOCK * u);
-        }
-      }
+      this.drawLavaSheet(ctx, left, top, rows, FALL_W, 0, time);
       // Spatter at the foot: hot droplets hop out of the pool in little arcs.
       for (let k = 0; k < 5; k++) {
         const ph = (time * 1.7 + k * 0.37) % 1;
@@ -2964,13 +2978,11 @@ export class Renderer {
       const wpx = streamWidth(lvl);
       const sx = dx + Math.floor((16 - wpx) / 2) * u;
       const hgt = ts + streamGap(world, tx, ty, T.MAGMA) * ts;
-      ctx.fillStyle = '#ff5a1f';
-      ctx.fillRect(sx, dy, wpx * u, hgt);
-      ctx.fillStyle = '#ffa53a';
-      ctx.fillRect(sx + u, dy, Math.max(1, wpx - 2) * u, hgt);
-      ctx.fillStyle = '#ffe8a0';
-      const yy = Math.floor((time * 30 + tx * 5) % 16);
-      ctx.fillRect(sx + Math.floor(wpx / 2) * u, dy + yy * u, u, 4 * u);
+      // A soft halo, then the same streaked sheet as a lavafall (rows keyed to world art px, so cells join up).
+      ctx.fillStyle = 'rgba(255,110,30,0.14)';
+      ctx.fillRect(sx - 2 * u, dy, (wpx + 4) * u, hgt);
+      this.drawLavaSheet(ctx, sx, dy, Math.round(hgt / u), wpx, ty * 16, time);
+      this.lavaStreams++;
       return;
     }
     // Flowing crust: world-space ridged noise, so plates and glowing cracks run across cell edges.

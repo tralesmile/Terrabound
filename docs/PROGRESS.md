@@ -1227,3 +1227,11 @@ Run 64 shipped one green commit (2399893) but stopped before its docs. **Done:**
 **Next:** radial hotbar for pads, enemy roster rest (mimic chest, spawner nest), animated magma and water, world-gen hitch on death.
 
 **Known issues:** `balance.test.ts` has only about 3 s spare on this 2-core box. In one-hand mode a rope reels only with its REEL button or a held touch; not tried on a real phone. Pushing the stick up drills overhead while jumping, which may surprise in a shaft with a roof (watch for it).
+
+## 2026-11-30 Scheduled run 106
+
+**Done:** baseline green. (1) Controller radial hotbar (`platform/radial.ts`): hold LB, point a stick, release; a tap still cycles blocks; closes gamepad part 2. (2) Mimic chest (`sim/mimic.ts`, `render/mimicart.ts`): uses the real chest sprite, its lid breathes and shows teeth (real chests bob); walking up, E or damage opens it into a 0.7 s harmless reveal, then it leaps; below 20 m, rare, never two alive; drops 3 crystal, 3 copper wire, 2 iron; turrets, guard drones, pet and aim assist ignore it while hidden. 13 hostile kinds. (3) Polish: falling magma is a streaked, ragged ribbon with a soft halo instead of flat orange bars. Research topic 2. No save change (the new kind passes `sanitizeMet`). 187 test files; JS about 214 KB gzip; screenshots `02k-pad-wheel`, `05h-mimic-disguised`, `05i-mimic-open`, `27b3-lava-pour`, `27b-magma`.
+
+**Next:** enemy roster rest (spawner nest, swarm, leaper) or elite variants; warning-colour audit; first-upgrade-in-first-dive audit; world-gen hitch on death.
+
+**Known issues:** balance bot does not fight, so mimic difficulty and payout are untested in real play. Radial hotbar untested on real hardware. Mimic leap reuses the mite hop.

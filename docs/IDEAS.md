@@ -1,5 +1,13 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-11-30 run 106
+
+- Done: falling magma is a streaked ribbon with ragged edges (was flat orange bars, run 105's weakest graphics); controller radial hotbar; mimic chest.
+- Weakest graphics now: deep caves away from the lamp are large near-black fields; try faint far-wall silhouettes or more floor glow per layer.
+- Weakest feel: the mimic's leap reuses the mite hop; a lid-chomp lunge pose would sell it.
+- Weakest performance: world generation hitch on death (carried). Weakest controls: radial hotbar is pad only; touch could long-press-drag the bar.
+- Weakest progression: first upgrade in the first dive is still unaudited. Weakest UI: portrait toast stack (carried).
+
 ## 2026-11-27 run 105
 
 - Done: creature rim light (the run 104 "enemies vanish in dim caves"), ledge pop-up (run 104 "jump misses by a hair"), one-hand touch with push-to-drill.

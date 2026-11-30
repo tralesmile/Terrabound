@@ -106,6 +106,8 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
 
+- [ ] 2026-11-30 (run 106): warning-colour audit: one cue, one meaning (amber teach "!", amber fuse ring, amber drop shadow, red aim line and raider chevron); write the table in `docs/ART.md` and pin it with a test, because mixed cues make hits feel unfair.
+- [ ] 2026-11-30 (run 106): elite variants should only appear on a kind this save has already met (learn the pattern before a twist on it).
 - [ ] 2026-11-27 (run 105): animate magma and water surfaces first within P12-F "Animated tiles" (a few pre-drawn frames cycled slowly): magma still reads as flat orange bars in the deep screenshots.
 - [ ] 2026-11-27 (run 105): new worlds take about 0.4 s to generate on a server core (likely 1 s on a phone) at start and after a death; measure on-device and show a "rebuilding" card, or generate in slices.
 - [x] (run 105, `ledgePop` in physics.ts) 2026-11-27 (run 104): forgiveness part 2: pop up onto a ledge when a rising or falling body misses its top by under a quarter tile (corner correction and shaft drop-in shipped this run).

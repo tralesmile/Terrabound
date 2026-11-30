@@ -405,6 +405,11 @@
 - Run e2e on its own (about 5 min) after each slice, so the 10 min `ship` gate only confirms.
 
 
+## 2026-11-30 run 106
+- A `git worktree` in the scratchpad (with `node_modules` symlinked) let the next slice be written and unit-tested while `npm run ship` gated; export it with `git diff --cached --binary` and `git apply --index` after the push. Do not run its e2e while the gate runs (shared CPU, timing tests).
+- A fresh clone again had no local `dev` (detached HEAD). `git fetch origin && git checkout -B dev origin/dev` works.
+- A full liquid cell resting on a full cell is not "falling": an e2e that wants falling lava needs a gap under each packet.
+
 ## 2026-11-27 run 105
 - The balance bot crept over 30 s as the sim grew (run 101 predicted it). Profile with `npx vitest run tests/balance.test.ts --pool=forks --execArgv=--cpu-prof --execArgv=--cpu-prof-dir=DIR` and fix the hot spots; guard: `simperf.test.ts` pins the shortcuts' behaviour. World generation is about half its time.
 - `world.version` changes on every drip, so anything cached on it is recomputed constantly. Cache on a narrower counter (see `roomVersion`).

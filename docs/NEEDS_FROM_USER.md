@@ -17,7 +17,7 @@ Ask Claude "what do you need from me?" to get this list. Runs never wait on thes
 8. AdMob app and ad-unit IDs (free) when the Android build is ready.
 9. A contact email to put in the privacy policy.
 10. Android upload keystore: generate on your machine and keep it safe. Never commit it. Claude will provide the exact commands.
-11. Real-device testing on one Android phone and one iPhone (even 10 minutes helps).
+11. Real-device testing on one Android phone and one iPhone (even 10 minutes helps). If you own a game controller, try it too: the radial hotbar (hold LB), rumble and aim have only been tested with a simulated pad.
 
 ## Defaults the runs assume (tell Claude to change)
 

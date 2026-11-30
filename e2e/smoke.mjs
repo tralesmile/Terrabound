@@ -3344,6 +3344,34 @@ try {
       check('magma surface animates between frames', !a.equals(b), JSON.stringify(cell));
       await page.screenshot({ path: path.join(out, '27b2-magma-close.png') });
     }
+    // Pouring lava (frozen mid-fall) is a streaked ribbon, not a flat orange bar.
+    const pour = await page.evaluate(async () => {
+      const { game: g, renderer, ui } = window.__terrabound;
+      const w = g.world;
+      const fx = Math.floor(g.body.x);
+      const fy = Math.floor(g.body.y);
+      const keep = [];
+      for (let dx = 2; dx <= 6; dx++) for (let dy = 1; dy <= 5; dy++) {
+        keep.push([fx + dx, fy - dy, w.get(fx + dx, fy - dy)]);
+        w.set(fx + dx, fy - dy, 0);
+      }
+      g.hitStop = 30;
+      // Packets with a gap under each (a full cell resting on a full cell is not falling).
+      for (const dy of [3, 5]) w.set(fx + 4, fy - dy, 40);
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 200));
+      window.__pourKeep = keep;
+      return { n: renderer.lavaStreams, x: fx + 4, y: fy - 3 };
+    });
+    const pc = await tileToCss(page, pour.x, pour.y);
+    const pclip = { x: Math.max(0, pc.x - 60), y: Math.max(0, pc.y - 70), width: 120, height: 150 };
+    await page.screenshot({ path: path.join(out, '27b3-lava-pour.png'), clip: pclip });
+    check('pouring lava draws as streaked ribbons', pour.n >= 2, JSON.stringify(pour));
+    await page.evaluate(() => {
+      const g = window.__terrabound.game;
+      for (const [x, y, t] of window.__pourKeep) g.world.set(x, y, t);
+      g.hitStop = 0;
+    });
   }
   // Water poured onto magma cools it into basalt (id 41) with a steam puff. Built beside the
   // player in a small rock basin so the check does not depend on the pocket above surviving.

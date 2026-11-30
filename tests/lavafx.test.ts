@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LAVA_BLOCK, SHIMMER_ROW, SHIMMER_ROWS, lavaDepthShade, lavaShade, shimmerRuns, shimmerShift } from '../src/render/lavafx';
+import { LAVA_BLOCK, SHIMMER_ROW, SHIMMER_ROWS, lavaDepthShade, lavaShade, shimmerRuns, shimmerShift, narrowEdges, fallEdges } from '../src/render/lavafx';
 
 function sample(time: number, surface: boolean): number[] {
   const out: number[] = [];
@@ -83,5 +83,20 @@ describe('heat shimmer', () => {
   it('merges surface cells into horizontal runs per row', () => {
     const runs = shimmerRuns([{ tx: 5, ty: 3 }, { tx: 3, ty: 3 }, { tx: 4, ty: 3 }, { tx: 9, ty: 3 }, { tx: 4, ty: 7 }]);
     expect(runs).toEqual([{ tx: 3, ty: 3, n: 3 }, { tx: 9, ty: 3, n: 1 }, { tx: 4, ty: 7, n: 1 }]);
+  });
+});
+
+describe('falling lava streams', () => {
+  it('ragged edges never pinch a trickle shut at any stream width', () => {
+    for (let width = 4; width <= 16; width++)
+      for (let ay = 0; ay < 200; ay += 2) {
+        const [l, r] = narrowEdges(ay, ay * 0.031, width);
+        expect(l).toBeGreaterThanOrEqual(0);
+        expect(r).toBeGreaterThanOrEqual(0);
+        expect(width - l - r).toBeGreaterThanOrEqual(4);
+      }
+  });
+  it('a wide pour keeps the lavafall ripple', () => {
+    for (let ay = 0; ay < 60; ay += 2) expect(narrowEdges(ay, 1, 10)).toEqual(fallEdges(ay, 1));
   });
 });

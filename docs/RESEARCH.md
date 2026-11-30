@@ -2,6 +2,13 @@
 
 Rules: one dated entry per run, 3-6 lines, paraphrased (no long quotes), with the source URL. Merge or drop entries that were acted on or are weak. Anything worth building goes to `docs/BACKLOG.md` section P12-H (or straight into P12-A..G) and a one-line note in `docs/IDEAS.md`. Every idea must pass the Core idea guard in `CLAUDE.md`.
 
+## 2026-11-30 (run 106, topic 2: enemy and boss design)
+
+- Mimic design (opinion feature, 2016): fair only if a player who pays attention can spot it; give hints before the reveal and use it sparingly. Source: https://www.avclub.com/the-four-habits-of-highly-effective-mimics-1798247722
+- Readable combat: one cue should always mean the same outcome, damage should match how dangerous it looks, and patterns should be learned before they are combined. Source: https://www.gamedeveloper.com/game-platforms/designing-for-difficulty-readability-in-arpgs
+- Boss phases: telegraph then counterplay; raise speed or density, not randomness; keep hit areas a little generous to the player. Source: https://molbv.github.io/blog/2025-07-08-boss-phases.html
+- Filter: all fit the loop. Shipped the mimic with a breathing-lid tell, a harmless reveal, one alive at most and a bigger payout.
+
 ## 2026-11-20 (run 83, topic 3: recent reviews and complaints)
 
 - Core Keeper (93% positive, ~65k reviews): the review-analysis site ranks "no tutorial" as the single biggest refund-risk complaint, and only 64% of first-2-hour reviews are positive versus 89-94% later. Sources: https://vaporlens.app/app/1621690/core_keeper/stats/analysis and https://vaporlens.app/app/1621690/core_keeper/stats/details
