@@ -767,6 +767,69 @@ export const GNAT_ROWS: string[][] = [
   ['', '      oooo', '    wwoccoww', '   ww oeeo ww', '       oo'],
 ];
 
+/**
+ * Biome natives with their own silhouettes (they were recolours of the crawler and the wisp).
+ * All face right with an 'e' eye; colours come from each kind's remap in ENEMY_LOOKS.
+ */
+/** Vine stalker: a low leafy hunter, leaf mane up its back, thorn jaws and root legs. 16x11. */
+const VINE_BODY = [
+  '   o    o',
+  '  odo  odo',
+  '  oddooddo  oo',
+  '  ooddddddooddo',
+  'odooccccccocccoo',
+  'oddccccccccoceeo',
+  ' oocCcccCcccoEeo',
+  '  oCCCCCCCCohoho',
+  '  oooooooooo o',
+];
+export const VINE_ROWS: string[][] = LEGS2(' oCo oCo  oCo', '  oCo oCo oCo').map((l) => [...VINE_BODY, l[0], l[1].replace(/C/g, 'o')]);
+
+/** Shard mite: a small body carrying tall crystal spikes. 16x10. */
+const MITE_BODY = [
+  '       oo',
+  '   oo  oho  oo',
+  '   oho ohdo oho',
+  '    ohoohdoohdo',
+  '   ohdohddohdooo',
+  '  occcccccccceeo',
+  ' occcccccccccEeo',
+  '  oCCCCCCCCCCCCo',
+];
+export const MITE_ROWS: string[][] = LEGS2('  oo oo  oo oo', ' o  o o  o  o').map((l) => [...MITE_BODY, ...l]);
+
+/** Ember wisp: a ball of flame with tongues trailing behind that flicker over three frames. 16x11. */
+const EMBER_CORE = [
+  '  MMmmmmmooomMM',
+  '  MmmmwwmmoeemM',
+  ' MMmmwwwwmoeemM',
+  '  MmmmwwmmmooMM',
+  '  MMmmmmmmmmMM',
+  '   MMMmmmmMMM',
+  '     MMMMMM',
+];
+const EMBER_TONGUES = [
+  ['  M', '  MM   M', '   MM MM  M', '    MMMMMMMM'],
+  ['     M', ' M   MM', '  MM MM  M', '    MMMMMMMM'],
+  ['', '   M    M', ' M MM  MM', '  MMMMMMMMMM'],
+];
+export const EMBER_ROWS: string[][] = EMBER_TONGUES.map((t) => [...t, ...EMBER_CORE]);
+
+/** Frost hulk: a hunched ice golem with spiked shoulders, a low head and two heavy fists. 16x12. */
+const HULK_BODY = [
+  '    oo   oo',
+  '   ohdo ohdo',
+  '  oohddoohddoo',
+  ' oddddddddddddo',
+  ' odccccccccccooo',
+  'odccccccccccoddo',
+  'occccCCcccccoeeo',
+  'occcCCCCccccoEEo',
+  'ocdooCCCCcoocooo',
+  'oddco oooo  ocdo',
+];
+export const HULK_ROWS: string[][] = LEGS2('oddco oCo  oddco', ' oddcooCo  odcco').map((l) => [...HULK_BODY, l[0], 'oooo  ooo  ooooo']);
+
 const FLYER_BODY = ['  oooommoooo', '    ommMmmo', '    omeemmo', '    ommmmmo', '     oooooo', '      oo'];
 const ROTORS = ['wwwwwo    owwwww', '  wwwo    owww', '     o    o'];
 /** Drone wisp: rotor spins over 3 frames; the eye blinks via a remap at draw time. 16x7. */
@@ -1113,11 +1176,15 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'crawler' | 'flyer' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat';
+export type EnemySpriteKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
   flyer: { rows: FLYER_ROWS, fps: 24 },
+  vine: { rows: VINE_ROWS, fps: 10 },
+  mite: { rows: MITE_ROWS, fps: 12 },
+  ember: { rows: EMBER_ROWS, fps: 9 },
+  hulk: { rows: HULK_ROWS, fps: 6 },
   borer: { rows: BORER_ROWS, fps: 12 },
   tick: { rows: TICK_ROWS, fps: 12 },
   sentry: { rows: SENTRY_ROWS, fps: 4 },
@@ -1410,9 +1477,9 @@ export interface EnemyLook {
 export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   crawler: { sprite: 'crawler', size: 1, burst: '#ff7a5a' },
   flyer: { sprite: 'flyer', size: 1, burst: '#36e0e8' },
-  vine: { sprite: 'crawler', remap: { c: '#4f9a3f', C: '#2a5e2b', d: '#9fe07a', e: '#ff7ab8', E: '#ffd0e8' }, size: 1.05, burst: '#7fcf5a' },
-  mite: { sprite: 'crawler', remap: { c: '#8a5fd6', C: '#4f3a8a', d: '#e2c4ff', e: '#8ff4ff', E: '#ffffff' }, size: 0.72, burst: '#c08cff' },
-  ember: { sprite: 'flyer', remap: { m: '#5a2a1a', M: '#ff8a3c', e: '#ffd24a', w: '#ffb08a' }, size: 1.05, burst: '#ff8a3c' },
+  vine: { sprite: 'vine', remap: { c: '#4f9a3f', C: '#2a5e2b', d: '#9fe07a', e: '#ff7ab8', E: '#ffd0e8', h: '#f0f4c8' }, size: 1.1, burst: '#7fcf5a' },
+  mite: { sprite: 'mite', remap: { c: '#8a5fd6', C: '#4f3a8a', d: '#c9a2ff', h: '#c8fbff', e: '#8ff4ff', E: '#ffffff' }, size: 0.8, burst: '#c08cff' },
+  ember: { sprite: 'ember', remap: { M: '#e8501e', m: '#ff9a3c', w: '#fff0b0', e: '#ffffff', o: '#3a0e08' }, size: 1.05, burst: '#ff8a3c' },
   hog: { sprite: 'crawler', remap: { c: '#6f8a4a', C: '#3f5a2a', d: '#c9d8a0', e: '#1a1a14', E: '#1a1a14' }, size: 0.85, burst: '#8ab060' },
   goat: { sprite: 'crawler', remap: { c: '#e6f0f8', C: '#9fb8cc', d: '#ffffff', e: '#2a3a4a', E: '#2a3a4a' }, size: 0.8, burst: '#cfe8ff' },
   lizard: { sprite: 'crawler', remap: { c: '#d8603a', C: '#7a2a18', d: '#ffb070', e: '#2a1008', E: '#2a1008' }, size: 0.5, burst: '#ff8a50' },
@@ -1425,7 +1492,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   nest: { sprite: 'nest', remap: { c: '#8a4a30', C: '#4e2618', d: '#c07a4a', v: '#c8e06a', V: '#f0ffb0', e: '#9aff3a', E: '#e8ffc0' }, size: 1.3, burst: '#c8e06a' },
   gnat: { sprite: 'gnat', remap: { c: '#a85a34', w: '#e8f0c8', e: '#9aff3a' }, size: 1, burst: '#c8e06a' },
   hare: { sprite: 'crawler', remap: { c: '#c9a37a', C: '#7a5a3a', d: '#f2e2c8', e: '#2a1a14', E: '#2a1a14' }, size: 0.62, burst: '#d8b890' },
-  hulk: { sprite: 'crawler', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#f4fbff', e: '#36e0e8', E: '#c8ffff' }, size: 1.45, burst: '#cfe8ff' },
+  hulk: { sprite: 'hulk', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#d6ecfa', h: '#ffffff', e: '#36e0e8', E: '#c8ffff' }, size: 1.4, burst: '#cfe8ff' },
 };
 
 /**
