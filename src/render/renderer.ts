@@ -2929,14 +2929,6 @@ export class Renderer {
       ctx.fillStyle = g;
       ctx.fillRect(mx - R, my - R, R * 2, R * 1.5);
       ctx.restore();
-      if (rk > 0) {
-        // Magma welling over the lip: a bright bead that grows in the crater mouth.
-        const bh = Math.max(1, Math.round(rk * 5));
-        ctx.fillStyle = '#ffd27a';
-        ctx.fillRect(mx - 3 * u, my - bh * u, 6 * u, bh * u);
-        ctx.fillStyle = '#fff2c0';
-        ctx.fillRect(mx - u, my - bh * u, 2 * u, Math.max(1, bh - 1) * u);
-      }
       for (let k = 0; k < CONE_PUFFS; k++) {
         const p = conePuff(k, time, c.x);
         if (p.a <= 0.01) continue;
@@ -2962,6 +2954,15 @@ export class Renderer {
           ctx.fillStyle = k % 2 ? '#ffd27a' : '#ff7a2a';
           ctx.fillRect(mx + Math.round(ex) * u, my - Math.round(ey) * u - 2 * u, u, u);
         }
+      }
+      if (rk > 0) {
+        // Magma welling over the lip: a bright bead that grows in the crater mouth. Drawn last, so
+        // its own smoke and embers never hide the eruption warning.
+        const bh = Math.max(1, Math.round(rk * 5));
+        ctx.fillStyle = '#ffd27a';
+        ctx.fillRect(mx - 3 * u, my - bh * u, 6 * u, bh * u);
+        ctx.fillStyle = '#fff2c0';
+        ctx.fillRect(mx - u, my - bh * u, 2 * u, Math.max(1, bh - 1) * u);
       }
     }
   }
