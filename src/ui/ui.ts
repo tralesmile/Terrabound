@@ -1,4 +1,5 @@
 import { deskHints, padHints, hintAlpha, layoutHints } from './hintbar';
+import { sliceAngle, wheelEntries } from '../platform/radial';
 import { BREATH, breathLabel } from '../sim/breath';
 import { PREFIXES, RARITY, REFORGE_COST, oddsText, prefixedName, type PrefixId, type WeaponSlot } from '../sim/rarity';
 import { diveTitle, reportRows, tripChips, type DiveReport, type TripReport } from '../sim/divereport';
@@ -91,6 +92,7 @@ export type UiAction =
   | { k: 'barslot'; n: number }
   /** Controller bumper: the next filled build-bar slot. */
   | { k: 'barnext' }
+  | { k: 'wheelpick'; i: number }
   /** Touch long-press on a bar slot: open the inventory with that item's actions. */
   | { k: 'barhold'; id: ItemId }
   /** Move a placeable one slot left/right on the build bar (inventory). */
@@ -1915,6 +1917,61 @@ export class UI {
       else this.drawHintBar(ctx, game, w, h, u, auto ? u * 1.4 : 0);
       ctx.globalAlpha = 1;
     }
+    this.drawWheel(ctx, game, w, h, u);
+  }
+
+  /** The controller's radial hotbar (set by the shell each frame; null while closed). */
+  wheel: { hover: number } | null = null;
+  /** Slices drawn last frame, with the lit one's name (e2e); null while closed. */
+  wheelShown: { n: number; hover: number; label: string; inside: boolean } | null = null;
+
+  private drawWheel(ctx: CanvasRenderingContext2D, game: Game, w: number, h: number, u: number): void {
+    this.wheelShown = null;
+    const wh = this.wheel;
+    if (!wh) return;
+    const entries = wheelEntries(visiblePlaceables(game.carried, game.selected, game.hotbar));
+    const n = entries.length;
+    const cs = Math.min(u * 3.1, Math.min(w, h) / 8);
+    const r = Math.min(Math.max(u * 7, (n * (cs + u * 0.5)) / (Math.PI * 2)), Math.min(w, h) / 2 - cs * 0.75);
+    const cx = w / 2;
+    const cy = h / 2;
+    ctx.fillStyle = 'rgba(4,6,12,0.45)';
+    ctx.fillRect(0, 0, w, h);
+    // A dim ring behind the slices, with a bright wedge toward the one the stick points at.
+    ctx.lineWidth = cs * 1.15;
+    ctx.strokeStyle = 'rgba(14,20,32,0.85)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    if (wh.hover >= 0 && wh.hover < n) {
+      const a = sliceAngle(wh.hover, n);
+      ctx.strokeStyle = 'rgba(54,224,232,0.3)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, a - Math.PI / n, a + Math.PI / n);
+      ctx.stroke();
+    }
+    ctx.lineWidth = 1;
+    let inside = true;
+    let label = 'Point a stick';
+    entries.forEach((e, i) => {
+      const a = sliceAngle(i, n);
+      const lit = i === wh.hover;
+      const size = lit ? cs * 1.18 : cs;
+      const x = cx + Math.cos(a) * r - size / 2;
+      const y = cy + Math.sin(a) * r - size / 2;
+      if (x < 0 || y < 0 || x + size > w || y + size > h) inside = false;
+      const held = e.k === 'tool' ? game.tool === e.tool : game.selected === e.id;
+      this.cell(ctx, x, y, size, e.k === 'tool' ? this.toolIcon(game, e.tool) : e.id, e.k === 'place' ? (game.carried[e.id] ?? 0) : null, lit, null);
+      if (held) {
+        ctx.fillStyle = '#ffd75a';
+        ctx.fillRect(x + size * 0.3, y + size + 2, size * 0.4, Math.max(2, u * 0.18));
+      }
+      if (lit) label = e.k === 'tool' ? (TOOL_SLOTS.find((t) => t.tool === e.tool)?.label ?? e.tool) : ITEMS[e.id].name;
+    });
+    const maxW = Math.max(u * 6, (r - cs / 2) * 1.8);
+    this.text(ctx, label, cx, cy, Math.round(u * 0.95), '#ffffff', 'center', maxW);
+    this.text(ctx, 'Release LB to pick', cx, cy + u * 1.5, Math.round(u * 0.7), '#9aa3b8', 'center', maxW);
+    this.wheelShown = { n, hover: wh.hover, label, inside };
   }
 
   /** Keycap strip drawn this frame (e2e), or null. */

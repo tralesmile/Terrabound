@@ -32,7 +32,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 - [x] (run 104, `aimassist.ts` + `lockfx.ts`: a tap near an enemy locks the pistol with a reticle; the aim box moves to the assisted tile) Mobile feel part 2: touch combat auto-aim (pistol), aim box on the assisted tile.
 - [x] (run 105: third TOUCH CONTROLS option, `platform/onehand.ts`; drag anywhere moves, tap or hold digs, pushing into natural rock drills; save v34) One-hand touch layout (split from mobile feel part 2 in run 104).
 - [x] (run 101: `padmap.ts`; stick move, right-stick or smart aim, menu cursor, pad hint strip) Gamepad support: aim stick for digging.
-- [ ] Gamepad part 2: radial hotbar, real-hardware check. (run 102: prompts name pad buttons and your own key bindings; run 104: X detonates charges when nothing else is in reach, rumble reuses the haptic patterns, smart pistol aim with level shots)
+- [x] (run 106: radial hotbar, `platform/radial.ts`; the real-hardware check moved to NEEDS_FROM_USER device testing) Gamepad part 2: radial hotbar, real-hardware check. (run 102: prompts name pad buttons and your own key bindings; run 104: X detonates charges when nothing else is in reach, rumble reuses the haptic patterns, smart pistol aim with level shots)
 
 ### P12-B Enemies, bosses and biomes (more to fight)
 

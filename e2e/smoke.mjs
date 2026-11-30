@@ -1002,6 +1002,35 @@ try {
   await padTap(1); // B closes it
   const invOff = await page.evaluate(() => window.__terrabound.ui.invOpen);
   check('Y opens the pack, the stick moves a menu cursor and B closes it', invOn && !invOff && !!cur.c && cur.c.x > cur.w / 2 + 20, JSON.stringify({ invOn, invOff, cur }));
+  // Radial hotbar: hold LB, point the right stick, release.
+  await page.evaluate(() => {
+    const g = window.__terrabound.game;
+    window.__wheelWas = { tool: g.tool, sel: g.selected };
+    g.setTool('drill');
+    window.__padBtn(4, true);
+  });
+  await page.waitForTimeout(450);
+  const wheelUp = await page.evaluate(() => window.__terrabound.ui.wheelShown);
+  await page.evaluate((n) => {
+    const a = (2 / n) * Math.PI * 2; // slice 2 is the pistol
+    window.__pad.axes = [0, 0, Math.sin(a), -Math.cos(a)];
+  }, wheelUp?.n ?? 8);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(out, '02k-pad-wheel.png') });
+  const wheelLit = await page.evaluate(() => window.__terrabound.ui.wheelShown);
+  await page.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; });
+  await padFrames();
+  await page.evaluate(() => window.__padBtn(4, false));
+  await padFrames();
+  const wheelDone = await page.evaluate(() => {
+    const { game: g, ui } = window.__terrabound;
+    const out = { tool: g.tool, wheel: ui.wheelShown };
+    g.setTool(window.__wheelWas.tool);
+    g.selected = window.__wheelWas.sel;
+    ui.toasts = [];
+    return out;
+  });
+  check('holding LB opens the radial hotbar, the stick lights a slice and release picks it', !!wheelUp && wheelUp.inside && wheelUp.hover === -1 && wheelLit?.hover === 2 && wheelDone.tool === 'pistol' && !wheelDone.wheel, JSON.stringify({ wheelUp, wheelLit, wheelDone }));
   await padTap(9); // START opens settings
   const opened = await page.evaluate(() => window.__terrabound.ui.settingsOpen);
   await padTap(9);

@@ -37,7 +37,7 @@ export function padHints(): Hint[] {
     { key: 'RT', label: 'dig' },
     { key: 'LT', label: 'build' },
     { key: 'RB', label: 'tool' },
-    { key: 'LB', label: 'block' },
+    { key: 'LB', label: 'wheel' },
     { key: 'Y', label: 'pack' },
     { key: 'X', label: 'use' },
     { key: 'START', label: 'menu' },

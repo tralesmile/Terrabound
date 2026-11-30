@@ -7,6 +7,7 @@ import { PLACEABLE, type ItemId } from '../sim/tiles';
 import { longPressProgress } from './longpress';
 import { classifyTouch, stickDig } from './onehand';
 import { PAD, heldButtons, padAim, padAssist, padInUse, padPlay, stepCursor, type AimBody, type PadPlay, type PadSnapshot } from './padmap';
+import { WHEEL_BUTTON, stepWheel, type Wheel } from './radial';
 import { REACH } from '../sim/game';
 
 /** What controller aiming needs to know about the player and the world. */
@@ -44,6 +45,10 @@ interface PointerInfo {
 export class Input {
   /** A controller is the input in use (any key, click or touch hands control back). */
   padMode = false;
+  /** The radial hotbar while LB is held (null otherwise). */
+  wheel: Wheel | null = null;
+  /** How many slices the wheel has right now (set by the game shell). */
+  wheelSize: () => number = () => 0;
   /** Menu cursor in CSS px while a controller drives menus. */
   padCursor: { x: number; y: number } | null = null;
   /** Tile the controller aimed at in the last read (for the aim box). */
@@ -176,6 +181,7 @@ export class Input {
     this.padCursor = null;
     this.padState = null;
     this.padTarget = null;
+    this.wheel = null;
   }
 
   /**
@@ -215,11 +221,12 @@ export class Input {
     this.padPrev = held;
     if (live.some(Boolean)) this.onAnyInput();
     if (menu) this.padMenus(dt, snap, live, pressed);
-    else this.padActions(snap, live, pressed);
+    else this.padActions(dt, snap, live, pressed);
     return started;
   }
 
   private padMenus(dt: number, snap: PadSnapshot, live: boolean[], pressed: (i: number) => boolean): void {
+    this.wheel = null;
     this.padState = null;
     this.padTarget = null;
     if (this.ui.screen === 'title' && !this.ui.settingsOpen) {
@@ -243,17 +250,22 @@ export class Input {
     if (pressed(PAD.RB)) this.onAction({ k: 'scroll', d: 1 });
   }
 
-  private padActions(snap: PadSnapshot, live: boolean[], pressed: (i: number) => boolean): void {
+  private padActions(dt: number, snap: PadSnapshot, live: boolean[], pressed: (i: number) => boolean): void {
     if (this.padCursor) {
       this.padCursor = null;
       this.mouse.has = false;
     }
     this.padState = padPlay(snap, live);
+    const { wheel, result } = stepWheel(this.wheel, live[WHEEL_BUTTON], snap, this.wheelSize(), dt);
+    this.wheel = wheel;
+    // While the wheel is up the sticks belong to it: the aim holds still and the triggers rest.
+    if (wheel?.open) this.padState = { ...this.padState, right: { x: 0, y: 0 }, dig: false, place: false, moveX: 0 };
+    if (result.k === 'tap') this.onAction({ k: 'barnext' });
+    else if (result.k === 'pick') this.onAction({ k: 'wheelpick', i: result.i });
     const map: [number, UiAction][] = [
       [PAD.X, { k: 'interact' }],
       [PAD.Y, { k: 'inv' }],
       [PAD.RB, { k: 'tool' }],
-      [PAD.LB, { k: 'barnext' }],
       [PAD.BACK, { k: 'map' }],
       [PAD.START, { k: 'settings' }],
       [PAD.UP, { k: 'heal' }],

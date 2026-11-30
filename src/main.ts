@@ -23,6 +23,7 @@ import { charging } from './render/bosstele';
 import { dailyCode } from './sim/daily';
 import { clock as mmss } from './sim/records';
 import { Input } from './platform/input';
+import { wheelEntries } from './platform/radial';
 import { readInsets } from './platform/safearea';
 import { Sfx } from './platform/audio';
 import { loadRaw, saveRaw } from './platform/storage';
@@ -35,7 +36,7 @@ import { ENEMY_ART_UNIT, ENEMY_LOOKS, ENEMY_W, TILE_COLORS, drawGallery, enemyFr
 import { FIXED_DT, Game, NO_CONTROLS, TOOLS, type GameEvent, type Tool } from './sim/game';
 import { parseSave, serializeSave } from './sim/save';
 import { WORLD_H, WORLD_W, biggerWorldPitch } from './sim/worldsize';
-import { ITEMS, T, TILES, type ItemId } from './sim/tiles';
+import { ITEMS, T, TILES, visiblePlaceables, type ItemId } from './sim/tiles';
 import { codexEntry } from './sim/explore';
 import { GEAR } from './sim/gear';
 import { isNight } from './sim/daynight';
@@ -519,12 +520,22 @@ function boot(): void {
       case 'barnext':
         game.cycleBar();
         break;
+      case 'wheelpick': {
+        const e = wheelEntries(wheelShown())[a.i];
+        if (e?.k === 'tool') {
+          game.setTool(e.tool);
+          ui.toast(TOOL_NAMES[e.tool], '#36e0e8');
+        } else if (e) game.selected = e.id;
+        break;
+      }
       case 'barmove':
         game.moveHotbar(a.id, a.d);
         break;
     }
   };
   input.onAction = act;
+  const wheelShown = () => visiblePlaceables(game.carried, game.selected, game.hotbar);
+  input.wheelSize = () => wheelEntries(wheelShown()).length;
   input.onAnyInput = () => sfx.unlock();
 
   /** Colour of the tile under the player's feet, for dust puffs. */
@@ -1053,6 +1064,7 @@ function boot(): void {
       const menu = ui.screen !== 'play' || ui.shopOpen || ui.invOpen || ui.mapOpen || ui.settingsOpen || ui.dronesOpen || !!game.chestOpen || !!game.garageOpen;
       if (input.pollPad(dt, menu)) ui.toast('Controller on: right stick aims, X uses, Start opens settings', '#5ad8ff', 5);
       ui.padMode = input.padMode;
+      ui.wheel = ui.screen === 'play' && !menu && input.wheel?.open ? input.wheel : null;
       if (ui.screen === 'play') {
         acc += dt;
         let steps = 0;
