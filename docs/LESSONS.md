@@ -405,6 +405,12 @@
 - Run e2e on its own (about 5 min) after each slice, so the 10 min `ship` gate only confirms.
 
 
+## 2026-11-30 run 108
+- An e2e that read `carried.torch === 2` after crafting failed or passed by timing: a depth award (earned by an earlier check that teleports to 52 m) delivers 6 torches on a later frame. Guard: the check counts the change inside the same synchronous `evaluate`. Count what the action did, not the total.
+- `npm run build | tail` hides a failed typecheck, and an e2e chained after it tests the old `dist`. Run `npm run build >/dev/null; echo $?` before e2e.
+- A "dumb player" sim found a real onboarding hole that the older balance bot (which seeks ore) could not: test first-session promises with the least skilled player.
+- Sprite rows over 16 px are easy to type; `biomesprites.test.ts` now checks width, palette letters and eyes for the new sprites. To review art, render the row strings large (the gallery's rows overlap).
+
 ## 2026-11-30 run 106
 - A `git worktree` in the scratchpad (with `node_modules` symlinked) let the next slice be written and unit-tested while `npm run ship` gated; export it with `git diff --cached --binary` and `git apply --index` after the push. Do not run its e2e while the gate runs (shared CPU, timing tests).
 - A fresh clone again had no local `dev` (detached HEAD). `git fetch origin && git checkout -B dev origin/dev` works.

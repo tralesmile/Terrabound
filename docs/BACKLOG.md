@@ -36,7 +36,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 
 ### P12-B Enemies, bosses and biomes (more to fight)
 
-- [ ] (run 103: wave 2 done, `enemyai.ts`: rock borer, fuse tick, lens sentry, bulwark; run 104: ceiling dropper done as the Roof lurker, `ambush.ts`; 12 hostile kinds; run 106: mimic chest done, `mimic.ts`, 13 hostile kinds. run 107: swarm and spawner done as the Scrap nest and Rust gnats, `nest.ts`, 15 kinds. Still open: leaper variants; own sprites for the old recolours) Enemy roster from 6 to about 30, 4-6 per run, at least 5 per biome with distinct behaviours: burrower (tunnels through blocks), sniper (telegraphed beam), swarm, shielded (hit the back), leaper, bomber, mimic chest, spawner nest (destroy it). Each needs a sprite, sound, drop, codex entry and a spawn-rule test.
+- [ ] (run 103: wave 2 done, `enemyai.ts`: rock borer, fuse tick, lens sentry, bulwark; run 104: ceiling dropper done as the Roof lurker, `ambush.ts`; 12 hostile kinds; run 106: mimic chest done, `mimic.ts`, 13 hostile kinds. run 107: swarm and spawner done as the Scrap nest and Rust gnats, `nest.ts`, 15 kinds. run 108: Piston leaper, `leaper.ts`, and own sprites for vine, mite, ember and hulk; 16 hostile kinds. Still open: grow toward 30 with at least 5 per biome, so add biome natives first; own sprites for hare, hog, goat, skink) Enemy roster from 6 to about 30, 4-6 per run, at least 5 per biome with distinct behaviours: burrower (tunnels through blocks), sniper (telegraphed beam), swarm, shielded (hit the back), leaper, bomber, mimic chest, spawner nest (destroy it). Each needs a sprite, sound, drop, codex entry and a spawn-rule test.
 - [x] (run 107, `elite.ts`: Plated, Swift, Hoarder; 1 in 16, only kinds already met, odds told on first sight) Elite variants: rare, glowing, one modifier, better drop, odds shown to the player.
 - [ ] One optional repeatable mini-boss per biome between the 7 main bosses (cosmetic trophy).
 - [ ] World events: Hollow Surge (drone wave at night), acid rain, magnetic storm (extra battery drain), solar flare; telegraphed in the HUD, never mandatory to survive by skipping a dive.
@@ -106,6 +106,8 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
 
+- [ ] 2026-11-30 (run 108): portal readability pass at small landscape iframe sizes (about 800x450 and 640x360): HUD text, goal card and workshop rows; CrazyGames requires it.
+- [ ] 2026-11-30 (run 108): replayable "how to play" page in the pause/settings menu (Apple onboarding guidance); reuse the teach lines and controls.
 - [ ] 2026-11-30 (run 107): elite trophy tally in the codex (which elite of which creature you have beaten, cosmetic paint at milestones); Dome Keeper's top complaints are repetition and thin unlocks, and this gives dives a new thing to hunt with no power creep.
 - [ ] 2026-11-30 (run 107): controller walk-through of every menu with the faked pad in e2e (Core Keeper reviewers name broken controller support).
 - [ ] (run 107: table written in `docs/ART.md`; elite hues pinned by test; still to do: pin the older cues) 2026-11-30 (run 106): warning-colour audit: one cue, one meaning (amber teach "!", amber fuse ring, amber drop shadow, red aim line and raider chevron); write the table in `docs/ART.md` and pin it with a test, because mixed cues make hits feel unfair.
@@ -118,7 +120,7 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 - [ ] 2026-11-26 (run 101): story-in-roguelite sources (Hades) favour short, state-aware barks that react to what you just did; give each robot 3 lines keyed to the last dive (death, boss kill, big haul), two lines max, no repeats back to back.
 - [ ] 2026-11-26 (run 101): maybe a rebreather accessory now that liquids are done (only if deep flooded areas make the battery cost interesting).
-- [ ] 2026-11-26 (run 100): Apple and Meta onboarding guides: teach one small step at a time and show visible growth in the first session; audit that the first upgrade is reachable from the first dive's loot, with a sim test.
+- [x] (run 108: `firstdive.test.ts`; first battery cell costs 3 iron, goal card names the ready upgrade) 2026-11-26 (run 100): Apple and Meta onboarding guides: teach one small step at a time and show visible growth in the first session; audit that the first upgrade is reachable from the first dive's loot, with a sim test.
 - [x] (run 100: quest log plus TRACK pin with material sources) 2026-11-26 (run 99): review summaries of Terraria, Dome Keeper and Necesse keep naming weak in-game guidance, grind and repetition; do the P12-E quest log early, with each quest naming where its materials drop.
 - [ ] 2026-11-26 (run 98): Terraria's 2026 combat fix list names unclear hitboxes, boss attacks and off-screen shooters; audit that every boss attack's damage area matches its drawn telegraph, with a table test.
 - [ ] 2026-11-18: Core Keeper added automation and new biomes in its 2026 update, so our drone automation must stay the differentiator: make drones visible, programmable and fun to watch (Dome Keeper lesson: systems that feed into one another).
@@ -386,7 +388,7 @@ Money (ethical, no paywalls)
 - [ ] Follow-ups: persist the tally in the save (share card now shows this dive's time, mined, beaten, chests: run 78)
 - [ ] Achievements (30) with cosmetic rewards; stats screen
 - [ ] Weekly mutators (dark, low gravity, hot, double ore)
-- [ ] Daily contract and non-punishing streak
+- [ ] Daily contract, optional and switchable off, no streak and no log-in reward (run 108: EU Digital Fairness Act proposal targets use-pushing features)
 - [ ] Creative sandbox mode
 
 ## P5 Polish and accessibility (M5)

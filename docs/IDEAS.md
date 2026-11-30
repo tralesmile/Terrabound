@@ -1,5 +1,12 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-11-30 run 108
+
+- Done: deep-layer wall traces, veins and ember cracks (run 107's "black fields"); four biome natives drawn in their own shapes; gold goal card naming the upgrade you can buy; no tooltips through the map; Piston leaper.
+- Weakest graphics: wildlife (hare, hog, goat, skink) are still shrunken crawlers; give them own shapes. Surface Crystal Flats ground is one flat purple slab.
+- Weakest feel: breaking a nest or an elite has no extra payoff; a rising multi-kill chime. Weakest controls: no touch quick block wheel.
+- Weakest progression: after the first upgrade, show the next one as a "2 iron to go" line on the bank card. Weakest UI: small landscape sizes are not reviewed. Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-11-30 run 107
 
 - Done: scrap nest and gnats (a target worth a detour), elite variants (a reason to look twice at a familiar foe), magma crust rim (lone pockets were flat orange squares), cone warning drawn over its own smoke.

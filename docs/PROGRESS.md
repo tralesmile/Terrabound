@@ -1243,3 +1243,11 @@ Run 64 shipped one green commit (2399893) but stopped before its docs. **Done:**
 **Next:** enemy roster rest (leaper variants, own sprites for the old recolours), optional repeatable mini-boss or world events (P12-B), rest of the warning-colour audit, first-upgrade-in-first-dive audit.
 
 **Known issues:** the balance bot does not fight, so nest and elite difficulty and payout are untested in real play. Elite and nest sounds not heard on real hardware. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
+
+## 2026-11-30 Scheduled run 108
+
+**Done:** baseline green. (1) First-dive payoff: the first battery cell costs 3 iron (a straight-down 25 s dive afforded nothing on 4 of 12 seeds; now 12/12, `firstdive.test.ts`), and the goal card turns gold and names the upgrade you can buy. (2) Fixed: block tooltips showed through the open map and other windows. (3) Deep-layer wall motifs (`render/walltrace.ts`): Circuit traces, Plasma veins, Core ember cracks that pulse in dim light, never in full dark. (4) Vine stalker, shard mite, ember wisp and frost hulk have their own sprites. (5) Piston leaper (`leaper.ts`): marked pounce, dazed after, a hit cancels the wind-up; 16 hostile kinds. Research topic 4. No save change (the new kind passes `sanitizeMet`). 194 test files, 1321 tests; JS about 216 KB gzip; balance bot 24/24 affordable, 12/96 deaths. Screenshots `49b-goal-upgrade-ready`, `13-map`, `27i-wall-traces`, `05k-leaper-windup`, `05l-leaper-dazed`, `10-gallery`.
+
+**Next:** enemy roster toward 30 (biome natives first) and wildlife sprites; optional mini-boss per biome or world events (P12-B); small-landscape readability pass; rest of the warning-colour audit.
+
+**Known issues:** the balance bot does not fight, so leaper difficulty is untested in real play; its sound is not heard on real hardware. The first-dive test uses a scripted dumb player, not a real person. The leaper reads dim in unlit caves apart from its eye and landing mark. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).

@@ -2,6 +2,13 @@
 
 Rules: one dated entry per run, 3-6 lines, paraphrased (no long quotes), with the source URL. Merge or drop entries that were acted on or are weak. Anything worth building goes to `docs/BACKLOG.md` section P12-H (or straight into P12-A..G) and a one-line note in `docs/IDEAS.md`. Every idea must pass the Core idea guard in `CLAUDE.md`.
 
+## 2026-11-30 (run 108, topic 4: retention, onboarding, ethical monetization)
+
+- Apple's games onboarding guidance: teach one step at a time, let the player act early, keep launch free of menus and asks, show purchases only after normal play. Source: https://developer.apple.com/app-store/onboarding-for-games/
+- CrazyGames: new players must reach gameplay at once or within one click; same physics at any refresh rate; readable at small iframe sizes; no custom fullscreen button; PEGI 12. Source: https://docs.crazygames.com/requirements/gameplay/
+- EU Digital Fairness Act proposal (Nov 2026, not law yet): features that push regular use (such as login rewards) must be switchable off; false scarcity banned; paid currency must show real prices; loot boxes and pay-to-progress banned for minors. Sources: https://www.lewissilkin.com/insights/2026/11/12/come-on-now-play-fair-what-the-digital-fairness-act-means-for-video-games-102o9e6 and https://massivelyop.com/2026/11/11/eu-digital-fairness-act-proposes-major-regulation-on-gaming-lockboxes-subscriptions-and-dark-patterns/
+- Filter: all fit. Shipped a guaranteed first upgrade after the first dive and a goal card that names it. Streaks are dropped from the daily contract item.
+
 ## 2026-11-30 (run 106, topic 2: enemy and boss design)
 
 - Mimic design (opinion feature, 2016): fair only if a player who pays attention can spot it; give hints before the reveal and use it sparingly. Source: https://www.avclub.com/the-four-habits-of-highly-effective-mimics-1798247722
