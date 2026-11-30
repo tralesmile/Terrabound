@@ -818,7 +818,7 @@ try {
         mk(82, 'gnat', bx + 3.3, by - 1.6, { mother: 81 }),
         mk(83, 'gnat', bx + 4.4, by - 2.6, { mother: 81, age: 0.28 }),
         // A plated elite crawler on the left, hurt, so its aura, tag and bar all show.
-        mk(84, 'crawler', bx - 3.5, by - 0.01, { elite: 'plated', eliteSeen: true, hp: 40, maxHp: 58, dir: 1 }),
+        mk(84, 'crawler', bx - 2.7, by - 0.01, { elite: 'plated', eliteSeen: true, hp: 40, maxHp: 58, dir: 1 }),
       ];
       window.__nestKeep = keep;
       ui.toasts = [];
