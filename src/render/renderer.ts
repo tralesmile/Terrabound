@@ -97,6 +97,7 @@ import { ENEMY_SCALE, MOSS_H, TILE_COLORS, TS, VARIANTS, atlasCol, buildAtlas, b
 import { beamLine } from '../sim/enemyai';
 import { EYE_DARK, drawAimLine, drawBurrowMound, drawEyeGlow, drawFuseRing, drawDaze, drawDropWarning, floorUnder, fuseFlash } from './foefx';
 import { glintColor, glintPhase, glintsAt, tracked } from './glint';
+import { TRACE, traceAt, traceLight, tracePulse, traceStyle, type Trace } from './walltrace';
 import { AIR_COST, DARK_MAX, LEVEL_CAP, SKY_LEVEL, brightness, computeLight, frameSources, levelAt, type LightGrid } from './lightmap';
 import { drawGlyph, hasGlyph } from './glyphs';
 import { ropePoints, ropeSag, twangAmp } from './ropefx';
@@ -3609,6 +3610,36 @@ export class Renderer {
   /** Sparkles drawn last frame, and how many of them were the tracked material (e2e). */
   glintsDrawn = { n: 0, tracked: 0 };
 
+  /** Deep-layer wall motifs the light reaches, collected with the lightmap. */
+  private traceCells: { x: number; y: number; layer: number; light: number; shape: Trace }[] = [];
+  /** Wall motifs drawn last frame (e2e). */
+  tracesShown = 0;
+  /** Test switch: draw the frame without wall motifs. */
+  noTraces = false;
+
+  /** Dead-machine light on deep cave walls (walltrace.ts): faint traces with a slow travelling pulse. */
+  private drawTraces(ctx: CanvasRenderingContext2D, shakeX: number, shakeY: number, time: number): void {
+    const u = this.scale;
+    const size = TS * u;
+    let n = 0;
+    for (const c of this.noTraces ? [] : this.traceCells) {
+      const x = this.sx(c.x, shakeX);
+      const y = this.sy(c.y, shakeY);
+      const style = traceStyle(c.layer);
+      if (!style || x < -size || y < -size || x > this.w || y > this.h) continue;
+      const pulse = tracePulse(c.x, c.y, c.layer, time);
+      ctx.globalAlpha = TRACE.maxAlpha * c.light * pulse;
+      ctx.fillStyle = style.color;
+      for (const [rx, ry, rw, rh] of c.shape.rects) ctx.fillRect(x + rx * u, y + ry * u, rw * u, rh * u);
+      ctx.globalAlpha = Math.min(1, TRACE.maxAlpha * 1.7 * c.light * pulse);
+      ctx.fillStyle = style.node;
+      ctx.fillRect(x + c.shape.node[0] * u, y + c.shape.node[1] * u, 2 * u, 2 * u);
+      n++;
+    }
+    ctx.globalAlpha = 1;
+    this.tracesShown = n;
+  }
+
   /** Dim ore twinkles over the darkness (glint.ts): a small plus in art pixels at a fixed spot per tile. */
   private drawGlints(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
     const u = this.scale;
@@ -3673,10 +3704,18 @@ export class Renderer {
       this.light = computeLight(world, x0, y0, lw, lh, sources, skyLevel);
       const lit = this.light;
       this.glintCells = [];
+      this.traceCells = [];
       for (let yy = Math.max(0, y0 + margin); yy < Math.min(world.h, y0 + lh - margin); yy++) {
         for (let xx = Math.max(0, x0 + margin); xx < Math.min(world.w, x0 + lw - margin); xx++) {
           const tt = world.tiles[yy * world.w + xx];
           if (glintsAt(tt, levelAt(lit, xx, yy))) this.glintCells.push({ x: xx, y: yy, tile: tt });
+          const wl = tt === T.AIR ? world.wall(xx, yy) : W.NONE;
+          if (wl === W.CAVE_RUST || wl === W.CAVE_ROCK) {
+            const layer = layerAt(yy - world.padY);
+            const shape = traceAt(xx, yy, layer);
+            const light = shape ? traceLight(levelAt(lit, xx, yy)) : 0;
+            if (shape && light > 0) this.traceCells.push({ x: xx, y: yy, layer, light, shape });
+          }
         }
       }
       // Faces of cave rock toward lit air get a thin warm rim, strongest toward the lamp (3D read in caves).
@@ -3703,6 +3742,7 @@ export class Renderer {
       ctx.imageSmoothingEnabled = false;
     }
     this.drawRims(ctx, shakeX, shakeY, world.padY);
+    this.drawTraces(ctx, shakeX, shakeY, time);
     this.drawGlints(ctx, game, shakeX, shakeY, time);
     const low = game.battery / game.derived.maxBattery;
     if (low < 0.2 && !game.isAtBase()) {

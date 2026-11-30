@@ -3329,6 +3329,29 @@ try {
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(out, '27-deep-layer.png') });
   {
+    // Dead-machine wall light: an open cave pocket with natural back walls in the Circuit layer.
+    const saved = await page.evaluate(() => {
+      const w = window.__terrabound.game.world;
+      const x = w.padX + 120;
+      const y = w.padY + 176;
+      const cells = [];
+      for (let xx = x - 12; xx <= x + 12; xx++) for (let yy = y - 6; yy < y; yy++) { cells.push([xx, yy, w.wall(xx, yy)]); w.setWall(xx, yy, 2); }
+      w.version++;
+      return cells;
+    });
+    await page.waitForTimeout(400);
+    const shown = await page.evaluate(() => window.__terrabound.renderer.tracesShown);
+    await page.screenshot({ path: path.join(out, '27i-wall-traces.png') });
+    await page.screenshot({ path: path.join(out, '27i2-wall-traces-close.png'), clip: { x: 440, y: 240, width: 400, height: 240 } });
+    check('deep cave walls near the lamp carry faint pulsing traces', shown >= 4, JSON.stringify({ shown }));
+    await page.evaluate((cells) => {
+      const w = window.__terrabound.game.world;
+      for (const [x, y, wl] of cells) w.setWall(x, y, wl);
+      w.version++;
+    }, saved);
+    await page.waitForTimeout(200);
+  }
+  {
     const glow = await page.evaluate(() => window.__terrabound.renderer.lastFloorGlowCount);
     check('deep-layer lit cave floors get a soft tinted glow on the walkable edge', glow > 6, JSON.stringify({ glow }));
     await page.screenshot({ path: path.join(out, '27d-floor-glow.png'), clip: { x: 440, y: 260, width: 400, height: 300 } });
