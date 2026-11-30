@@ -817,16 +817,19 @@ try {
         mk(81, 'nest', bx + 5.5, by - 0.01, { hatchT: 0.75, brooded: 2 }),
         mk(82, 'gnat', bx + 3.3, by - 1.6, { mother: 81 }),
         mk(83, 'gnat', bx + 4.4, by - 2.6, { mother: 81, age: 0.28 }),
+        // A plated elite crawler on the left, hurt, so its aura, tag and bar all show.
+        mk(84, 'crawler', bx - 3.5, by - 0.01, { elite: 'plated', eliteSeen: true, hp: 40, maxHp: 58, dir: 1 }),
       ];
       window.__nestKeep = keep;
       ui.toasts = [];
       await new Promise((r) => setTimeout(r, 350));
       ui.toasts = [];
       await new Promise((r) => setTimeout(r, 60));
-      return { ...renderer.foeSigns };
+      return { ...renderer.foeSigns, elites: renderer.elitesShown };
     });
     await page.screenshot({ path: path.join(out, '05j-scrap-nest.png'), clip: { x: 440, y: 240, width: 480, height: 220 } });
     check('a swelling scrap nest shows its spore tell in the dark, with its gnats readable', nest.signs >= 1 && nest.eyes + nest.rimmed >= 1, JSON.stringify(nest));
+    check('an elite wears its modifier aura and tag', nest.elites === 1, JSON.stringify(nest));
     await page.evaluate(() => {
       const { game: g } = window.__terrabound;
       const k = window.__nestKeep;

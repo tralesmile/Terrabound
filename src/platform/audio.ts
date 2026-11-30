@@ -217,6 +217,10 @@ export class Sfx {
           this.tone(90, 0.16, 'square', 0.09, 50, 0.3);
         }
         break;
+      case 'elitespot':
+        // A low two-note horn: something special walked in.
+        if (this.ok('elitespot', 800)) [196, 294].forEach((f, i) => this.tone(f, 0.26, 'sawtooth', 0.055, undefined, i * 0.16));
+        break;
       case 'nestswell':
         // A wet gurgle that climbs while the sacs fill.
         if (this.ok('nestswell', 300)) [90, 120, 160, 215].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.07, f * 1.5, i * 0.2));

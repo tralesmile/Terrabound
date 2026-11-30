@@ -1,3 +1,4 @@
+import { ELITES, eliteNotice } from './sim/elite';
 import { keyLabel } from './sim/keys';
 import { TEACH } from './sim/teach';
 import { Haptics, padRumble } from './platform/haptics';
@@ -909,6 +910,10 @@ function boot(): void {
         saveNow();
         break;
       }
+      case 'elitespot':
+        ui.toast(eliteNotice(e.kind, e.mod), ELITES[e.mod].color, 5, 'teach');
+        fx.ring(e.x, e.y, 1.6, ELITES[e.mod].color);
+        break;
       case 'teach':
         // First sight of a new enemy kind: name its pattern once, ring it so the eye finds it.
         ui.toast(TEACH[e.kind], '#ffcf4a', 5, 'teach');

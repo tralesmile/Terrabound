@@ -1,0 +1,64 @@
+/**
+ * Elite variants (P12-B): now and then a creature you already know spawns tougher, glowing, with ONE
+ * modifier, and pays better. Fair by design: never a kind this save has not met (learn the pattern
+ * before a twist on it), never two alive, never in raids, and the odds are told to the player.
+ * Pure and deterministic.
+ */
+import { ENEMIES, type Enemy, type EnemyKind } from './enemies';
+
+export type EliteMod = 'plated' | 'swift' | 'hoarder';
+
+export interface EliteDef {
+  name: string;
+  /** One line: what is different. */
+  line: string;
+  hp: number;
+  speed: number;
+  /** Extra crystals on top of the doubled loot. */
+  crystal: number;
+  /** Aura colour. Never amber or red: those already mean "about to hit you" (docs/ART.md). */
+  color: string;
+}
+
+export const ELITES: Record<EliteMod, EliteDef> = {
+  plated: { name: 'Plated', line: 'takes far more hits', hp: 2.4, speed: 1, crystal: 2, color: '#8ac8ff' },
+  swift: { name: 'Swift', line: 'moves much faster', hp: 1.4, speed: 1.4, crystal: 2, color: '#5affc0' },
+  hoarder: { name: 'Hoarder', line: 'carries extra crystal', hp: 1.7, speed: 1, crystal: 5, color: '#d79aff' },
+};
+
+export const ELITE_MODS = Object.keys(ELITES) as EliteMod[];
+
+/** One eligible wild spawn in this many is an elite. Shown to the player. */
+export const ELITE_ODDS = 16;
+/** Loot multiplier on an elite's normal drops. */
+export const ELITE_LOOT = 2;
+
+/** May this kind come as an elite for a save that has met `met`? */
+export function eliteEligible(kind: EnemyKind, met: readonly EnemyKind[]): boolean {
+  const d = ENEMIES[kind];
+  // Nests and mimics are already events of their own; wildlife and nest-born gnats stay plain.
+  return met.includes(kind) && !d.passive && !d.brood && !d.nest && !d.mimic;
+}
+
+/** The modifier for a roll in [0, 1): the lowest 1/ELITE_ODDS of rolls make an elite. Pure. */
+export function rollElite(roll: number): EliteMod | null {
+  if (roll >= 1 / ELITE_ODDS) return null;
+  return ELITE_MODS[Math.min(ELITE_MODS.length - 1, Math.floor(roll * ELITE_ODDS * ELITE_MODS.length))];
+}
+
+export function makeElite(e: Enemy, mod: EliteMod): void {
+  e.elite = mod;
+  e.hp *= ELITES[mod].hp;
+  e.maxHp = e.hp;
+}
+
+/** An elite's drops: everything doubled, plus its crystals. */
+export function eliteLoot<T extends string>(base: readonly (readonly [T, number])[], mod: EliteMod): (readonly [T | 'crystal', number])[] {
+  return [...base.map(([id, n]) => [id, n * ELITE_LOOT] as const), ['crystal', ELITES[mod].crystal] as const];
+}
+
+/** The warning shown the first time an elite comes into view. */
+export function eliteNotice(kind: EnemyKind, mod: EliteMod): string {
+  const m = ELITES[mod];
+  return `Elite ${ENEMIES[kind].name} (${m.name}): ${m.line}. Double loot. 1 in ${ELITE_ODDS}.`;
+}

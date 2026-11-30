@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+import { FIXED_DT, Game, NO_CONTROLS, type GameEvent } from '../src/sim/game';
+import { ENEMIES, makeEnemy, stepEnemy, type EnemyKind } from '../src/sim/enemies';
+import { ELITES, ELITE_MODS, ELITE_ODDS, eliteEligible, eliteLoot, eliteNotice, makeElite, rollElite } from '../src/sim/elite';
+import { defaultSave } from '../src/sim/save';
+import { World } from '../src/sim/world';
+import { T } from '../src/sim/tiles';
+
+const KINDS = Object.keys(ENEMIES) as EnemyKind[];
+
+describe('elite rules', () => {
+  it('only twists a kind already met, and never wildlife, gnats, nests or mimics', () => {
+    expect(eliteEligible('crawler', [])).toBe(false);
+    expect(eliteEligible('crawler', ['crawler'])).toBe(true);
+    for (const k of ['hare', 'gnat', 'nest', 'mimic'] as EnemyKind[]) expect(eliteEligible(k, KINDS)).toBe(false);
+  });
+
+  it('the told odds are the real odds, split across every modifier', () => {
+    const n = 48000;
+    const seen: Record<string, number> = {};
+    for (let i = 0; i < n; i++) {
+      const m = rollElite((i + 0.5) / n);
+      if (m) seen[m] = (seen[m] ?? 0) + 1;
+    }
+    expect(Object.values(seen).reduce((a, b) => a + b, 0)).toBe(n / ELITE_ODDS);
+    for (const m of ELITE_MODS) expect(seen[m]).toBe(n / ELITE_ODDS / ELITE_MODS.length);
+    expect(eliteNotice('crawler', 'plated')).toContain(`1 in ${ELITE_ODDS}`);
+    for (const k of KINDS) for (const m of ELITE_MODS) expect(eliteNotice(k, m).length).toBeLessThanOrEqual(90);
+  });
+
+  it('always pays better than the plain creature', () => {
+    for (const m of ELITE_MODS) {
+      const out = eliteLoot([['iron_scrap', 1]], m);
+      expect(out).toContainEqual(['iron_scrap', 2]);
+      expect(out).toContainEqual(['crystal', ELITES[m].crystal]);
+      expect(ELITES[m].hp).toBeGreaterThan(1);
+    }
+  });
+
+  it('never wears a warning colour', () => {
+    const warnings = ['#ffcf4a', '#ffb02a', '#ff4a3a', '#9aff3a'];
+    const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    for (const m of ELITE_MODS) {
+      for (const w of warnings) {
+        const d = Math.hypot(...rgb(ELITES[m].color).map((v, i) => v - rgb(w)[i]));
+        expect(d, `${m} vs ${w}`).toBeGreaterThan(90);
+      }
+    }
+    expect(new Set(ELITE_MODS.map((m) => ELITES[m].color)).size).toBe(ELITE_MODS.length);
+  });
+
+  it('a swift one covers more ground; a plated one has more health', () => {
+    const w = new World(80, 40, 3);
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 80; x++) w.set(x, y, y >= 30 ? T.BEDROCK : T.AIR);
+    const plain = makeEnemy(1, 'crawler', 20.5, 30);
+    const fast = makeEnemy(2, 'crawler', 20.5, 30);
+    makeElite(fast, 'swift');
+    for (let i = 0; i < 60; i++) {
+      stepEnemy(w, plain, FIXED_DT, 26, 30);
+      stepEnemy(w, fast, FIXED_DT, 26, 30);
+    }
+    expect(fast.x - 20.5).toBeGreaterThan((plain.x - 20.5) * 1.25);
+    const tank = makeEnemy(3, 'crawler', 1, 1);
+    makeElite(tank, 'plated');
+    expect(tank.hp).toBeCloseTo(ENEMIES.crawler.hp * ELITES.plated.hp);
+    expect(tank.maxHp).toBe(tank.hp);
+  });
+});
+
+describe('elites in a dive', () => {
+  const deep = (met: EnemyKind[]) => {
+    const s = defaultSave();
+    s.met = [...met];
+    const g = new Game(s);
+    g.body.y = g.world.padY + 40;
+    return g;
+  };
+  const spawnMany = (g: Game, n: number) => {
+    let elites = 0;
+    let all = 0;
+    for (let i = 0; i < n * 20 && all < n; i++) {
+      g.enemies = [];
+      const e = g.trySpawn();
+      if (!e) continue;
+      all++;
+      if (e.elite) elites++;
+      expect(e.maxHp).toBe(e.hp);
+    }
+    return { elites, all };
+  };
+
+  it('a new save never meets one; a veteran now and then does', () => {
+    expect(spawnMany(deep([]), 300).elites).toBe(0);
+    const r = spawnMany(deep(KINDS), 600);
+    expect(r.all).toBeGreaterThan(200);
+    expect(r.elites).toBeGreaterThan(r.all / ELITE_ODDS / 3);
+    expect(r.elites).toBeLessThan((r.all / ELITE_ODDS) * 2.5);
+  });
+
+  it('is announced once with its odds, and pays out on death', () => {
+    const g = deep(KINDS);
+    for (let dx = -6; dx <= 6; dx++) for (let dy = 1; dy <= 3; dy++) g.world.set(Math.floor(g.body.x) + dx, Math.floor(g.body.y) - dy, T.AIR);
+    g.drainEvents();
+    const e = makeEnemy(7, 'crawler', g.body.x + 5, g.body.y);
+    makeElite(e, 'hoarder');
+    g.enemies = [e];
+    const ev: GameEvent[] = [];
+    for (let i = 0; i < 20; i++) {
+      (g as unknown as { spawnCd: number }).spawnCd = 99;
+      g.step(FIXED_DT, NO_CONTROLS);
+      ev.push(...g.drainEvents());
+    }
+    expect(ev.filter((o) => o.t === 'elitespot')).toHaveLength(1);
+    g.drops.length = 0;
+    e.hp = 0;
+    e.x += 20;
+    g.step(FIXED_DT, NO_CONTROLS);
+    const got = Object.fromEntries(g.drops.map((d) => [d.item, d.n]));
+    expect(got.iron_scrap).toBe(2);
+    expect(got.crystal).toBe(ELITES.hoarder.crystal);
+  });
+});

@@ -25,6 +25,8 @@ export function hapticFor(e: GameEvent): number | number[] | null {
       return [60, 50, 90];
     case 'lurkwake':
       return 14;
+    case 'elitespot':
+      return [16, 50, 16];
     case 'nestswell':
       return 14;
     case 'mimicopen':

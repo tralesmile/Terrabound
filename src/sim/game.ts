@@ -14,6 +14,7 @@ import { HIT_FEEL, type HitClass } from './hitfeel';
 import { drillNeeded } from './drilltier';
 import { assistDig } from './digassist';
 import { ambushHarmless, ceilingPerch } from './ambush';
+import { eliteEligible, eliteLoot, makeElite, rollElite, type EliteMod } from './elite';
 import { NEST, stepNest } from './nest';
 import { MIMIC, mimicHarmless, mimicHidden, openMimic } from './mimic';
 import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
@@ -23,7 +24,7 @@ import { stepRide, zipOffer, type Ride } from './zipline';
 import { CHARGE, igniteWithin, pressPlates, stepFuses, type Fuse } from './charges';
 import { COLLAPSE, isCollapseDepth, pickCollapse, stepCollapse, type CollapseWarn } from './collapse';
 import { FALL, FALLS, disturb, stepFalling, type FallBody, type FallWarn } from './falling';
-import { TEACH_SHOVE, firstMeet, sanitizeMet, shouldTeach } from './teach';
+import { TEACH_RANGE, TEACH_SHOVE, firstMeet, sanitizeMet, shouldTeach } from './teach';
 import { EYE_UP, beamLine, borerHarmless, clearSight, hitsShield, segmentHitsBox } from './enemyai';
 import { ENEMIES, ENEMY_HIT_IFRAMES, type Enemy, type EnemyKind, enemyBoxHits, enemyOverlapsBox, makeEnemy, spawnableKinds, stepEnemy } from './enemies';
 import { type Body, moveX, moveY, onLadder, probeGround, stepUp, unstick, cornerNudge, dropIn, ledgePop, BODY_H, HALF_W } from './physics';
@@ -279,6 +280,7 @@ export type GameEvent =
   | { t: 'fuselit'; x: number; y: number }
   | { t: 'lurkwake'; x: number; y: number }
   | { t: 'mimicopen'; x: number; y: number }
+  | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; x: number; y: number }
   | { t: 'nestswell'; x: number; y: number }
   | { t: 'nesthatch'; x: number; y: number }
   | { t: 'tickburst'; x: number; y: number; radius: number; hit: boolean }
@@ -2678,6 +2680,7 @@ export class Game {
       this.nextEnemyId++;
       g.mother = nest.id;
       g.hp *= LAYERS[layerAt(nest.y - this.world.padY)].enemyHp;
+      g.maxHp = g.hp;
       g.vx = side * 3;
       g.vy = -4;
       if (shouldTeach(this.save.met, 'gnat') && !this.enemies.some((o) => o.kind === 'gnat' && o.teach)) g.teach = true;
@@ -2772,7 +2775,8 @@ export class Game {
       if (e.hp <= 0) {
         this.emit({ t: 'enemykill', x: e.x, y: e.y - 0.5, kind: e.kind });
         if (ENEMIES[e.kind].nest) this.deadNests.add(e.id);
-        const loot = ENEMIES[e.kind].loot ?? [[ENEMIES[e.kind].drop ?? 'iron_scrap', 1] as const];
+        const plain = ENEMIES[e.kind].loot ?? [[ENEMIES[e.kind].drop ?? 'iron_scrap', 1] as const];
+        const loot = e.elite ? eliteLoot(plain, e.elite) : plain;
         loot.forEach(([item, n], i) => addDrop(this.drops, makeDrop(item, n, e.x, e.y - 0.4, (hash2(e.id, 3 + i, 77) - 0.5) * 4, -6)));
         // Eclipse kills sometimes drop a crystal too.
         if (!ENEMIES[e.kind].brood && hash2(e.id, 5, 91) < weatherEnemy(this.weather).bonus) addDrop(this.drops, makeDrop('crystal', 1, e.x, e.y - 0.6, 1, -7));
@@ -2865,6 +2869,7 @@ export class Game {
       e.raid = true;
       e.dir = -sp.side;
       e.hp *= weatherEnemy(this.weather).hp;
+      e.maxHp = e.hp;
       unstickEnemy(w, e);
       this.enemies.push(e);
       r.ids.push(e.id);
@@ -3007,11 +3012,21 @@ export class Game {
 
   /** First sight of an unmet kind: remember it and name its pattern once (teach.ts). */
   private meetEnemies(): void {
+    this.spotElites();
     // A disguised mimic is not "seen" yet: naming it would give it away.
     const e = firstMeet(this.save.met, this.enemies.filter((o) => !mimicHidden(o)), this.body.x, this.body.y);
     if (!e) return;
     this.save.met.push(e.kind);
     this.emit({ t: 'teach', kind: e.kind, x: e.x, y: e.y - ENEMIES[e.kind].h });
+  }
+
+  /** Name an elite and its odds the first time it comes into view. */
+  private spotElites(): void {
+    for (const e of this.enemies) {
+      if (!e.elite || e.eliteSeen || Math.hypot(e.x - this.body.x, e.y - this.body.y) > TEACH_RANGE) continue;
+      e.eliteSeen = true;
+      this.emit({ t: 'elitespot', kind: e.kind, mod: e.elite, x: e.x, y: e.y - ENEMIES[e.kind].h });
+    }
   }
 
   /** A teacher touched the player: no damage, a soft shove, and every teacher of that kind is done teaching. */
@@ -3108,6 +3123,12 @@ export class Game {
       e.hp *= LAYERS[layerAt(e.y - this.world.padY)].enemyHp * weatherEnemy(this.weather).hp;
       // The first wild one of a kind this save never met teaches its pattern before it can hurt.
       if (shouldTeach(this.save.met, kind) && !this.enemies.some((o) => o.kind === kind && o.teach)) e.teach = true;
+      e.maxHp = e.hp;
+      // Elites (elite.ts): only a twist on a pattern already learned, and only one at a time.
+      if (eliteEligible(kind, this.save.met) && !this.enemies.some((o) => o.elite)) {
+        const mod = rollElite(this.rng());
+        if (mod) makeElite(e, mod);
+      }
       if (ENEMIES[kind].mimic) {
         e.disguised = true;
         // It breathes from the moment it settles, at its own point in the cycle.

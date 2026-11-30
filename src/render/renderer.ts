@@ -22,6 +22,8 @@ import { onLadder, stepEase } from '../sim/physics';
 import { ENEMIES, hopWindup, slamWindup } from '../sim/enemies';
 import { drawDisguise, lidLift } from './mimicart';
 import { drawNestSwell, nestScale } from './nestfx';
+import { drawEliteAura } from './elitefx';
+import { ELITES } from '../sim/elite';
 import { nestSpent, nestSwell } from '../sim/nest';
 import { MIMIC, mimicTwitch } from '../sim/mimic';
 import { easeLead, leadTarget, type Lead } from './camlead';
@@ -643,11 +645,12 @@ export class Renderer {
         ctx.fillRect(ex - 0.5 * scale, ty, scale, 3 * scale);
         ctx.fillRect(ex - 0.5 * scale, ty + 4 * scale, scale, scale);
       }
-      if (e.hp < d.hp) {
+      const full = e.maxHp ?? d.hp;
+      if (e.hp < full) {
         ctx.fillStyle = '#300';
         ctx.fillRect(ex - w / 2, ey - h - 4 * scale, w, 2 * scale);
         ctx.fillStyle = '#6f6';
-        ctx.fillRect(ex - w / 2, ey - h - 4 * scale, (w * Math.max(0, e.hp)) / d.hp, 2 * scale);
+        ctx.fillRect(ex - w / 2, ey - h - 4 * scale, (w * Math.max(0, e.hp)) / full, 2 * scale);
       }
     }
     // Loose blocks (falling.ts): a wobbling block jitters a pixel over its own tile; falling ones draw free.
@@ -3509,6 +3512,7 @@ export class Renderer {
     let eyes = 0;
     let signs = 0;
     let rimmed = 0;
+    let elites = 0;
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
       const x = this.sx(e.x, shakeX);
@@ -3543,6 +3547,11 @@ export class Renderer {
         drawAimLine(ctx, this.sx(l.x0, shakeX), this.sy(l.y0, shakeY), this.sx(l.x1, shakeX), this.sy(l.y1, shakeY), u, e.aimT >= d.beam.track, time);
         signs++;
       }
+      if (e.elite) {
+        // Elites glow in their modifier's colour, dark cave or not.
+        drawEliteAura(ctx, x, this.sy(e.y + stepEase(e.lift ?? 0), shakeY), d.halfW * 2 * ts, d.h * ts, u, time, ELITES[e.elite].color);
+        elites++;
+      }
       if (d.nest && e.hatchT !== undefined) {
         // About to hatch: the sacs glow and spit spores, over the darkness (the swarm tell).
         drawNestSwell(ctx, x, y - (d.h * ts) / 2, u, time, nestSwell(e), e.id);
@@ -3554,7 +3563,11 @@ export class Renderer {
       }
     }
     this.foeSigns = { eyes, signs, rimmed };
+    this.elitesShown = elites;
   }
+
+  /** Elite auras drawn last frame (e2e). */
+  elitesShown = 0;
 
   /** Mimic poses drawn last frame (e2e). */
   mimicsShown = { hidden: 0, gaping: 0, opening: 0 };

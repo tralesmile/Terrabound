@@ -4,6 +4,7 @@ import type { ItemId } from './tiles';
 import { B } from './biomes';
 import { LURK, stepAmbush } from './ambush';
 import { stepMimic } from './mimic';
+import { ELITES, type EliteMod } from './elite';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
 export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat';
@@ -147,6 +148,10 @@ export interface Enemy {
   disguised?: boolean;
   revealT?: number;
   unmasked?: boolean;
+  /** Elite modifier (elite.ts), whether the player was told about it, and full health at spawn. */
+  elite?: EliteMod;
+  eliteSeen?: boolean;
+  maxHp?: number;
   /** Nest: swell seconds (undefined = resting), rest left and gnats made. A gnat's mother nest id. */
   hatchT?: number;
   hatchCd?: number;
@@ -262,7 +267,8 @@ export function enemyStepUp(world: World, e: Enemy, dir: number): boolean {
 
 /** Advance one enemy. `px`,`py` is the player's feet position. */
 export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: number): void {
-  const d = ENEMIES[e.kind];
+  const base = ENEMIES[e.kind];
+  const d = e.elite ? { ...base, speed: base.speed * ELITES[e.elite].speed } : base;
   e.age += dt;
   e.iframes = Math.max(0, e.iframes - dt);
   if (d.flying) {
@@ -289,7 +295,7 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
     return;
   }
   if (d.ambush) {
-    if (stepAmbush(world, e, d.h, d.hp, dt, px, py)) return;
+    if (stepAmbush(world, e, d.h, e.maxHp ?? d.hp, dt, px, py)) return;
     if (e.falling) {
       e.vy = Math.min(LURK.maxFall, e.vy + LURK.gravity * dt);
       if (moveAxis(world, e, 0, e.vy * dt).hitY) {
@@ -301,7 +307,7 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
       return;
     }
   }
-  if (d.mimic && stepMimic(e, d.hp, dt, px, py)) {
+  if (d.mimic && stepMimic(e, e.maxHp ?? d.hp, dt, px, py)) {
     // A chest does not walk: it only falls if the floor under it is dug away.
     e.vx = 0;
     e.vy = Math.min(28, e.vy + G * dt);
