@@ -428,3 +428,9 @@
 - Spawn code scales `hp` by layer and weather, but the health bar, lurker wake and mimic wake compared against the base `ENEMIES` hp. Guard: every spawn path sets `maxHp`; `elite.test.ts` checks spawns have `maxHp === hp`. A new spawn path must set it too.
 - Hit-stop freezes the whole sim, so a test that kills something and steps 2 frames sees nothing happen; step 0.3 s.
 
+## 2026-11-30 run 109
+- Hand-typed sprite rows ran 17 px wide three times. The width test caught it but names no row; render the frames large with a small PIL script and print any row over 16 before running e2e.
+- The gallery's enemy row is full: new kinds added to it drew off-canvas or under a boss. Give new art its own spot and crop the gallery to check it.
+- A new helper repeated a name that already existed (`wrapText` in `toastfx.ts`). Grep for the export before writing a text or layout helper.
+- A non-blocking overlay must not take whole-card input: only the story card's close box is a hit rect, so aiming and the touch stick still work over it.
+

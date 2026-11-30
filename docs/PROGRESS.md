@@ -1251,3 +1251,12 @@ Run 64 shipped one green commit (2399893) but stopped before its docs. **Done:**
 **Next:** enemy roster toward 30 (biome natives first) and wildlife sprites; optional mini-boss per biome or world events (P12-B); small-landscape readability pass; rest of the warning-colour audit.
 
 **Known issues:** the balance bot does not fight, so leaper difficulty is untested in real play; its sound is not heard on real hardware. The first-dive test uses a scripted dumb player, not a real person. The leaper reads dim in unlit caves apart from its eye and landing mark. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
+
+## 2026-11-30 Scheduled run 109
+
+**Done:** baseline green. (1) Wildlife own sprites (`render/wildart.ts`): hare, moss hog, frost goat, ash skink. (2) Spore puffer (`sim/puffer.ts`, `render/pufferart.ts`, `pufferfx.ts`), jungle native: rooted, swells 0.8 s, 2 s cloud drawn at its true radius, one 10-damage sting per cloud, walls block it, killing it clears the cloud, drops 3 biomass; never elite. 17 hostile kinds. (3) Boss story cards (`sim/story.ts`, `ui/storycard.ts`): two lines on arrival and on first defeat, Hollow radio grows less sure; only the close box takes input. Research topic 5. No save change (the new kind passes `sanitizeMet`). 196 test files, 1336 tests; JS 222 KB gzip; balance bot 24/24 affordable, 12/96 deaths. Screenshots `38d-hare`, `10-gallery`, `05m-spore-puffer`, `26-boss`, `28g-mobile-boss-hud`.
+
+**Next:** enemy roster toward 30 (natives for Crystal, Ash, Frost); ruins and logs placed by act; panel style for the raid counter and robot lines; small-landscape readability pass.
+
+**Known issues:** the balance bot does not fight, so puffer difficulty is untested in real play; its sounds are not heard on real hardware. Story cards show during the fight, above the hotbar; not tried on a real phone. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
+

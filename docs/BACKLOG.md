@@ -106,6 +106,8 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
 
+- [ ] 2026-11-30 (run 109): rare one-line Hollow radio on a dive state (first time under 25 percent battery deep down, a new layer record), reusing the story card; research says lines that notice the player land best; never more than one per dive.
+- [ ] 2026-11-30 (run 109): panel style for the bare raid counter and robot talk lines (screenshots 34-raid, 35e-scientist); part of P12-F UI polish.
 - [ ] 2026-11-30 (run 108): portal readability pass at small landscape iframe sizes (about 800x450 and 640x360): HUD text, goal card and workshop rows; CrazyGames requires it.
 - [ ] 2026-11-30 (run 108): replayable "how to play" page in the pause/settings menu (Apple onboarding guidance); reuse the teach lines and controls.
 - [ ] 2026-11-30 (run 107): elite trophy tally in the codex (which elite of which creature you have beaten, cosmetic paint at milestones); Dome Keeper's top complaints are repetition and thin unlocks, and this gives dives a new thing to hunt with no power creep.

@@ -1,5 +1,13 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-11-30 run 109
+
+- Done: hare, moss hog, frost goat and ash skink have their own shapes; Spore puffer (a hazard you route around or shoot); boss arrival and first-defeat story cards with a Hollow radio that loses confidence.
+- Weakest graphics: Crystal Flats ground is still one flat purple slab (needs strata and big crystal shapes); small drones overlap in the sprite gallery.
+- Weakest UI: the "RAID: N RAIDERS LEFT" line and the robot talk line are bare coloured text with no panel; give them the toast panel style.
+- Weakest feel: a boss arrives with a shake and a card but no zoom or silhouette moment; a short camera push toward it would sell the entrance.
+- Weakest controls: no touch quick block wheel. Weakest progression: no "2 iron to go" for the next upgrade. Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-11-30 run 108
 
 - Done: deep-layer wall traces, veins and ember cracks (run 107's "black fields"); four biome natives drawn in their own shapes; gold goal card naming the upgrade you can buy; no tooltips through the map; Piston leaper.
