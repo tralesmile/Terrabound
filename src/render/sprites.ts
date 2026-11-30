@@ -1,3 +1,4 @@
+import { GOAT_ROWS, HARE_ROWS, HOG_ROWS, SKINK_ROWS } from './wildart';
 import { GEAR } from '../sim/gear';
 import { PET_ART, petPalette, petRows, type PetArtId } from './petart';
 import { hash2 } from '../sim/rng';
@@ -1192,7 +1193,7 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper';
+export type EnemySpriteKind = 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
@@ -1210,6 +1211,10 @@ export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: numb
   leaper: { rows: LEAPER_ROWS, fps: 6 },
   nest: { rows: NEST_ROWS, fps: 1 },
   gnat: { rows: GNAT_ROWS, fps: 18 },
+  hare: { rows: HARE_ROWS, fps: 7 },
+  hog: { rows: HOG_ROWS, fps: 5 },
+  goat: { rows: GOAT_ROWS, fps: 6 },
+  lizard: { rows: SKINK_ROWS, fps: 10 },
 };
 
 /** Picks the animation frame for an enemy at time t. Pure. */
@@ -1497,9 +1502,9 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   vine: { sprite: 'vine', remap: { c: '#4f9a3f', C: '#2a5e2b', d: '#9fe07a', e: '#ff7ab8', E: '#ffd0e8', h: '#f0f4c8' }, size: 1.1, burst: '#7fcf5a' },
   mite: { sprite: 'mite', remap: { c: '#8a5fd6', C: '#4f3a8a', d: '#c9a2ff', h: '#c8fbff', e: '#8ff4ff', E: '#ffffff' }, size: 0.8, burst: '#c08cff' },
   ember: { sprite: 'ember', remap: { M: '#e8501e', m: '#ff9a3c', w: '#fff0b0', e: '#ffffff', o: '#3a0e08' }, size: 1.05, burst: '#ff8a3c' },
-  hog: { sprite: 'crawler', remap: { c: '#6f8a4a', C: '#3f5a2a', d: '#c9d8a0', e: '#1a1a14', E: '#1a1a14' }, size: 0.85, burst: '#8ab060' },
-  goat: { sprite: 'crawler', remap: { c: '#e6f0f8', C: '#9fb8cc', d: '#ffffff', e: '#2a3a4a', E: '#2a3a4a' }, size: 0.8, burst: '#cfe8ff' },
-  lizard: { sprite: 'crawler', remap: { c: '#d8603a', C: '#7a2a18', d: '#ffb070', e: '#2a1008', E: '#2a1008' }, size: 0.5, burst: '#ff8a50' },
+  hog: { sprite: 'hog', remap: { c: '#8a6a48', C: '#54402c', d: '#7fae4a', h: '#f0e4c4', e: '#14100a', E: '#14100a' }, size: 1, burst: '#8ab060' },
+  goat: { sprite: 'goat', remap: { c: '#d4e4f2', C: '#88a6c0', d: '#ffffff', h: '#b89868', e: '#2a3a4a', E: '#2a3a4a' }, size: 1, burst: '#cfe8ff' },
+  lizard: { sprite: 'lizard', remap: { c: '#c8502e', C: '#7a2a18', d: '#ffb040', h: '#ffd890', e: '#1a0a04', E: '#1a0a04' }, size: 1, burst: '#ff8a50' },
   borer: { sprite: 'borer', remap: { c: '#c98a4a', C: '#7a4a26', d: '#f4c890', h: '#e8eef8', H: '#8e98b0', e: '#ffe14a', E: '#fff6b0' }, size: 1.1, burst: '#e0a060' },
   tick: { sprite: 'tick', remap: { c: '#3f4558', C: '#242838', d: '#8a93ad', H: '#c9a37a', e: '#ffb02a', E: '#fff0a0' }, size: 1, burst: '#ffb02a' },
   sentry: { sprite: 'sentry', remap: { c: '#2a3a52', h: '#cfd8ea', H: '#7a86a6', e: '#ff3a5a', E: '#ffd0d8' }, size: 1.05, burst: '#ff6a80' },
@@ -1509,7 +1514,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   mimic: { sprite: 'mimic', remap: { c: '#a8742e', C: '#6a461c', d: '#e0b060', h: '#fff6e0', H: '#ffd75a', m: '#d8486a', e: '#ff4a3a', E: '#ffd0b0' }, size: 1.2, burst: '#e0b060' },
   nest: { sprite: 'nest', remap: { c: '#8a4a30', C: '#4e2618', d: '#c07a4a', v: '#c8e06a', V: '#f0ffb0', e: '#9aff3a', E: '#e8ffc0' }, size: 1.3, burst: '#c8e06a' },
   gnat: { sprite: 'gnat', remap: { c: '#a85a34', w: '#e8f0c8', e: '#9aff3a' }, size: 1, burst: '#c8e06a' },
-  hare: { sprite: 'crawler', remap: { c: '#c9a37a', C: '#7a5a3a', d: '#f2e2c8', e: '#2a1a14', E: '#2a1a14' }, size: 0.62, burst: '#d8b890' },
+  hare: { sprite: 'hare', remap: { c: '#c9a37a', C: '#8a6842', d: '#e8b8a0', h: '#fff4e4', e: '#2a1a14', E: '#2a1a14' }, size: 1, burst: '#d8b890' },
   hulk: { sprite: 'hulk', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#d6ecfa', h: '#ffffff', e: '#36e0e8', E: '#c8ffff' }, size: 1.4, burst: '#cfe8ff' },
 };
 
@@ -1616,7 +1621,7 @@ export function drawGallery(canvas: HTMLCanvasElement): void {
   ex += 20;
   for (let i = 0; i < FLYER_ROWS.length; i++, ex += ENEMY_W * z + 10) drawEnemySprite(ctx, 'flyer', ex, 210 + 10 * z, z, 1, (i + 0.01) / 24 + 0.5, false);
   ex += 30;
-  for (const k of ['vine', 'mite', 'ember', 'hulk', 'hare', 'hog', 'goat', 'lizard'] as EnemyKind[]) {
+  for (const k of ['vine', 'mite', 'ember', 'hulk'] as EnemyKind[]) {
     drawEnemySprite(ctx, k, ex, 210 + 10 * z, z, 1, 0.4, false);
     ex += ENEMY_W * z * ENEMY_LOOKS[k].size + 12;
   }
@@ -1630,6 +1635,8 @@ export function drawGallery(canvas: HTMLCanvasElement): void {
   drawEnemySprite(ctx, 'nest', 940, 470, z, 1, 0.4, false);
   drawEnemySprite(ctx, 'gnat', 1030, 470, z, 1, 0.4, false);
   drawEnemySprite(ctx, 'leaper', 960, 570, z, 1, 0.4, false);
+  // Surface wildlife in its own block, so each can be judged.
+  (['hare', 'hog', 'goat', 'lizard'] as const).forEach((k, i) => drawEnemySprite(ctx, k, 640 + i * 90, 660, z, 1, 0.4, false));
   // Field drones for every job (eye band in the job colour), to the right of the player frames.
   const DRONE_COLS: Record<string, string> = { miner: '#ffb03a', guard: '#ff5a6a', hauler: '#7dff9a', repair: '#5affd8', home: '#8a90a2' };
   let dxg = 620;

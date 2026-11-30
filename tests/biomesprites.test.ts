@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMY_FRAMES, ENEMY_LOOKS, ENEMY_W, PAL, raiderRemap } from '../src/render/sprites';
+import { ENEMY_ART_UNIT, ENEMY_FRAMES, ENEMY_LOOKS, ENEMY_W, PAL, raiderRemap } from '../src/render/sprites';
 import { eyeOffset } from '../src/render/foefx';
+import { ENEMIES } from '../src/sim/enemies';
 
-const NATIVES = ['vine', 'mite', 'ember', 'hulk', 'leaper'] as const;
+const NATIVES = ['vine', 'mite', 'ember', 'hulk', 'leaper', 'hare', 'hog', 'goat', 'lizard'] as const;
 
-describe('biome natives have their own sprites', () => {
+describe('biome natives and wildlife have their own sprites', () => {
+  it('each sprite is about as tall as its hitbox', () => {
+    for (const k of ['hare', 'hog', 'goat', 'lizard'] as const) {
+      const tall = ENEMY_FRAMES[ENEMY_LOOKS[k].sprite].rows[0].length * ENEMY_ART_UNIT * ENEMY_LOOKS[k].size;
+      expect(Math.abs(tall - ENEMIES[k].h), k).toBeLessThanOrEqual(0.101);
+    }
+  });
+
   it('each uses a sprite no other enemy uses', () => {
     for (const k of NATIVES) {
       const sharers = Object.entries(ENEMY_LOOKS).filter(([, l]) => l.sprite === ENEMY_LOOKS[k].sprite);
