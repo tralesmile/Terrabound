@@ -2982,6 +2982,17 @@ try {
       return { pink, debris: fx.particles.filter((q) => q.color === renderer.shellDebris).length, breaks: renderer.shellBreaks, left: renderer.shellLeft };
     });
     const hollowFull = await corePink();
+    // Record the burst itself: counting particles still alive later flaked on slow frames (they expire).
+    await page.evaluate(() => {
+      const { fx } = window.__terrabound;
+      const real = fx.burst;
+      window.__bursts = [];
+      fx.burst = function (x, y, color, n, ...rest) {
+        window.__bursts.push({ color, n });
+        return real.call(this, x, y, color, n, ...rest);
+      };
+      window.__burstReal = real;
+    });
     // Arena floor circuit: pink traces along the floor in phase 1, red in phase 2 (sampled over a second of pulses).
     const arenaGlow = () => page.evaluate(async () => {
       const { game, renderer } = window.__terrabound;
@@ -3028,6 +3039,11 @@ try {
     const barHit = await barPale();
     await page.screenshot({ path: path.join(out, '28d-boss-bar-chip.png') });
     const hollowShed = await corePink();
+    const shellThrown = await page.evaluate(() => {
+      const { fx, renderer } = window.__terrabound;
+      fx.burst = window.__burstReal;
+      return window.__bursts.filter((b) => b.color === renderer.shellDebris).reduce((m, b) => Math.max(m, b.n), 0);
+    });
     await page.waitForTimeout(400);
     const hollowHurt = await corePink();
     const arena2 = await arenaGlow();
@@ -3126,7 +3142,7 @@ try {
     check('a zap crest fizzles in teal arcs at the edge of an insulator pad', padTest.fizz > padTest.calm + 25, JSON.stringify({ calm: padTest.calm, fizz: padTest.fizz }));
     check('the Hollow AI arena floor glows with a pink circuit that turns red in phase 2', arena1.cells > 20 && arena1.pink > 80 && arena2.red > 80 && arena2.red > arena2.pink, JSON.stringify({ arena1, arena2 }));
     await page.screenshot({ path: path.join(out, '28c-hollow-cracked.png') });
-    check('the Hollow AI wears a plate shell that breaks off with debris as it is hurt', hollowFull.left === 8 && hollowHurt.left === 3 && hollowShed.breaks === hollowFull.breaks + 1 && hollowShed.debris >= 14, JSON.stringify({ full: hollowFull, shed: hollowShed, hurt: hollowHurt }));
+    check('the Hollow AI wears a plate shell that breaks off with debris as it is hurt', hollowFull.left === 8 && hollowHurt.left === 3 && hollowShed.breaks === hollowFull.breaks + 1 && shellThrown >= 14 && hollowShed.debris > 0, JSON.stringify({ shellThrown, full: hollowFull, shed: hollowShed, hurt: hollowHurt }));
     check('a hurt Hollow AI glows through shed-plate seams and core cracks', hollowHurt.pink > hollowFull.pink + 60, JSON.stringify({ full: hollowFull.pink, hurt: hollowHurt.pink }));
     const barAfter = await barPale();
     check('a big hit leaves a pale damage chip on the boss bar that then drains away', barHit.chip > 0.9 && barHit.n > barBefore.n + 40 && barAfter.chip < barHit.chip, JSON.stringify({ barBefore, barHit, barAfter }));

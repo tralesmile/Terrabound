@@ -1423,7 +1423,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   lurker: { sprite: 'lurker', remap: { c: '#6a4a72', C: '#3a2842', d: '#a884b4', h: '#e8dcc0', e: '#c8ff4a', E: '#f2ffc0' }, size: 1.1, burst: '#b48ac8' },
   mimic: { sprite: 'mimic', remap: { c: '#a8742e', C: '#6a461c', d: '#e0b060', h: '#fff6e0', H: '#ffd75a', m: '#d8486a', e: '#ff4a3a', E: '#ffd0b0' }, size: 1.2, burst: '#e0b060' },
   nest: { sprite: 'nest', remap: { c: '#8a4a30', C: '#4e2618', d: '#c07a4a', v: '#c8e06a', V: '#f0ffb0', e: '#9aff3a', E: '#e8ffc0' }, size: 1.3, burst: '#c8e06a' },
-  gnat: { sprite: 'gnat', remap: { c: '#a85a34', w: '#e8f0c8', e: '#9aff3a' }, size: 0.85, burst: '#c8e06a' },
+  gnat: { sprite: 'gnat', remap: { c: '#a85a34', w: '#e8f0c8', e: '#9aff3a' }, size: 1, burst: '#c8e06a' },
   hare: { sprite: 'crawler', remap: { c: '#c9a37a', C: '#7a5a3a', d: '#f2e2c8', e: '#2a1a14', E: '#2a1a14' }, size: 0.62, burst: '#d8b890' },
   hulk: { sprite: 'crawler', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#f4fbff', e: '#36e0e8', E: '#c8ffff' }, size: 1.45, burst: '#cfe8ff' },
 };
@@ -1537,10 +1537,13 @@ export function drawGallery(canvas: HTMLCanvasElement): void {
   }
   // The second wave on its own row so each silhouette can be judged.
   let nx = 620;
-  for (const k of ['borer', 'tick', 'sentry', 'bulwark', 'lurker', 'mimic', 'nest', 'gnat'] as EnemyKind[]) {
+  for (const k of ['borer', 'tick', 'sentry', 'bulwark', 'lurker', 'mimic'] as EnemyKind[]) {
     drawEnemySprite(ctx, k, nx, 330, z, 1, 0.4, false);
     nx += ENEMY_W * z * ENEMY_LOOKS[k].size + 14;
   }
+  // Nest and gnat under them, right of the terrain sample (the row above is full).
+  drawEnemySprite(ctx, 'nest', 940, 470, z, 1, 0.4, false);
+  drawEnemySprite(ctx, 'gnat', 1030, 470, z, 1, 0.4, false);
   // Field drones for every job (eye band in the job colour), to the right of the player frames.
   const DRONE_COLS: Record<string, string> = { miner: '#ffb03a', guard: '#ff5a6a', hauler: '#7dff9a', repair: '#5affd8', home: '#8a90a2' };
   let dxg = 620;
