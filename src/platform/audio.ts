@@ -225,6 +225,17 @@ export class Sfx {
         // A low two-note horn: something special walked in.
         if (this.ok('elitespot', 800)) [196, 294].forEach((f, i) => this.tone(f, 0.26, 'sawtooth', 0.055, undefined, i * 0.16));
         break;
+      case 'puffswell':
+        // A rising, breathy creak while the bulb fills.
+        if (this.ok('puffswell', 300)) [150, 190, 240].forEach((f, i) => this.tone(f, 0.2, 'sine', 0.07, f * 1.35, i * 0.24));
+        break;
+      case 'puffcloud':
+        // A soft cough of air.
+        if (this.ok('puffcloud', 200)) {
+          this.noise(0.35, 0.16);
+          this.tone(110, 0.3, 'triangle', 0.08, 60);
+        }
+        break;
       case 'nestswell':
         // A wet gurgle that climbs while the sacs fill.
         if (this.ok('nestswell', 300)) [90, 120, 160, 215].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.07, f * 1.5, i * 0.2));

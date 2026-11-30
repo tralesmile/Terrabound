@@ -1,3 +1,4 @@
+import { PUFFER_ROWS } from './pufferart';
 import { GOAT_ROWS, HARE_ROWS, HOG_ROWS, SKINK_ROWS } from './wildart';
 import { GEAR } from '../sim/gear';
 import { PET_ART, petPalette, petRows, type PetArtId } from './petart';
@@ -1193,7 +1194,7 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper';
+export type EnemySpriteKind = 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
@@ -1211,6 +1212,7 @@ export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: numb
   leaper: { rows: LEAPER_ROWS, fps: 6 },
   nest: { rows: NEST_ROWS, fps: 1 },
   gnat: { rows: GNAT_ROWS, fps: 18 },
+  puffer: { rows: PUFFER_ROWS, fps: 3 },
   hare: { rows: HARE_ROWS, fps: 7 },
   hog: { rows: HOG_ROWS, fps: 5 },
   goat: { rows: GOAT_ROWS, fps: 6 },
@@ -1515,6 +1517,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   nest: { sprite: 'nest', remap: { c: '#8a4a30', C: '#4e2618', d: '#c07a4a', v: '#c8e06a', V: '#f0ffb0', e: '#9aff3a', E: '#e8ffc0' }, size: 1.3, burst: '#c8e06a' },
   gnat: { sprite: 'gnat', remap: { c: '#a85a34', w: '#e8f0c8', e: '#9aff3a' }, size: 1, burst: '#c8e06a' },
   hare: { sprite: 'hare', remap: { c: '#c9a37a', C: '#8a6842', d: '#e8b8a0', h: '#fff4e4', e: '#2a1a14', E: '#2a1a14' }, size: 1, burst: '#d8b890' },
+  puffer: { sprite: 'puffer', remap: { c: '#7a4a8a', C: '#46285a', d: '#c47ab0', v: '#c8e06a', V: '#f4ffb0', e: '#e9ff5a', E: '#fdffd0', h: '#4f9a3f', H: '#2a5e2b' }, size: 1.2, burst: '#c8e06a' },
   hulk: { sprite: 'hulk', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#d6ecfa', h: '#ffffff', e: '#36e0e8', E: '#c8ffff' }, size: 1.4, burst: '#cfe8ff' },
 };
 
@@ -1635,6 +1638,7 @@ export function drawGallery(canvas: HTMLCanvasElement): void {
   drawEnemySprite(ctx, 'nest', 940, 470, z, 1, 0.4, false);
   drawEnemySprite(ctx, 'gnat', 1030, 470, z, 1, 0.4, false);
   drawEnemySprite(ctx, 'leaper', 960, 570, z, 1, 0.4, false);
+  drawEnemySprite(ctx, 'puffer', 1040, 580, z, 1, 0.1, false);
   // Surface wildlife in its own block, so each can be judged.
   (['hare', 'hog', 'goat', 'lizard'] as const).forEach((k, i) => drawEnemySprite(ctx, k, 640 + i * 90, 660, z, 1, 0.4, false));
   // Field drones for every job (eye band in the job colour), to the right of the player frames.

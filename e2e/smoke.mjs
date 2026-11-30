@@ -916,6 +916,47 @@ try {
       g.hitStop = 0;
     });
   }
+  // Spore puffer: a hanging cloud with its true edge drawn, beside a swelling bulb, in the dark.
+  {
+    const spores = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.hitStop = 30;
+      g.save.met.push('puffer');
+      const mk = (id, x, extra) => ({ id, kind: 'puffer', x, y: by - 0.01, vx: 0, vy: 0, hp: 28, dir: -1, iframes: 0, age: 0.1, phase: 0, ...extra });
+      g.enemies = [mk(95, bx + 4.2, { cloudT: 0.9 }), mk(96, bx - 3.2, { puffT: 0.7, dir: 1 })];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 350));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      window.__puffKeep = keep;
+      return { ...renderer.foeSigns };
+    });
+    await page.screenshot({ path: path.join(out, '05m-spore-puffer.png'), clip: { x: 440, y: 240, width: 480, height: 220 } });
+    check('a spore puffer shows its swell tell and its cloud in the dark', spores.signs >= 2, JSON.stringify(spores));
+    await page.evaluate(() => {
+      const { game: g } = window.__terrabound;
+      const k = window.__puffKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vy = 0;
+      g.hp = k.hp;
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+  }
   // Anticipation: a Frost hulk rears up (wind-up pose), then its slam lands with a shockwave.
   const rear = await page.evaluate(async () => {
     const { game: g, fx } = window.__terrabound;

@@ -17,6 +17,7 @@ import { ambushHarmless, ceilingPerch } from './ambush';
 import { leapHarmless } from './leaper';
 import { eliteEligible, eliteLoot, makeElite, rollElite, type EliteMod } from './elite';
 import { NEST, stepNest } from './nest';
+import { PUFF, cloudRadius, stepPuffer } from './puffer';
 import { MIMIC, mimicHarmless, mimicHidden, openMimic } from './mimic';
 import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
@@ -283,6 +284,8 @@ export type GameEvent =
   | { t: 'leapcoil'; x: number; y: number }
   | { t: 'mimicopen'; x: number; y: number }
   | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; x: number; y: number }
+  | { t: 'puffswell'; x: number; y: number }
+  | { t: 'puffcloud'; x: number; y: number }
   | { t: 'nestswell'; x: number; y: number }
   | { t: 'nesthatch'; x: number; y: number }
   | { t: 'tickburst'; x: number; y: number; radius: number; hit: boolean }
@@ -2694,6 +2697,26 @@ export class Game {
     if (born > 0) this.emit({ t: 'nesthatch', x: nest.x, y: top });
   }
 
+  /** Spore puffers (puffer.ts): swell at a close player in sight, then hold a cloud that stings once. */
+  private stepSpores(pod: Enemy, dt: number): void {
+    const b = this.body;
+    const cy = pod.y - PUFF.centre;
+    const dist = Math.hypot(b.x - pod.x, b.y - BODY_H / 2 - cy);
+    const sight = dist <= PUFF.notice && clearSight(this.world, pod.x, cy, b.x, b.y - BODY_H / 2);
+    const resting = pod.puffT === undefined;
+    stepPuffer(pod, dt, sight);
+    if (resting && pod.puffT !== undefined) this.emit({ t: 'puffswell', x: pod.x, y: cy });
+    if (pod.puffed) {
+      pod.puffed = false;
+      this.emit({ t: 'puffcloud', x: pod.x, y: cy });
+    }
+    if (pod.cloudT === undefined || pod.cloudSpent || this.iframes !== 0) return;
+    if (dist > cloudRadius(pod.cloudT) || !clearSight(this.world, pod.x, cy, b.x, b.y - BODY_H / 2)) return;
+    // One sting per cloud (a teacher's first is only a shove).
+    pod.cloudSpent = true;
+    this.enemyStrike(pod, true, PUFF.dmg, 4, -3);
+  }
+
   /** A dead nest takes its swarm with it: gnats burst and drop nothing. */
   private wiltOrphans(alive: Enemy[]): Enemy[] {
     if (this.deadNests.size === 0) return alive;
@@ -2731,6 +2754,7 @@ export class Game {
         if (!lit && e.fuseT !== undefined) this.emit({ t: 'fuselit', x: e.x, y: e.y - 0.3 });
       }
       if (ENEMIES[e.kind].nest && !atBase) this.stepBrood(e, dt);
+      if (ENEMIES[e.kind].puffer && !atBase) this.stepSpores(e, dt);
       if (e.slammed) this.resolveSlam(e, atBase);
       if (e.surfaced) {
         e.surfaced = false;

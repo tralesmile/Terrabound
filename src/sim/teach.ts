@@ -9,6 +9,7 @@ import { ENEMIES, type Enemy, type EnemyKind } from './enemies';
 export const TEACH: Record<EnemyKind, string> = {
   crawler: 'Scrap crawler: patrols, charges when level with you. Jump it or strike first.',
   mimic: 'Mimic chest: a chest whose lid breathes. It gapes, then leaps. Strike first.',
+  puffer: 'Spore puffer: swells, then breathes a cloud. Back off, or shoot it from outside.',
   nest: 'Scrap nest: swells, then spits gnats. Break the nest and the swarm drops.',
   gnat: 'Rust gnat: weak alone, bad in a swarm. Find the nest and break it.',
   flyer: 'Drone wisp: floats straight at you. Shoot it or swing as it closes in.',

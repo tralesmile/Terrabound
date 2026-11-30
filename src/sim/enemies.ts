@@ -8,7 +8,7 @@ import { stepMimic } from './mimic';
 import { ELITES, type EliteMod } from './elite';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer';
 
 export interface EnemyDef {
   name: string;
@@ -42,6 +42,8 @@ export interface EnemyDef {
   mimic?: boolean;
   /** Never moves or gets knocked back (a growth on the floor). */
   rooted?: boolean;
+  /** Breathes a lingering spore cloud when you come close (puffer.ts). */
+  puffer?: boolean;
   /** Spits gnats (nest.ts). */
   nest?: boolean;
   /** Only ever born from a nest: never picked by the spawner. */
@@ -87,6 +89,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   nest: { name: 'Scrap nest', hp: 42, speed: 0, contact: 0, halfW: 0.5, h: 0.8, flying: false, minDepth: 28, rooted: true, nest: true, rare: 0.25, loot: [['iron_scrap', 3], ['copper_wire', 2], ['crystal', 1]] },
   gnat: { name: 'Rust gnat', hp: 5, speed: 3.4, contact: 4, halfW: 0.2, h: 0.35, flying: true, minDepth: 28, brood: true, loot: [] },
   leaper: { name: 'Piston leaper', hp: 22, speed: 1.8, contact: 13, halfW: 0.4, h: 0.65, flying: false, minDepth: 22, leap: true, drop: 'metal' },
+  puffer: { name: 'Spore puffer', hp: 28, speed: 0, contact: 0, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.JUNGLE, rooted: true, puffer: true, rare: 0.5, loot: [['biomass', 3]] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
@@ -168,6 +171,12 @@ export interface Enemy {
   hatchCd?: number;
   brooded?: number;
   mother?: number;
+  /** Puffer: swell seconds, cloud age, rest left, whether this cloud already stung, and the puff frame flag. */
+  puffT?: number;
+  cloudT?: number;
+  puffCd?: number;
+  cloudSpent?: boolean;
+  puffed?: boolean;
   /** Bulwark: seconds the player has been behind it. */
   turnT?: number;
 }

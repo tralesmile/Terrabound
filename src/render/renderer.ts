@@ -22,6 +22,8 @@ import { onLadder, stepEase } from '../sim/physics';
 import { ENEMIES, hopWindup, slamWindup } from '../sim/enemies';
 import { drawDisguise, lidLift } from './mimicart';
 import { drawNestSwell, nestScale } from './nestfx';
+import { drawSporeCloud, pufferScale } from './pufferfx';
+import { PUFF, cloudRadius, puffSwell } from '../sim/puffer';
 import { drawEliteAura } from './elitefx';
 import { ELITES } from '../sim/elite';
 import { nestSpent, nestSwell } from '../sim/nest';
@@ -592,7 +594,8 @@ export class Renderer {
       const crouch = hit.sx === 1 && e.vy === 0 ? (crouchSquash(Math.max(hopWindup(e.kind, e.age, e.phase), leapWindup(e))) ?? rearScale(slamWindup(e))) : null;
       // A nest puffs up and shudders before it hatches; spent, it sags.
       const bloat = d.nest && hit.sx === 1 ? nestScale(nestSwell(e), nestSpent(e), this.reduceFlash ? 0 : time) : null;
-      const sq = bloat ?? crouch ?? hit;
+      const spores = d.puffer && hit.sx === 1 ? pufferScale(puffSwell(e), e.cloudT !== undefined, this.reduceFlash ? 0 : time) : null;
+      const sq = bloat ?? spores ?? crouch ?? hit;
       const blink = !this.reduceFlash && d.fuse !== undefined && fuseFlash(e.fuseT, d.fuse.fuse);
       // A borer inside the rock is only a faint shape under its dust mound (drawFoeSigns).
       if (e.buried) ctx.globalAlpha = 0.3;
@@ -3587,6 +3590,17 @@ export class Renderer {
         // Elites glow in their modifier's colour, dark cave or not.
         drawEliteAura(ctx, x, this.sy(e.y + stepEase(e.lift ?? 0), shakeY), d.halfW * 2 * ts, d.h * ts, u, time, ELITES[e.elite].color);
         elites++;
+      }
+      if (d.puffer && e.cloudT !== undefined) {
+        // The cloud draws over the darkness at its true damage radius.
+        const fade = Math.min(1, (PUFF.linger - e.cloudT) / 0.4) * (e.cloudSpent ? 0.6 : 1);
+        drawSporeCloud(ctx, x, y - PUFF.centre * ts, cloudRadius(e.cloudT) * ts, u, time, fade, e.id);
+        signs++;
+      }
+      if (d.puffer && e.puffT !== undefined) {
+        // Same spores as the nest's tell: something is about to come out.
+        drawNestSwell(ctx, x, y - (d.h * ts) / 2, u, time, puffSwell(e), e.id);
+        signs++;
       }
       if (d.nest && e.hatchT !== undefined) {
         // About to hatch: the sacs glow and spit spores, over the darkness (the swarm tell).
