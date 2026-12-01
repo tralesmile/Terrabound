@@ -453,3 +453,6 @@
 - I read only the tail of a vitest run with 3 failures, fixed 2 and shipped into the third (a 17 px sprite row, again). Read the `×` lines and the `Tests N failed` count: `... | grep -E "Tests +[0-9]|×"`.
 - The full gate now takes about 10 minutes, past the Bash limit: always start `npm run check` / `ship` in the background with a log and `EXIT $?` line.
 - In `drawFoeSigns`, count with the local `signs++`; `this.foeSigns` is overwritten at the end of the pass.
+
+## 2026-12-01 Pages go-live
+- Re-running the old failed Deploy Pages job failed again ("No artifacts named github-pages"); a fresh `workflow_dispatch` of `pages.yml` on main worked.

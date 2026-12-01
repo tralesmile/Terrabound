@@ -4,7 +4,6 @@ Ask Claude "what do you need from me?" to get this list. Runs never wait on thes
 
 ## Now
 
-1. **Enable GitHub Pages:** repo Settings > Pages > Source: "GitHub Actions". Then the web build deploys from `main` automatically.
 2. **Final game name and domain** (optional): current working name is Terrabound. Check trademark and domain before launch.
 3. **Online leaderboard hosting (optional):** local world records ship now. For a shared daily leaderboard, pick one free tier (e.g. Supabase or a Cloudflare Worker + KV, both free at our scale) and create the project; runs will wire it behind the Leaderboard interface. Until then records stay on the device.
 

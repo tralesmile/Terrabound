@@ -1287,3 +1287,7 @@ Run 64 shipped one green commit (2399893) but stopped before its docs. **Done:**
 **Next:** enemy roster toward 30, or the per-biome mini-boss (P12-B); raid summary card and auto-defence check (P12-H); reduced-flash audit; pitch variation and multi-kill chime (P12-H).
 
 **Known issues:** the balance bot neither fights nor carries loot past a snatcher, so theft frequency and flee speed are untested in real play (it lives near home, so new players meet it from 14 tiles down). The snatcher sprite is small and reads dim in unlit halls. A sack carried off, or lost by reaching the pad mid-chase, is gone. New sounds are not heard on real hardware. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
+
+## 2026-12-01 Owner follow-up (after run 112)
+
+GitHub Pages is enabled by the owner and the web build is live at https://tralesmile.github.io/Terrabound/ (Deploy Pages on e4215f4 succeeded; pushes to main now deploy). This replaces the "Pages deploy fails" known issue. Open: the CI run on `dev` for e4215f4 failed two timing-sensitive tests (`balance.test.ts` over its 30 s limit; `base.test.ts` "stays fast over open sky") while CI on `main` passed the same commit. Next run: make both robust on slow runners without weakening what they check.
