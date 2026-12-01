@@ -1,3 +1,4 @@
+import { learnKey } from '../ui/keylayout';
 import type { Controls } from '../sim/game';
 import { ONE_HAND_SIDE, inStickZone } from '../sim/settings';
 import { boundTo, DEFAULT_KEYS, type BindId, type KeyMap } from '../sim/keys';
@@ -90,6 +91,8 @@ export class Input {
     window.addEventListener('keydown', (e) => {
       this.leavePad();
       this.onAnyInput();
+      // Unmodified presses show what this keyboard prints on each key (for prompts).
+      if (!e.ctrlKey && !e.altKey && !e.metaKey) learnKey(e.code, e.key);
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
       if (e.repeat) return;
       // CONTROLS panel waiting for a key: the next key is the new binding (Esc cancels).

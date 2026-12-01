@@ -13,8 +13,9 @@ import { GOAL_STEPS, goalBody } from '../sim/ftue';
 import { QUESTS, QUEST_NPCS, activeQuest, questsDone, type QuestNpc } from '../sim/quests';
 import type { Tracker } from '../sim/tracker';
 import { PREFS, prefValueLabel, touchHint, type PrefKey } from '../sim/settings';
-import { BINDS, keyLabel, type BindId } from '../sim/keys';
-import { promptKeys } from './keynames';
+import { BINDS, type BindId } from '../sim/keys';
+import { capLabel } from './keylayout';
+import { promptKeys, titleHelp } from './keynames';
 import { recordLine } from '../sim/records';
 import type { Game, Tool } from '../sim/game';
 import { MAP_ZOOMS, MapView } from './map';
@@ -529,7 +530,7 @@ export class UI {
       this.text(ctx, '!', x + s - r * 0.9, y + r * 0.95, Math.round(r * 1.6), '#2a1a00', 'center');
     }
     if (!this.touch && b.bind) {
-      const kl = keyLabel(game.keys[b.bind]);
+      const kl = capLabel(game.keys[b.bind]);
       if (kl.length <= 2) this.text(ctx, kl, x + s - 4, y + s - s * 0.16, Math.round(s * 0.24), '#9fb4c8', 'right');
     }
   }
@@ -709,7 +710,7 @@ export class UI {
       this.button(ctx, xMinus, y, xPlus + stepW - xMinus, rowH, 'CONTROLS >', { k: 'keyspage', open: true }, u * 0.8, { color: '#2a3550' });
       y += rowH + gap;
     }
-    this.text(ctx, this.touch ? 'Settings save on this device.' : `${keyLabel(game.keys.settings)} or Esc closes. Settings save on this device.`, px + u, y + u * 0.6, Math.round(u * 0.68), '#8a90a2', 'left', pw - u * 2);
+    this.text(ctx, this.touch ? 'Settings save on this device.' : `${capLabel(game.keys.settings)} or Esc closes. Settings save on this device.`, px + u, y + u * 0.6, Math.round(u * 0.68), '#8a90a2', 'left', pw - u * 2);
   }
 
   /** CONTROLS: one row per bindable action (two columns when wide); click a key, then press the new one. */
@@ -738,7 +739,7 @@ export class UI {
       const armed = this.rebinding === b.id;
       this.text(ctx, b.label, cx, y + rowH / 2, Math.round(u * 0.75), armed ? '#ffcf4a' : '#c9d0e4', 'left', colW - keyW - u * 0.5);
       const pulse = armed && Math.floor(performance.now() / 300) % 2 === 0;
-      this.button(ctx, cx + colW - keyW, y, keyW, rowH, armed ? 'PRESS A KEY' : keyLabel(game.keys[b.id]), { k: 'bindarm', id: b.id }, u * 0.75, { color: armed ? (pulse ? '#6b5a1a' : '#4a3f14') : '#2a3550' });
+      this.button(ctx, cx + colW - keyW, y, keyW, rowH, armed ? 'PRESS A KEY' : capLabel(game.keys[b.id]), { k: 'bindarm', id: b.id }, u * 0.75, { color: armed ? (pulse ? '#6b5a1a' : '#4a3f14') : '#2a3550' });
     });
     const by = top + per * (rowH + gap) + u * 0.4;
     this.button(ctx, px + u, by, u * 8, u * 2, 'RESET KEYS', { k: 'resetkeys' }, u * 0.75, { color: '#4a2a30' });
@@ -1749,7 +1750,7 @@ export class UI {
     this.gearButton(ctx, w - u * 3.6, u, u * 2.6, u * 2.6);
     const best = game.stats.deepest;
     if (best > 0) this.text(ctx, `Best depth ${best}m   Deaths ${game.stats.deaths}`, w / 2, h * 0.55 + bh + u * 1.6, Math.round(u * 0.9), '#c9d0e4', 'center');
-    if (!this.touch) this.text(ctx, 'A/D move  W/Space jump  Hold click: dig  Right click: build  B: workshop  M: map  R: beam home  H: heal', w / 2, h - u * 1.6, Math.round(u * 0.7), '#8a90a2', 'center', w - u * 2);
+    if (!this.touch) this.text(ctx, titleHelp(game.keys), w / 2, h - u * 1.6, Math.round(u * 0.7), '#8a90a2', 'center', w - u * 2);
   }
 
   private drawHud(ctx: CanvasRenderingContext2D, game: Game, w: number, h: number, u: number, time: number): void {
@@ -1864,7 +1865,7 @@ export class UI {
     btns.forEach((b, i) => {
       const p = hudGridPos(i + 1, bhgt, bgap);
       this.glyphButton(ctx, anc.bx + p.dx, u + p.dy, bhgt, b, game, time);
-      labelRects.push({ x: anc.bx + p.dx, y: u + p.dy, w: bhgt, h: bhgt, label: b.bind && !this.touch ? `${b.label} (${keyLabel(game.keys[b.bind])})` : b.label });
+      labelRects.push({ x: anc.bx + p.dx, y: u + p.dy, w: bhgt, h: bhgt, label: b.bind && !this.touch ? `${b.label} (${capLabel(game.keys[b.bind])})` : b.label });
     });
     this.hudButtonsShown = btns.map((b) => b.label);
     // Desktop hover label: glyphs carry no words, so name the button under the mouse.
@@ -2064,11 +2065,11 @@ export class UI {
   }
 
   /** Keycap strip drawn this frame (e2e), or null. */
-  hintBar: { x: number; y: number; w: number; h: number; n: number } | null = null;
+  hintBar: { x: number; y: number; w: number; h: number; n: number; move: string } | null = null;
 
   private drawHintBar(ctx: CanvasRenderingContext2D, game: Game, w: number, h: number, u: number, lift: number): void {
     const k = game.keys;
-    const hints = this.padMode ? padHints() : deskHints({ left: keyLabel(k.left), right: keyLabel(k.right), jump: keyLabel(k.jump), inventory: keyLabel(k.inventory), interact: keyLabel(k.interact) });
+    const hints = this.padMode ? padHints() : deskHints({ left: capLabel(k.left), right: capLabel(k.right), jump: capLabel(k.jump), inventory: capLabel(k.inventory), interact: capLabel(k.interact) });
     const fs = Math.round(u * 0.7);
     ctx.font = `bold ${fs}px ${FONT}`;
     const L = layoutHints(hints, (t) => ctx.measureText(t).width, w / 2, w - u, u);
@@ -2088,7 +2089,7 @@ export class UI {
       ctx.fillText(c.key, c.x + c.keyW / 2, y + u * 0.62);
       this.text(ctx, c.label, c.x + c.keyW + u * 0.35, y + u * 0.65, fs, '#c9d0e4');
     }
-    this.hintBar = { x: L.x, y, w: L.w, h: bh, n: L.chips.length };
+    this.hintBar = { x: L.x, y, w: L.w, h: bh, n: L.chips.length, move: L.chips[0]?.key ?? '' };
   }
 
   /** HP and battery bars this frame (e2e). */
@@ -2105,7 +2106,7 @@ export class UI {
     const badgeFs = Math.round(u * 0.56);
     const first = g.step.id === 'upgrade' ? upgradeById(game.affordableUpgrades()[0] ?? '') : undefined;
     const said = goalBody(g.step, this.touch, first?.name ?? null);
-    const body = said.text.replace('{shop}', keyLabel(game.keys.shop));
+    const body = said.text.replace('{shop}', capLabel(game.keys.shop));
     // Something to buy turns the card gold: the same gold as a quest ready to hand in.
     const rgb = said.ready ? '255,207,74' : '54,224,232';
     const solid = said.ready ? '#ffcf4a' : '#36e0e8';

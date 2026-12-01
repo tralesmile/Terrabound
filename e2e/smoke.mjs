@@ -272,7 +272,23 @@ try {
   const early = await hintAt(5);
   await page.screenshot({ path: path.join(out, '02h-hint-bar.png') });
   const late = await hintAt(60);
+  // A French keyboard: the same physical keys print Z and Q, and the prompts follow once pressed.
+  await page.evaluate(() => {
+    const send = (type, code, key) => window.dispatchEvent(new KeyboardEvent(type, { code, key }));
+    for (const [code, key] of [['KeyA', 'q'], ['KeyD', 'd']]) {
+      send('keydown', code, key);
+      send('keyup', code, key);
+    }
+  });
+  const french = await hintAt(5);
+  await page.screenshot({ path: path.join(out, '02h2-hint-bar-azerty.png') });
+  await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', key: 'a' }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyA', key: 'a' }));
+  });
+  const english = await hintAt(5);
   await hintAt(playedWas);
+  check('movement keycaps name what the player keyboard prints', french.bar?.move === 'Q D' && english.bar?.move === 'A D', JSON.stringify({ french: french.bar?.move, english: english.bar?.move }));
   check(
     'the first-minute controls show as keycaps inside the screen, then go away',
     !!early.bar && early.bar.n >= 6 && early.bar.x >= 0 && early.bar.x + early.bar.w <= early.w && early.bar.y + early.bar.h <= early.h && late.bar === null,

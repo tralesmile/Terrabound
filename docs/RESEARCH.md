@@ -97,6 +97,9 @@ Platformer game-feel roundups (anchitsh.github.io/platformer.html, Celeste dev n
 ## 2026-11-25 run 97 (topic 1, code-drawn lighting)
 Search returned generic tile-lighting tutorials (flood-fill light, emissive tiles, simple retro lighting: https://alexjgriffith.itch.io/until-the-morning-breaks/devlog/213702/a-simple-retro-lighting-system, https://slembcke.github.io/2D-Lighting-Overview). Our flood-fill lightmap already matches; adopted only the emissive-tile idea (charges and plates glow in dark caves).
 
+## 2026-12-01 run 111 (topic 7, performance, input, accessibility, portal rules)
+CrazyGames quality rules: reach play fast, skippable onboarding, show controls visually, adapt key bindings to the keyboard layout (AZERTY), avoid Escape and Ctrl+W for game actions. A flash-safety proposal citing WCAG 2.3.1 and XAG 118: no more than 3 large-area flashes per second, take care with saturated red. Done now: keycaps follow the layout (bindings were already physical keys; Escape only closes windows). Added: flash-rate audit (P12-H). Sources: https://docs.crazygames.com/requirements/quality/ https://github.com/nsgo-dev/game/issues/1775
+
 ## 2026-12-01 run 110 (topic 6, automation and defence)
 Dome Keeper's developers: mining should visibly fund defence and the wave timer should set the pace of mining. An AI digest of its Steam reviews says waves grow repetitive and the forced return without auto-defence can feel like work. A Necesse digest: players like settler automation that removes chores, and dislike weak settler AI and confusing management. Done now: themed raid nights with a stated counter, only for foes already met, still opt-out. Added: raid summary card and an auto-defence check (P12-H). Sources: https://www.gamedeveloper.com/road-to-igf-2023/how-dome-keeper-focuses-on-systems-that-feed-into-one-another https://vaporlens.app/app/1637320/dome_keeper https://vaporlens.app/app/1169040/necesse
 

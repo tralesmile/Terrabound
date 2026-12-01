@@ -1,5 +1,13 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-01 run 111
+
+- Done: Crystal Flats growths (the carried "one flat slab"), Slag lobber (a roof is a shield), Frost siphon (an enemy that attacks the battery clock, with a refund for chasing it), keycaps that match the keyboard.
+- Weakest graphics: Frost trees read as floating canopy blocks on bare poles; join the clumps into tapered pine tiers. Crystal strata are still level.
+- Weakest feel: no "hit while dazed" bonus yet (lurker, leaper, ram). Weakest UI: robot talk lines are bare text.
+- Weakest progression: no "2 iron to go" line for the next upgrade. Weakest controls: no touch quick block wheel. Weakest performance: world-generation hitch on death (carried).
+- Idea: a siphon near a charge pylon or battery bank could be a base threat in Hollow Surge nights.
+
 ## 2026-12-01 run 110
 
 - Done: Shard ram (a charge you bait into a wall; your own blocks work), themed raid nights with a plate that says how to beat them, calmer crystal sand.

@@ -439,3 +439,10 @@
 - The centred raid text had covered the HP bars and buttons on a 360 px phone ever since raids shipped; only desktop had a raid screenshot. Guard: the raid plate now uses `bossBarSlot` and a 360x640 e2e check. Any new top-centre HUD element must use that slot and get a small-phone check.
 - A new constant `CHARGE` clashed with `charges.ts` in `game.ts` (now `RAM`). Grep exports before naming a tuning table.
 - Drafting the next slice in a `git worktree` during a ship worked again (run 106); drafting new modules in the scratchpad during the baseline gate saved the wait.
+
+## 2026-12-01 run 111
+- A flying enemy joins the night surface fliers automatically (`spawnableKinds(..., flyingOnly)` ignores depth). A cave-only flier needs `deepOnly`; `siphon.test.ts` pins it.
+- `$TMPDIR` here is `/tmp`, not the scratchpad; a log written to one path and tailed at another looks like a ship that never started. Use one literal log path.
+- The worktree flow works end to end for several slices: after a ship, `git reset --hard <main HEAD>` in the worktree, write the slice, `git add -A -- . ':!node_modules'`, `git diff --cached --binary > patch`, `git apply --index` in the repo, then run e2e there. Gate and drafting never touch the same files.
+- Lesson lines in `TEACH` are capped at 80 characters (`teach.test.ts`).
+

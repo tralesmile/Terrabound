@@ -1,5 +1,5 @@
 import { ELITES, eliteNotice } from './sim/elite';
-import { keyLabel } from './sim/keys';
+import { capLabel, loadLayout } from './ui/keylayout';
 import { TEACH } from './sim/teach';
 import { Haptics, padRumble } from './platform/haptics';
 import { digChips } from './render/digfx';
@@ -117,6 +117,7 @@ function boot(): void {
     haptics.enabled = p.haptics === 1;
   };
   ui.touch = window.matchMedia?.('(pointer: coarse)').matches === true || 'ontouchstart' in window;
+  loadLayout(navigator as unknown as Parameters<typeof loadLayout>[0]);
   const input = new Input(canvas, ui, renderer, () => dpr);
   applyPrefs();
   input.padWorld = {
@@ -1145,7 +1146,7 @@ function boot(): void {
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));
         sfx.updateMusic({ biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id });
       }
-      renderer.zipLabel = ui.touch ? 'RIDE' : `${input.padMode ? 'L3' : keyLabel(game.keys.interact)} RIDE`;
+      renderer.zipLabel = ui.touch ? 'RIDE' : `${input.padMode ? 'L3' : capLabel(game.keys.interact)} RIDE`;
       const mouseAim = input.mouse.has && ui.screen === 'play' && !ui.touch ? renderer.screenToTile(input.mouse.x * dpr, input.mouse.y * dpr) : null;
       renderer.draw(game, fx, input.padMode ? input.padTarget : mouseAim ?? input.autoTarget, clock);
 

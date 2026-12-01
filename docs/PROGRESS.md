@@ -1269,3 +1269,13 @@ Run 64 shipped one green commit (2399893) but stopped before its docs. **Done:**
 **Next:** natives for Ash and Frost; raid summary card and the auto-defence check (P12-H); Crystal Flats surface growths; ruins and logs placed by act.
 
 **Known issues:** the balance bot neither fights nor raids, so ram and themed-raid difficulty is untested in real play (swarm and siege are the ones to watch). New sounds are not heard on real hardware. The raid plate is checked at 360x640 portrait only, not small landscape. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
+
+
+## 2026-12-01 Scheduled run 111
+
+**Done:** baseline green (1354 tests). (1) Polish: Crystal Flats growths (`render/spires.ts`), big faceted landmarks behind the ground with a slow glint; scenery only, gone if you dig out their footing. (2) Slag lobber (`sim/lobber.ts`), Ash native: ring marks the landing spot 0.8 s, then a 0.75 s arc (14 damage); a roof catches it, no throw closer than 2.8 tiles. (3) Frost siphon (`sim/siphon.ts`), Frost native: attacks the battery clock (8/s, 3 s at most, never below 15%); walls or distance snap the thread, destroying it refunds the charge. 20 hostile kinds. (4) Keycap prompts and the title help follow the keyboard layout and rebinds (`ui/keylayout.ts`). Research topic 7. No save change (new kinds pass `sanitizeMet`). 203 test files, 1378 tests; JS 225 KB gzip; balance bot 24/24 affordable, 12/96 deaths. Screenshots `11-biome-crystal`, `05p-slag-lobber`, `05q-frost-siphon`, `10-gallery`, `02h2-hint-bar-azerty`.
+
+**Next:** raid summary card and auto-defence check (P12-H); more biome natives toward 5 per biome, or the per-biome mini-boss (P12-B); reduced-flash audit; ruins and logs placed by act.
+
+**Known issues:** the balance bot does not fight, so lobber and siphon difficulty is untested in real play (siphon drain rate is the one to watch). New sounds are not heard on real hardware. Keyboard layout tested with synthetic key events, not a real French keyboard. The raid plate is not checked in small landscape. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
+
