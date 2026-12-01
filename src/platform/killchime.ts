@@ -13,7 +13,7 @@ const LADDER = [0, 2, 4, 7, 9, 12];
 /** Step of this kill: 0 when the chain is new or lapsed, otherwise one more than last time (capped). */
 export function chainStep(prevStep: number, sinceMs: number): number {
   if (!(sinceMs >= 0) || sinceMs > CHAIN_WINDOW_MS) return 0;
-  return Math.min(CHAIN_MAX_STEP, Math.max(0, Math.floor(prevStep)) + 1);
+  return Math.min(CHAIN_MAX_STEP, (Number.isFinite(prevStep) ? Math.max(0, Math.floor(prevStep)) : 0) + 1);
 }
 
 /** Chime frequency (Hz) for a step from a base pitch. */
