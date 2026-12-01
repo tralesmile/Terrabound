@@ -108,10 +108,15 @@ describe('findRooms in the wide strip', () => {
     w.set(x0 + 1, py - 1, T.BED);
     w.set(x0 + 3, py - 1, T.TABLE);
     w.set(x0 + 2, py - 4, T.TORCH);
-    const t0 = performance.now();
+    // Best of 21: the quickest pass measures the scan itself; an average also measures whatever else a
+    // shared CI runner was doing (this failed on `dev` and passed on `main` for the same commit).
     let rooms = findRooms(w);
-    for (let k = 0; k < 20; k++) rooms = findRooms(w);
-    const ms = (performance.now() - t0) / 21;
+    let ms = Infinity;
+    for (let k = 0; k < 21; k++) {
+      const t0 = performance.now();
+      rooms = findRooms(w);
+      ms = Math.min(ms, performance.now() - t0);
+    }
     expect(rooms.filter((r) => r.valid)).toHaveLength(1);
     expect(ms).toBeLessThan(2);
   });

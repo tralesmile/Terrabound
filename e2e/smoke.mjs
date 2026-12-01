@@ -1610,6 +1610,10 @@ try {
       const spires = await page.evaluate(() => window.__terrabound.renderer.spiresDrawn);
       check('Crystal Flats grows its own landmarks behind the ground', spires >= 1, `drawn=${spires}`);
     }
+    if (biomeNames[b] === 'frost') {
+      const boughs = await page.evaluate(() => window.__terrabound.renderer.boughsDrawn);
+      check('Frost pines carry needles up their trunks', boughs > 0, `drawn=${boughs}`);
+    }
     if (biomeNames[b] === 'ash') {
       // Surface variety: pale drift caps on the dune tops and clustered glowing crust cracks.
       const ash = await page.evaluate(() => {

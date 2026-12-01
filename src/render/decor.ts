@@ -61,6 +61,49 @@ export function leafLobes(biome: number, v: number): [number, number, number][] 
   return out;
 }
 
+/** How far (art px) a frost pine's open side pulls in on row `y`: wide at the skirt, narrow at the top. */
+export function pineInset(y: number, v: number): number {
+  const tooth = (y + v) % 4 === 0 ? 1 : 0;
+  return Math.min(7, Math.round((TS - 1 - y) * 0.62) + tooth);
+}
+
+/**
+ * A bough over a bare frost trunk: a tier as wide as the bark at its top and a full tile at its
+ * skirt, snow along both slopes. Stacked up a trunk it reads as one tapering crown. Pure.
+ */
+export function boughPixels(v: number): Px {
+  const f = FOLIAGE[B.FROST];
+  const px = blank();
+  const put = setter(px);
+  for (let y = 0; y < TS; y++) {
+    const half = Math.min(8, 4 + Math.floor((y + (v % 2)) / 3));
+    const l = 8 - half;
+    const r = 7 + half;
+    for (let x = l; x <= r; x++) {
+      // The skirt ends in hanging teeth.
+      if (y > 13 && (x + v) % 4 >= 2) continue;
+      const edge = x === l || x === r || y === 15 || (y === 13 && (x + v) % 4 >= 2);
+      const snow = y < 13 && (x - l < 3 || r - x < 3) && x !== l && x !== r && hash2(x, y + v * 16, 917) > 0.45;
+      const h = hash2(x + v * 19, y, 919);
+      put(x, y, edge ? OUT : snow ? (x < 8 ? '#f4fbff' : '#bfe8ff') : y >= 11 || h < 0.12 ? f.dark : h > 0.86 ? (f.lobe ?? f.base) : f.base);
+    }
+  }
+  return px;
+}
+
+/**
+ * Whether a frost trunk tile wears needles: it stands on more trunk (the foot stays bare) and the
+ * trunk column ends in foliage within reach above. Without this the top of a pine is a bare pole. Pure.
+ */
+export function wearsBough(get: (x: number, y: number) => number, x: number, y: number, trunk: number, leaves: number): boolean {
+  if (get(x, y + 1) !== trunk) return false;
+  for (let k = 1; k <= 12; k++) {
+    const t = get(x, y - k);
+    if (t !== trunk) return t === leaves;
+  }
+  return false;
+}
+
 /** Leaves: lobed clumps (lit tops, shaded undersides); exposed sides (mask bits) get rounded, outlined edges. */
 export function leafPixels(biome: number, v: number, mask: number): Px {
   const f = FOLIAGE[biome] ?? FOLIAGE[B.JUNGLE];
@@ -103,6 +146,7 @@ export function leafPixels(biome: number, v: number, mask: number): Px {
   const so = (mask & 4) !== 0;
   const w = (mask & 8) !== 0;
   const jag = (side: number, a: number): number => 1 + Math.floor(hash2(a >> 1, side + v * 4, 900 + biome) * 2.6);
+  const pine = biome === B.FROST;
   const inside = (x: number, y: number): boolean => {
     if (x < 0 || y < 0 || x >= TS || y >= TS) {
       // Across an unexposed side the canopy continues.
@@ -112,6 +156,12 @@ export function leafPixels(biome: number, v: number, mask: number): Px {
       return !e;
     }
     if (n && y < jag(0, x)) return false;
+    if (pine) {
+      // A pine tier: open sides slope from a narrow top to a wide, toothed skirt.
+      if (so && y > TS - 1 - ((x + v) % 4 < 2 ? 1 : 3)) return false;
+      const inset = pineInset(y, v);
+      return !(w && x < inset) && !(e && x > TS - 1 - inset);
+    }
     if (so && y > TS - 1 - jag(1, x)) return false;
     if (w && x < jag(2, y)) return false;
     if (e && x > TS - 1 - jag(3, y)) return false;
@@ -366,6 +416,7 @@ export interface DecorAtlas {
   plants: HTMLCanvasElement;
   chest: HTMLCanvasElement;
   snow: HTMLCanvasElement;
+  boughs: HTMLCanvasElement;
 }
 
 export function buildDecor(): DecorAtlas {
@@ -375,6 +426,7 @@ export function buildDecor(): DecorAtlas {
   const plants = makeCanvas(TS * PLANT_VARIANTS, TS * (rows + 1));
   const chest = makeCanvas(TS, TS);
   const snow = makeCanvas(TS * 4, SNOW_H);
+  const boughs = makeCanvas(TS * LEAF_VARIANTS, TS);
   const lc = leaves.getContext('2d');
   const tc = trunks.getContext('2d');
   const pc = plants.getContext('2d');
@@ -385,9 +437,11 @@ export function buildDecor(): DecorAtlas {
     if (tc) for (let k = 0; k < TRUNK_COLS; k++) paint(tc, trunkPixels(b, k % 2, k), k * TS, b * TS);
   }
   if (pc) for (let r = 0; r <= rows; r++) for (let v = 0; v < PLANT_VARIANTS; v++) paint(pc, plantPixels(r, v), v * TS, r * TS);
+  const bc = boughs.getContext('2d');
+  if (bc) for (let v = 0; v < LEAF_VARIANTS; v++) paint(bc, boughPixels(v), v * TS, 0);
   if (cc) paint(cc, chestPixels(), 0, 0);
   if (sc) for (let v = 0; v < 4; v++) paint(sc, snowPixels(v), v * TS, 0);
-  return { leaves, trunks, plants, chest, snow };
+  return { leaves, trunks, plants, chest, snow, boughs };
 }
 
 /** Sky gradient stops per biome: top, middle, horizon; plus the skyline silhouette colour. */

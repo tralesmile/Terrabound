@@ -98,7 +98,7 @@ import { drawLock } from './lockfx';
 import { LURK } from '../sim/ambush';
 import { CELLS, TONES, detailAt, detailRects, hasTerrainVariety, toneAt } from './terrain';
 import { EDGE_N, MASKS, edgeMask, growsMoss, growsSnow, isBlock, isCeilingSlope, leafMask, nextSink, slopeSink, SLOPE_CR, SLOPE_R, slopeBottom, slopeShape, slopeTop } from './autotile';
-import { CAVE_ROW, LEAF_VARIANTS, NIGHT_SKY, PLANT_VARIANTS, NEAR_LAYER, SKYLINE_LAYERS, SNOW_H, blendSky, buildDecor, mixHex, nearPieces, towerShape, trunkKind } from './decor';
+import { CAVE_ROW, LEAF_VARIANTS, NIGHT_SKY, PLANT_VARIANTS, NEAR_LAYER, SKYLINE_LAYERS, SNOW_H, blendSky, buildDecor, mixHex, nearPieces, towerShape, trunkKind, wearsBough } from './decor';
 import { daylight, sunHeight, dayPhase } from '../sim/daynight';
 import { weatherLight } from '../sim/weather';
 import { B, BIOME_IDS } from '../sim/biomes';
@@ -237,6 +237,8 @@ export class Renderer {
   ruinWeather = { cracks: 0, soot: 0, hang: 0, grime: 0 };
   private wallAtlas = buildWallAtlas();
   private decor = buildDecor();
+  /** Frost pine boughs painted into chunks so far (read by e2e). */
+  boughsDrawn = 0;
   /** Blended sky palette for the camera position (updated each frame). */
   private sky: [string, string, string, string] = ['#0b1026', '#2a1f4d', '#e87f5b', '#1a1536'];
   /** Daylight 0..1 of the current frame. */
@@ -1509,6 +1511,15 @@ export class Renderer {
         const below = get(tx, ty + 1);
         const kind = trunkKind(v2, below !== T.TRUNK && isBlock(below), get(tx, ty - 1) === T.TRUNK, below === T.TRUNK, get(tx - 1, ty) === T.AIR, get(tx + 1, ty) === T.AIR, hash2(tx, ty, 23));
         ctx.drawImage(this.decor.trunks, kind * TS, bio * TS, TS, TS, dx, dy, ts, ts);
+        // Frost pines: needles hang in front of the upper trunk, so the crown reads as one tree.
+        if (bio === B.FROST && wearsBough(get, tx, ty, T.TRUNK, T.LEAVES)) {
+          // Inside a wide row the foliage closes over the bark; a bare stretch gets its own bough.
+          if (get(tx - 1, ty) === T.LEAVES && get(tx + 1, ty) === T.LEAVES) {
+            const m = leafMask(get, tx, ty) & ~(2 | 8);
+            ctx.drawImage(this.decor.leaves, (m * LEAF_VARIANTS + (v2 % LEAF_VARIANTS)) * TS, bio * TS, TS, TS, dx, dy, ts, ts);
+          } else ctx.drawImage(this.decor.boughs, (v2 % LEAF_VARIANTS) * TS, 0, TS, TS, dx, dy, ts, ts);
+          this.boughsDrawn++;
+        }
       }
       else if (t === T.LEAVES) {
         const m = leafMask(get, tx, ty);
