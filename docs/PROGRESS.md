@@ -1300,3 +1300,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 
 **Known issues:** the balance bot does not fight, so heap difficulty is untested in real play. The heap's sound is not heard on real hardware. The new timing-test limits are not yet proven on a slow CI runner: check the CI run for this push.
 
+
+## 2026-12-01 Scheduled run 114
+
+**Done:** baseline green. Research topic 2 (titles only, see RESEARCH). Audio: multi-kill chime ladder and pitch drift (`platform/killchime.ts`, 4 new tests); enemy kills had no sound before. No save change.
+
+**Next:** per-biome mini-boss (P12-B); raid summary card and auto-defence check (P12-H); reduced-flash audit.
+
+**Known issues:** new sounds not heard on real hardware; no screenshot because the change is audio only.

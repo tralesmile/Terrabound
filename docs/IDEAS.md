@@ -96,3 +96,8 @@
 - Weakest gameplay feel: the Frost hulk is only a slow contact damage box; give it a telegraphed ground slam (0.4 s wind-up) so "hits hard" is a move you can read and dodge.
 - Weakest onboarding: research says the first hour loses players (Core Keeper's top refund reason is no tutorial); the objective tracker (P12-E) should come early.
 - Idea: a drill "skid" spark trail along the tile edge when the bit is too weak, so the tier gate reads without the toast.
+
+## 2026-12-01 run 114
+- Done: enemy kills now pop and chime, rising a note per kill within 2 s; repeated break and shield sounds drift in pitch.
+- Weakest audio: kills were silent before this run; real-hardware check still missing.
+- Idea: per-biome mini-boss (P12-B) is the next big enemy slice; raid summary card makes base building pay off visibly.

@@ -462,3 +462,7 @@
 - A timing assert on an average also times the CI runner's noise; take the best of N for "this stays fast" checks.
 - Tile data can be right while the picture is wrong (frost pines): dump the tiles as ASCII before changing worldgen; the fix was render only.
 
+
+## 2026-12-01 run 114
+- Search results often return titles only; read one page with WebFetch if a finding is needed, and say so when none was read.
+- Check for a missing event case before assuming a sound exists: `enemykill` had no audio case at all.

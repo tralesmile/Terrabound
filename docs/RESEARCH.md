@@ -142,3 +142,6 @@ VaporLens summaries (AI digests of Steam reviews, not raw reviews). Core Keeper:
 ## 2026-12-01 run 113 (topic 1, code-drawn art and lighting)
 Four standard searches (lighting and liquid surfaces, pixel-art backgrounds, cave atmosphere, modular foliage). Only result titles and links came back and no page was read, so there is no sourced finding this round. Leads for next time: https://www.slynyrd.com/blog/2026/5/27/pixelblog-62-landscape-backgrounds (landscape depth) and https://zahni.itch.io/overworld/devlog/809069/tricks-for-tile-based-terrain (tile terrain). Our own screenshot review drove this run's art fix (frost pines).
 
+
+## 2026-12-01 run 114 (topic 2, enemy and boss design)
+Three standard searches (Terraria-like telegraphs, Core Keeper bosses, Dome Keeper waves). Only titles and links came back, no page was read, so no sourced finding. Leads: https://molbv.github.io/blog/2025-07-08-boss-phases.html (readable, learnable boss phases), https://www.gamedeveloper.com/business/how-dome-keeper-focuses-on-systems-that-feed-into-one-another, https://scoutski.github.io/posts/boss-design/.

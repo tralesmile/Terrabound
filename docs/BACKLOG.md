@@ -108,8 +108,8 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 - [ ] 2026-12-01 (run 113): give jungle and crystal growth the same whole-tree silhouette pass the frost pines got (judge the outline of the whole tree, not each tile; from the run 113 screenshot review).
 
-- [ ] 2026-12-01 (run 112): pitch-vary repeated hit and kill sounds by a few percent (game-feel sources agree repeats grate); cosmetic, audio only.
-- [ ] 2026-12-01 (run 112): multi-kill chime ladder (each kill within 2 s steps up a note), sound only, so clearing a swarm pays off without more screen shake.
+- [x] (run 114, `platform/killchime.ts`) 2026-12-01 (run 112): pitch-vary repeated hit and kill sounds by a few percent (game-feel sources agree repeats grate); cosmetic, audio only.
+- [x] (run 114, `platform/killchime.ts`, enemy kills had no sound before) 2026-12-01 (run 112): multi-kill chime ladder (each kill within 2 s steps up a note), sound only, so clearing a swarm pays off without more screen shake.
 - [ ] 2026-12-01 (run 111): reduced-flash audit: no cue may flash more than 3 times a second over a large area (WCAG 2.3.1); pin the hurt vignette, boss blink and fuse blink with a timing test, in both FLASHES settings.
 - [x] (run 111, `ui/keylayout.ts`) 2026-12-01 (run 111): keycap prompts follow the player's keyboard layout (CrazyGames asks for AZERTY).
 - [ ] 2026-12-01 (run 110): raid summary card after a clear or at dawn (what held, which blocks were knocked loose, what turrets and spikes did), so base building visibly pays off; Dome Keeper's lesson that digging should visibly fund defence.

@@ -7,6 +7,7 @@ import { warnVoice } from './warnvoice';
 import type { GameEvent } from '../sim/game';
 import { BEATS_PER_BAR, composeBar, tempo, type Mood } from './composer';
 import { bossHitVoice } from './hitvoice';
+import { chainStep, chimeFreq, pitchDrift } from './killchime';
 
 const MASTER_GAIN = 0.44;
 
@@ -157,6 +158,9 @@ export class Sfx {
   }
 
   /** Rate limit so a burst of events cannot stack hundreds of nodes. */
+  private killStep = 0;
+  private killAt = -1e9;
+
   private ok(key: string, minGap: number): boolean {
     const now = performance.now();
     if (now - (this.last.get(key) ?? 0) < minGap) return false;
@@ -322,9 +326,19 @@ export class Sfx {
           this.tone(1560, 0.18, 'sine', 0.08, 1760, 0.05);
         }
         break;
+      case 'enemykill': {
+        // A short pop, then a chime that steps up while kills come fast (killchime.ts).
+        const now = performance.now();
+        this.killStep = chainStep(this.killStep, now - this.killAt);
+        this.killAt = now;
+        this.noise(0.06, 0.14);
+        this.tone(pitchDrift(240, Math.random()), 0.09, 'triangle', 0.09, 120);
+        this.tone(chimeFreq(660, this.killStep), 0.16, 'sine', 0.06, undefined, 0.04);
+        break;
+      }
       case 'shieldblock':
         if (this.ok('shieldblock', 90)) {
-          this.tone(1700, 0.07, 'square', 0.07, 1500);
+          this.tone(pitchDrift(1700, Math.random()), 0.07, 'square', 0.07, 1500);
           this.tone(260, 0.09, 'triangle', 0.1, 200);
         }
         break;
@@ -340,7 +354,7 @@ export class Sfx {
         break;
       case 'break':
         this.noise(0.14, 0.4);
-        this.tone(180, 0.12, 'triangle', 0.15, 70);
+        this.tone(pitchDrift(180, Math.random()), 0.12, 'triangle', 0.15, 70);
         break;
       case 'pickup':
         if (this.ok('pickup', 50)) this.tone(660, 0.09, 'square', 0.08, 990);
