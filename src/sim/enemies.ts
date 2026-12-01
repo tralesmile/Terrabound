@@ -11,9 +11,10 @@ import { ELITES, type EliteMod } from './elite';
 import { stepLobber } from './lobber';
 import { missSnatch, stepSnatcher } from './snatcher';
 import { hoverDir } from './siphon';
+import { pieceHarmless } from './split';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt';
 
 export interface EnemyDef {
   name: string;
@@ -49,6 +50,8 @@ export interface EnemyDef {
   siphon?: boolean;
   /** Crouches, dashes in and runs off with some of your haul (snatcher.ts). */
   snatch?: boolean;
+  /** Falls apart into loose bolts unless a blast finishes it (split.ts). */
+  splits?: boolean;
   /** Never joins the night's surface fliers. */
   deepOnly?: boolean;
   /** Hangs from the roof and drops on whoever walks under it (ambush.ts). */
@@ -109,6 +112,8 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   lobber: { name: 'Slag lobber', hp: 30, speed: 1.4, contact: 8, halfW: 0.45, h: 0.75, flying: false, minDepth: 14, biome: B.ASH, lob: true, rare: 0.6, loot: [['copper_wire', 2], ['iron_scrap', 1]] },
   siphon: { name: 'Frost siphon', hp: 20, speed: 2.4, contact: 0, halfW: 0.35, h: 0.7, flying: true, deepOnly: true, minDepth: 18, biome: B.FROST, siphon: true, rare: 0.45, loot: [['crystal', 1], ['copper_wire', 1]] },
   snatcher: { name: 'Scrap snatcher', hp: 18, speed: 2.4, contact: 0, halfW: 0.4, h: 0.65, flying: false, minDepth: 14, biome: B.WASTES, snatch: true, rare: 0.4, loot: [['iron_scrap', 1], ['copper_wire', 1]] },
+  heap: { name: 'Scrap heap', hp: 30, speed: 1.2, contact: 11, halfW: 0.5, h: 0.85, flying: false, minDepth: 18, biome: B.WASTES, splits: true, rare: 0.5, loot: [['iron_scrap', 3], ['copper_wire', 1]] },
+  bolt: { name: 'Loose bolt', hp: 7, speed: 3.2, contact: 6, halfW: 0.25, h: 0.4, flying: false, minDepth: 18, brood: true, loot: [] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
@@ -220,6 +225,9 @@ export interface Enemy {
   elite?: EliteMod;
   eliteSeen?: boolean;
   maxHp?: number;
+  /** Heap: finished by a blast (no pieces). Bolt: seconds left tumbling from the break-up. */
+  smashed?: boolean;
+  popT?: number;
   /** Nest: swell seconds (undefined = resting), rest left and gnats made. A gnat's mother nest id. */
   hatchT?: number;
   hatchCd?: number;
@@ -449,6 +457,18 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
       }
       return;
     }
+  }
+  if (pieceHarmless(e)) {
+    // Tumbling from the break-up: no steering, just the arc, slowing once it skids on the floor.
+    e.popT = Math.max(0, (e.popT ?? 0) - dt);
+    e.vy = Math.min(28, e.vy + G * dt);
+    const r = moveAxis(world, e, e.vx * dt, e.vy * dt);
+    if (r.hitX) e.vx = 0;
+    if (r.hitY) {
+      e.vy = 0;
+      e.vx *= Math.max(0, 1 - 8 * dt);
+    }
+    return;
   }
   // Crawler: patrol, turn at walls and ledges, chase when the player is level and near.
   const near = e.raid ? Math.abs(px - e.x) > 0.3 : Math.abs(px - e.x) < 7 && Math.abs(py - e.y) < 2.5;

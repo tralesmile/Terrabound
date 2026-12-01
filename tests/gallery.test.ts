@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest';
+import { ENEMY_LOOKS, ENEMY_W, GALLERY_H, GALLERY_SPOTS, GALLERY_W } from '../src/render/sprites';
+import type { EnemyKind } from '../src/sim/enemies';
+
+describe('sprite gallery', () => {
+  // New art placed past the right edge shipped unseen more than once (runs 109 and 112).
+  it('every placed enemy is wholly on the page', () => {
+    for (const [k, [x, y]] of Object.entries(GALLERY_SPOTS) as [EnemyKind, [number, number]][]) {
+      const half = (ENEMY_W * 4 * ENEMY_LOOKS[k].size) / 2;
+      expect(x - half, k).toBeGreaterThanOrEqual(0);
+      expect(x + half, k).toBeLessThanOrEqual(GALLERY_W);
+      expect(y, k).toBeLessThanOrEqual(GALLERY_H);
+    }
+  });
+});

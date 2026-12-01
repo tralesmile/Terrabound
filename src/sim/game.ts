@@ -23,6 +23,7 @@ import { PUFF, cloudRadius, stepPuffer } from './puffer';
 import { LOB } from './lobber';
 import { siphonTake, snapLink, stepSiphon } from './siphon';
 import { missSnatch, snatchPick, takeSack } from './snatcher';
+import { SPLIT, breaksApart, flingPiece, pieceHarmless } from './split';
 import { MIMIC, mimicHarmless, mimicHidden, openMimic } from './mimic';
 import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
@@ -292,6 +293,7 @@ export type GameEvent =
   | { t: 'ramcrash'; x: number; y: number; dir: number }
   | { t: 'mimicopen'; x: number; y: number }
   | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; x: number; y: number }
+  | { t: 'heapsplit'; x: number; y: number }
   | { t: 'snatcheye'; x: number; y: number }
   | { t: 'snatch'; x: number; y: number; item: ItemId; n: number }
   | { t: 'snatchgone'; x: number; y: number }
@@ -2447,6 +2449,7 @@ export class Game {
       dmg = openingDamage(dmg);
     }
     e.hp -= dmg;
+    if (e.hp <= 0 && c === 'blast') e.smashed = true;
     e.iframes = ENEMY_HIT_IFRAMES;
     if (!ENEMIES[e.kind].rooted) {
       e.vx = dir * f.knock;
@@ -2803,6 +2806,21 @@ export class Game {
     this.emit({ t: 'siphonback', x: e.x, y: e.y - ENEMIES[e.kind].h, n: Math.round(back) });
   }
 
+  /** A heap that no blast finished falls apart: two loose bolts fly out of it. */
+  private breakApart(heap: Enemy): Enemy[] {
+    const y = heap.y - 0.2;
+    const out: Enemy[] = [];
+    for (let k = 0; k < SPLIT.pieces; k++) {
+      const piece = makeEnemy(this.nextEnemyId++, 'bolt', heap.x, y, this.rng() * 6.28);
+      piece.hp *= LAYERS[layerAt(heap.y - this.world.padY)].enemyHp;
+      flingPiece(piece, k % 2 === 0 ? -1 : 1);
+      out.push(piece);
+    }
+    // Teach the pieces on the heap's lesson: no separate teacher touch for them.
+    this.emit({ t: 'heapsplit', x: heap.x, y: heap.y - ENEMIES.heap.h / 2 });
+    return out;
+  }
+
   /** A dead nest takes its swarm with it: gnats burst and drop nothing. */
   private wiltOrphans(alive: Enemy[]): Enemy[] {
     if (this.deadNests.size === 0) return alive;
@@ -2889,7 +2907,7 @@ export class Game {
       if (e.fired) this.resolveBeam(e, atBase);
       if (e.burst && e.hp > 0) this.resolveFuse(e, atBase);
       // A borer in the rock cannot bite; a tick only hurts with its blast.
-      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && !(ENEMIES[e.kind].leap && leapHarmless(e)) && !(ENEMIES[e.kind].charge && chargeHarmless(e)) && ENEMIES[e.kind].contact > 0;
+      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && !(ENEMIES[e.kind].leap && leapHarmless(e)) && !(ENEMIES[e.kind].charge && chargeHarmless(e)) && !pieceHarmless(e) && ENEMIES[e.kind].contact > 0;
       if (bites && !atBase && this.iframes === 0 && enemyOverlapsBox(e, b.x, b.y, HALF_W, BODY_H) && e.teach) {
         // A teacher's first touch shows the move without the damage, then it fights for real.
         this.teachTouch(e);
@@ -2918,6 +2936,7 @@ export class Game {
         if (ENEMIES[e.kind].nest) this.deadNests.add(e.id);
         if (ENEMIES[e.kind].siphon) this.refundSiphon(e);
         if (e.sack) this.spillSack(e, e.sack);
+        if (ENEMIES[e.kind].splits && breaksApart(e)) alive.push(...this.breakApart(e));
         const plain = ENEMIES[e.kind].loot ?? [[ENEMIES[e.kind].drop ?? 'iron_scrap', 1] as const];
         const loot = e.elite ? eliteLoot(plain, e.elite) : plain;
         loot.forEach(([item, n], i) => addDrop(this.drops, makeDrop(item, n, e.x, e.y - 0.4, (hash2(e.id, 3 + i, 77) - 0.5) * 4, -6)));

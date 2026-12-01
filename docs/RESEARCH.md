@@ -139,3 +139,6 @@ A 2026 article on 2D lighting advises keeping ambient as a tint, adding a tight 
 ## 2026-11-30 run 107 (topic 3, player reviews)
 VaporLens summaries (AI digests of Steam reviews, not raw reviews). Core Keeper: missing tutorial or guidance is the biggest complaint, then grind, awkward controls, broken controller support, multiplayer bugs. Dome Keeper: repetition, thin content and depth, little customisation, weak unlocks; loved for the loop, pixel art and music. Done now: elites and the scrap nest add new decisions to a repeat dive. Added: elite codex trophies and a controller menu walk-through (P12-H). Sources: https://vaporlens.app/app/1621690/core_keeper/stats/analysis https://vaporlens.app/app/1637320/dome_keeper
 
+## 2026-12-01 run 113 (topic 1, code-drawn art and lighting)
+Four standard searches (lighting and liquid surfaces, pixel-art backgrounds, cave atmosphere, modular foliage). Only result titles and links came back and no page was read, so there is no sourced finding this round. Leads for next time: https://www.slynyrd.com/blog/2026/5/27/pixelblog-62-landscape-backgrounds (landscape depth) and https://zahni.itch.io/overworld/devlog/809069/tricks-for-tile-based-terrain (tile terrain). Our own screenshot review drove this run's art fix (frost pines).
+

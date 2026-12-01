@@ -1,6 +1,13 @@
 # Ideas (creative review log; newest first, keep short)
 
-## 2026-12-01 run 112
+## 2026-12-01 run 113
+
+- Done: Frost pines as one tapered tree (carried twice), Scrap heap (a foe that makes blasts a real choice), no tooltip over story cards.
+- Weakest graphics: ground under snow and sand shows faint rectangular tone steps on wide faces (frost, raid screenshots); dim halls still swallow small creatures.
+- Weakest feel: no multi-kill chime (carried). Weakest UI: the tracker wraps long goals badly ("(blade: 2, pistol: 3)" in 34-raid); robot talk lines are bare text.
+- Weakest progression: no "2 iron to go" line (carried). Weakest controls: no touch quick block wheel. Weakest performance: world-generation hitch on death (carried).
+- Idea: a charge planted beside a heap should preview "no bolts" with a small marker, so the counter is discovered in play.
+
 
 - Done: opening hit on dazed foes (the carried "weakest feel"), Scrap snatcher (an enemy that goes for your haul).
 - Weakest graphics: Frost trees still read as canopy blocks on bare poles (carried); the dim deep hall makes small creatures read mostly by their effects.

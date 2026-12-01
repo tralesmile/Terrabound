@@ -9,6 +9,8 @@ import { ENEMIES, type Enemy, type EnemyKind } from './enemies';
 export const TEACH: Record<EnemyKind, string> = {
   crawler: 'Scrap crawler: patrols, charges when level with you. Jump it or strike first.',
   mimic: 'Mimic chest: a chest whose lid breathes. It gapes, then leaps. Strike first.',
+  heap: 'Scrap heap: falls into two loose bolts. Finish it with a blast instead.',
+  bolt: 'Loose bolt: tumbles out harmless, then scurries. One hit ends it.',
   snatcher: 'Scrap snatcher: crouches, then grabs. Jump it, or chase it to win scrap back.',
   siphon: 'Frost siphon: drains battery. Block or flee its thread, or kill it to refund.',
   lobber: 'Slag lobber: a ring marks where its glob lands. Step off it, or rush in close.',

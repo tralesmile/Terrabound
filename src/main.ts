@@ -963,6 +963,12 @@ function boot(): void {
       case 'rampaw':
         fx.dust(e.x, e.y, '#b9a6d8', 6, 2);
         break;
+      case 'heapsplit':
+        // The pile bursts: rust grit and bright shavings.
+        fx.burst(e.x, e.y, '#d98a4a', 12, 5);
+        fx.burst(e.x, e.y, '#e4ecfa', 8, 6);
+        fx.addShake(0.15);
+        break;
       case 'ramcrash':
         // Head first into the wall: chips, grit and a jolt.
         fx.dust(e.x, e.y + 0.3, '#b9a6d8', 12, 3);
@@ -1175,11 +1181,11 @@ function boot(): void {
       const hd = wp ? dropAt(game.drops, wp.x, wp.y) : null;
       ui.worldTip = hd ? itemTip(hd.item, hd.n) : null;
       // A block or machine names itself once the mouse rests on it (never while a button is held,
-      // nor during a boss fight or a raid: the screen should show the fight, not "Rust").
+      // nor during a boss fight, a raid or a story card, which it would cover).
       // A button under the mouse covers the world: no block tip on top of the hotbar.
       const ht = wp && !ui.hit(input.mouse.x, input.mouse.y) ? { x: Math.floor(wp.x), y: Math.floor(wp.y) } : null;
       const seen = ht && ht.x >= 0 && ht.y >= 0 && ht.x < game.world.w && ht.y < game.world.h && game.fog.isSeen(ht.x, ht.y) ? ht : null;
-      if (tileDwell.update(dt, seen, input.pressing || !!game.boss || !!game.raid) && !hd && seen) ui.worldTip = tileTip(game.world.get(seen.x, seen.y), game.derived.digPower, game.upgrades.pick ?? 0, promptKeys(game.keys, input.padMode));
+      if (tileDwell.update(dt, seen, input.pressing || !!game.boss || !!game.raid || !!ui.storyCard) && !hd && seen) ui.worldTip = tileTip(game.world.get(seen.x, seen.y), game.derived.digPower, game.upgrades.pick ?? 0, promptKeys(game.keys, input.padMode));
       ui.draw(ctx, game, canvas.clientWidth, canvas.clientHeight, clock);
       if (input.padCursor) drawPadCursor(ctx, input.padCursor.x, input.padCursor.y);
       const st = input.stick();

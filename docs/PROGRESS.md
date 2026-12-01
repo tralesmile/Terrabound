@@ -1291,3 +1291,12 @@ Run 64 shipped one green commit (2399893) but stopped before its docs. **Done:**
 ## 2026-12-01 Owner follow-up (after run 112)
 
 GitHub Pages is enabled by the owner and the web build is live at https://tralesmile.github.io/Terrabound/ (Deploy Pages on e4215f4 succeeded; pushes to main now deploy). This replaces the "Pages deploy fails" known issue. Open: the CI run on `dev` for e4215f4 failed two timing-sensitive tests (`balance.test.ts` over its 30 s limit; `base.test.ts` "stays fast over open sky") while CI on `main` passed the same commit. Next run: make both robust on slow runners without weakening what they check.
+
+## 2026-12-01 Scheduled run 113
+
+**Done:** baseline green (1396 tests). (1) Polish: Frost pines read as one tree (`render/decor.ts`: sloped tiers, boughs over bare upper trunk; render only). (2) CI robustness: the room-scan speed check takes the best of 21 passes, the balance bot's hang limit is 120 s; asserts unchanged. (3) Scrap heap (`sim/split.ts`, `render/heapart.ts`), second Rust Wastes native: breaks into two Loose bolts (harmless 0.7 s, no loot); a blast finishes it clean, so bombs and charges earn their cost. 23 enemy kinds. (4) Fixed: block tooltips drew over boss story cards. (5) Fixed: the snatcher was off the sprite gallery page; spots are now a table (`GALLERY_SPOTS`) with a bounds test. Research topic 1. No save change (new kinds pass `sanitizeMet`). about 1,410 unit tests; JS 230 KB gzip; balance bot 24/24 affordable, 12/96 deaths. Screenshots `11-biome-frost`, `05t-scrap-heap`, `10-gallery`.
+
+**Next:** the roster item is open-ended (23 kinds, goal about 30), so consider the per-biome mini-boss (P12-B) next; raid summary card and auto-defence check (P12-H); reduced-flash audit; pitch variation and multi-kill chime.
+
+**Known issues:** the balance bot does not fight, so heap difficulty is untested in real play. The heap's sound is not heard on real hardware. The new timing-test limits are not yet proven on a slow CI runner: check the CI run for this push.
+

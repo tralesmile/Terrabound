@@ -236,6 +236,13 @@ export class Sfx {
         // A low two-note horn: something special walked in.
         if (this.ok('elitespot', 800)) [196, 294].forEach((f, i) => this.tone(f, 0.26, 'sawtooth', 0.055, undefined, i * 0.16));
         break;
+      case 'heapsplit':
+        // A tin-can clatter: two high pings over a short crunch.
+        if (this.ok('heapsplit', 200)) {
+          this.noise(0.12, 0.18);
+          [930, 1240].forEach((f, i) => this.tone(f, 0.08, 'square', 0.06, f * 0.7, 0.05 + i * 0.07));
+        }
+        break;
       case 'snatcheye':
         // A dry two-chirp chitter: it has spotted your pack.
         if (this.ok('snatcheye', 300)) [1250, 1600].forEach((f, i) => this.tone(f, 0.07, 'square', 0.05, f * 0.8, i * 0.12));

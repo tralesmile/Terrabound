@@ -456,3 +456,9 @@
 
 ## 2026-12-01 Pages go-live
 - Re-running the old failed Deploy Pages job failed again ("No artifacts named github-pages"); a fresh `workflow_dispatch` of `pages.yml` on main worked.
+
+## 2026-12-01 run 113
+- The sprite gallery is 1100 px wide; run 112's snatcher (and my first heap spot) were drawn at x=1130 and never seen, although run 109 had already noted the full row. Guard: `GALLERY_SPOTS` + `tests/gallery.test.ts`. Place new gallery art only through that table.
+- A timing assert on an average also times the CI runner's noise; take the best of N for "this stays fast" checks.
+- Tile data can be right while the picture is wrong (frost pines): dump the tiles as ASCII before changing worldgen; the fix was render only.
+

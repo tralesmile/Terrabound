@@ -927,6 +927,53 @@ try {
       g.hitStop = 0;
     });
   }
+  // The scrap heap: the standing pile, then the two loose bolts it falls into.
+  {
+    const heap = await page.evaluate(async () => {
+      const { game: g, ui } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, battery: g.battery, tiles: [], met: [...g.save.met] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.hitStop = 30;
+      g.save.met.push('heap', 'bolt');
+      const mk = (id, x) => ({ id, kind: 'heap', x, y: by, vx: 0, vy: 0, hp: 30, dir: x < bx ? 1 : -1, iframes: 0, age: 0.1, phase: 0 });
+      g.enemies = [mk(95, bx + 5), mk(96, bx - 3.5)];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 250));
+      g.damageEnemy(g.enemies[1], 99, -1, 'melee');
+      g.hitStop = 0;
+      await new Promise((r) => setTimeout(r, 220));
+      g.hitStop = 30;
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 80));
+      window.__heapKeep = keep;
+      return { bolts: g.enemies.filter((e) => e.kind === 'bolt').length, heaps: g.enemies.filter((e) => e.kind === 'heap').length };
+    });
+    await page.screenshot({ path: path.join(out, '05t-scrap-heap.png'), clip: { x: 360, y: 180, width: 600, height: 280 } });
+    check('a broken scrap heap falls into two loose bolts', heap.bolts === 2 && heap.heaps === 1, JSON.stringify(heap));
+    await page.evaluate(() => {
+      const { game: g } = window.__terrabound;
+      const k = window.__heapKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vy = 0;
+      g.hp = k.hp;
+      g.battery = k.battery;
+      g.save.met = k.met;
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+  }
   // The frost siphon: its thread must be visible in the dark while it drinks.
   {
     const thread = await page.evaluate(async () => {
@@ -3045,6 +3092,12 @@ try {
   const blockHeld = await page.evaluate(() => window.__terrabound.ui.tipShown);
   await page.mouse.up({ button: 'right' });
   check('resting the mouse on a block names it with its dig time; quiet at first and while a button is held', blockEarly === '' && blockTip.length > 0 && blockHeld === '', JSON.stringify({ blockEarly, blockTip, blockHeld, blockPos }));
+  // The same resting mouse stays quiet under a boss story card (the tip used to draw over it).
+  await page.evaluate(() => window.__terrabound.ui.showStory({ title: 'SUBSYSTEM RECOVERED', lines: ['The yard falls quiet.', 'HOLLOW: "Fault noted."'] }, '#ffcf4a'));
+  await page.waitForTimeout(200);
+  const underCard = await page.evaluate(() => window.__terrabound.ui.tipShown);
+  check('no block tip draws over a story card', underCard === '', JSON.stringify({ blockTip, underCard }));
+  await page.evaluate(() => (window.__terrabound.ui.storyCard = null));
   // A block hidden behind the hotbar gap between two cells never pops a tooltip over the bar.
   const gapAt = await page.evaluate(() => {
     const { ui, game: g, renderer: r } = window.__terrabound;
