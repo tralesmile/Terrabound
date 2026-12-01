@@ -36,6 +36,7 @@ import { PHASE_NOTCH, barColors, bossBarSlot, newChip, stepChip, type BossSlot, 
 import { LAYERS } from '../sim/layers';
 import { MAX_PART, PART_IDS, VEHICLES, VEHICLE_IDS, partCost, vehicleStats, type PartId, type VehicleId } from '../sim/garage';
 import { WEATHER } from '../sim/weather';
+import { RAID_THEMES } from '../sim/raidtheme';
 import { parseSeen, serializeSeen } from './seengear';
 import { loadSeenRaw, saveSeenRaw } from '../platform/storage';
 import { CODEX, LORE, RECALL_TIME } from '../sim/explore';
@@ -631,12 +632,14 @@ export class UI {
       return;
     }
     this.drawHud(ctx, game, w, h, u, time);
+    this.raidRect = null;
     if (!game.boss) this.bossChip = null;
     this.bossRect = null;
     if (game.boss) this.drawBossBar(ctx, game, w, u, time);
     else if (game.raid) {
       const left = game.raid.ids.length + game.raid.plan.length - game.raid.next;
-      this.text(ctx, `RAID: ${left} RAIDER${left === 1 ? '' : 'S'} LEFT`, w / 2, u * 4.6, Math.round(u * 0.85), Math.floor(time * 2) % 2 ? '#ff5a5a' : '#ff9a7a', 'center');
+      const theme = RAID_THEMES[game.raid.theme];
+      this.raidPlate(ctx, `${theme.name.toUpperCase()}: ${left} LEFT`, theme.tip, w, u, Math.floor(time * 2) % 2 ? '#ff5a5a' : '#ff9a7a');
     }
     else if (game.raidWarn) this.drawRaidWarn(ctx, game, w, h, u, time);
     else if (game.weather !== 'clear') this.text(ctx, WEATHER[game.weather].name.toUpperCase(), w / 2, u * 4.6, Math.round(u * 0.8), game.weather === 'eclipse' ? '#ff5aff' : '#ffcf4a', 'center');
@@ -740,6 +743,25 @@ export class UI {
     this.text(ctx, this.rebinding ? 'Press the new key. Esc cancels.' : 'Click a key to change it. A key already in use swaps over. Arrows and Space always move.', px + u * 9.6, by + u, Math.round(u * 0.65), '#8a90a2', 'left', pw - u * 10.6);
   }
 
+  /** The raid counter's plate: what is coming, and under it the one thing that beats it. */
+  private raidPlate(ctx: CanvasRenderingContext2D, title: string, tip: string, w: number, u: number, color: string): void {
+    const big = Math.round(u * 0.85);
+    const small = Math.round(u * 0.68);
+    const max = w - u * 2;
+    ctx.font = `bold ${big}px ${FONT}`;
+    const tw = ctx.measureText(title).width;
+    ctx.font = `bold ${small}px ${FONT}`;
+    const pw = Math.min(max, Math.max(tw, ctx.measureText(tip).width) + u * 1.4);
+    const r = { x: (w - pw) / 2, y: u * 3.85, w: pw, h: u * 2.45 };
+    this.raidRect = r;
+    ctx.fillStyle = 'rgba(8,10,18,0.72)';
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.fillStyle = color;
+    ctx.fillRect(r.x, r.y, r.w, Math.max(2, Math.round(u * 0.12)));
+    this.text(ctx, title, w / 2, u * 4.65, big, color, 'center', pw - u * 0.8);
+    this.text(ctx, tip, w / 2, u * 5.65, small, '#c9d0e4', 'center', pw - u * 0.8);
+  }
+
   /** Raid warning: a countdown under the HUD and a pulsing arrow on the screen edge the wave comes from. */
   private drawRaidWarn(ctx: CanvasRenderingContext2D, game: Game, w: number, h: number, u: number, time: number): void {
     const rw = game.raidWarn;
@@ -747,7 +769,8 @@ export class UI {
     const secs = Math.max(0, Math.ceil(rw.at - game.time));
     const from = rw.side < 0 ? 'WEST' : 'EAST';
     const hot = Math.floor(time * 3) % 2 === 0;
-    this.text(ctx, `RAID IN ${secs}s: ${rw.n} FROM THE ${from}`, w / 2, u * 4.6, Math.round(u * 0.85), hot ? '#ff9a3c' : '#ffcf4a', 'center');
+    const theme = RAID_THEMES[rw.theme];
+    this.raidPlate(ctx, `${theme.name.toUpperCase()} IN ${secs}s: ${rw.n} FROM THE ${from}`, theme.tip, w, u, hot ? '#ff9a3c' : '#ffcf4a');
     const ax = rw.side < 0 ? u * 1.2 : w - u * 1.2;
     const ay = h * 0.5;
     const k = u * (1.1 + 0.25 * Math.sin(time * 8));
@@ -1018,6 +1041,8 @@ export class UI {
   bossBarFill = '';
   /** Boss bar with its title on screen this frame (e2e), or null. */
   bossRect: { x: number; y: number; w: number; h: number } | null = null;
+  /** The raid counter's plate this frame (layout checks). */
+  raidRect: { x: number; y: number; w: number; h: number } | null = null;
 
   /** Long-press feedback: a ring fills clockwise around the held slot until its actions open. */
   private drawBarPress(ctx: CanvasRenderingContext2D): void {

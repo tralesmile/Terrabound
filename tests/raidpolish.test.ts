@@ -89,7 +89,7 @@ describe('raid blueprints', () => {
     const s = defaultSave();
     s.stats.raids = 2;
     const g = new Game(s);
-    g.raid = { plan: [], t: 0, next: 0, ids: [], total: 2 };
+    g.raid = { plan: [], t: 0, next: 0, ids: [], total: 2, theme: 'scrap', base: 2 };
     g.step(1 / 30, NO_CONTROLS);
     const ev = g.drainEvents().find((e) => e.t === 'raidclear');
     expect(ev && ev.t === 'raidclear' ? ev.blueprint : undefined).toBe('Turret Mk II');

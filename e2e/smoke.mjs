@@ -4329,6 +4329,23 @@ try {
   });
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(out, '34d-raid-warning.png') });
+  // A themed night: the plate names it and gives its counter, clear of the toast column and the corner buttons.
+  const plate = await page.evaluate(async () => {
+    const { game: g, ui } = window.__terrabound;
+    const keep = g.raidWarn.theme;
+    g.raidWarn.theme = 'siege';
+    await new Promise((r) => setTimeout(r, 200));
+    const r = ui.raidRect;
+    const hit = (a, b) => !!a && !!b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const out = { r, w: innerWidth, toast: ui.toastRects.some((t) => hit(r, t)), button: ui.rects.some((b) => hit(r, b)) };
+    window.__raidThemeKeep = keep;
+    return out;
+  });
+  await page.screenshot({ path: path.join(out, '34f-raid-theme.png') });
+  await page.evaluate(() => {
+    window.__terrabound.game.raidWarn.theme = window.__raidThemeKeep;
+  });
+  check('a themed raid warning shows its plate on screen, clear of toasts and buttons', !!plate.r && plate.r.x >= 0 && plate.r.x + plate.r.w <= plate.w && !plate.toast && !plate.button, JSON.stringify(plate));
   await page.keyboard.press('KeyM');
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(out, '34e-raid-map.png') });

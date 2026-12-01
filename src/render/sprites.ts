@@ -25,7 +25,7 @@ interface Look {
   speckCount?: number;
   /** Bright pixel on each speck (ore glint). */
   glint?: string;
-  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces';
+  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms';
   /** Built-metal frame on exposed sides: bright band, inner shadow line, a bolt in each exposed corner. */
   trim?: Trim;
 }
@@ -48,7 +48,8 @@ const LOOK: Record<number, Look> = {
   // Calm ash gets pale cinders; the orange heat lives in clustered crust cracks (src/render/ashfx.ts).
   [T.ASH]: { base: '#4a4446', light: '#5e5759', dark: '#343032', speck: '#8a7d78', speckCount: 2, detail: 'ripples' },
   [T.FROST]: { base: '#5a7390', light: '#7f9ab8', dark: '#41566e', speck: '#cfe8ff', speckCount: 3, detail: 'cracks' },
-  [T.SAND]: { base: '#6a5a8a', light: '#8272a6', dark: '#4e4268', speck: '#d8b8ff', speckCount: 4, detail: 'ripples' },
+  // Crystal sand stays calm: a grid of bright specks made the Flats read as one wallpaper.
+  [T.SAND]: { base: '#6a5a8a', light: '#8272a6', dark: '#4e4268', speck: '#a892d0', speckCount: 1, detail: 'prisms' },
   [T.CRYSTAL]: { base: '#3a2a5e', light: '#8a5fd6', dark: '#261c40', detail: 'facets' },
   [T.RUIN]: { base: '#3d4152', light: '#525870', dark: '#2a2d3a', detail: 'bricks' },
   [T.CIRCUIT]: { base: '#1f3a2a', light: '#2f5a3e', dark: '#142a1e', speck: '#c9a35a', speckCount: 3, detail: 'frame' },
@@ -77,6 +78,23 @@ const LOOK: Record<number, Look> = {
 };
 
 const OUTLINE = '#161a24';
+
+const PRISM_HI = '#b9a6dc';
+
+/** Crystal-sand marks for one tile variant as [x, y, width, shade] runs on the 16 px tile. Pure. */
+export function prismMarks(v: number): readonly (readonly [number, number, number, 'hi' | 'mid' | 'lo'])[] {
+  const kinds = [
+    // A shard leaning right, lit on its left face.
+    [[9, 4, 1, 'hi'], [8, 5, 1, 'hi'], [9, 5, 1, 'mid'], [7, 6, 1, 'hi'], [8, 6, 2, 'mid'], [6, 7, 1, 'hi'], [7, 7, 2, 'mid'], [9, 7, 1, 'lo'], [6, 8, 2, 'mid'], [8, 8, 1, 'lo'], [6, 9, 2, 'lo']],
+    // Two short sediment seams.
+    [[2, 5, 6, 'mid'], [3, 6, 5, 'lo'], [9, 12, 5, 'mid'], [10, 13, 4, 'lo']],
+    // Plain grain.
+    [[4, 11, 2, 'lo'], [11, 3, 2, 'mid']],
+    // A small shard leaning left, low in the tile.
+    [[4, 9, 1, 'hi'], [4, 10, 2, 'mid'], [5, 11, 2, 'mid'], [4, 11, 1, 'hi'], [6, 12, 1, 'mid'], [5, 12, 1, 'lo'], [6, 13, 2, 'lo']],
+  ] as const;
+  return kinds[((v % kinds.length) + kinds.length) % kinds.length];
+}
 
 /** Base texture of one tile variant as TS*TS colours (null = transparent). Pure apart from hash2. */
 export function tileTexture(id: number, v: number): (string | null)[] {
@@ -208,6 +226,10 @@ export function tileTexture(id: number, v: number): (string | null)[] {
     }
     case 'ripples':
       for (let y = 3; y < TS; y += 5) for (let x = 0; x < TS; x++) if (hash2(x >> 2, y, v + 81) > 0.35) put(x, y + ((x >> 3) & 1), look.light);
+      break;
+    case 'prisms':
+      // Each variant is its own piece of ground: a leaning shard, a short seam, or plain grain.
+      for (const [dx, dy, w, c] of prismMarks(v)) for (let i = 0; i < w; i++) put(dx + i, dy, c === 'hi' ? PRISM_HI : c === 'lo' ? look.dark : look.light);
       break;
     case 'roots':
       for (let i = 0; i < 2; i++) {
@@ -1658,7 +1680,7 @@ export function drawGallery(canvas: HTMLCanvasElement): void {
   drawEnemySprite(ctx, 'gnat', 1030, 470, z, 1, 0.4, false);
   drawEnemySprite(ctx, 'leaper', 960, 570, z, 1, 0.4, false);
   drawEnemySprite(ctx, 'puffer', 1040, 580, z, 1, 0.1, false);
-  drawEnemySprite(ctx, 'ram', 960, 660, z, 1, 0.1, false);
+  drawEnemySprite(ctx, 'ram', 1020, 660, z, 1, 0.1, false);
   // Surface wildlife in its own block, so each can be judged.
   (['hare', 'hog', 'goat', 'lizard'] as const).forEach((k, i) => drawEnemySprite(ctx, k, 640 + i * 90, 660, z, 1, 0.4, false));
   // Field drones for every job (eye band in the job colour), to the right of the player frames.

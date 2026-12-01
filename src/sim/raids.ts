@@ -7,6 +7,7 @@
 import { BASE_HALF, BASE_KEEP, BASE_ROWS, isBuilt } from './base';
 import { ENEMIES, enemyBoxHits, type Enemy, type EnemyKind } from './enemies';
 import { MACHINE_TILES } from './power';
+import { RAID_THEMES, type RaidTheme } from './raidtheme';
 import { hash2 } from './rng';
 import { T, type Inventory } from './tiles';
 import type { World } from './world';
@@ -40,6 +41,9 @@ export interface Raid {
   /** Enemy ids that belong to this raid and are still alive. */
   ids: number[];
   total: number;
+  /** What kind of night this is (raidtheme.ts), and the plain wave size the bonus is paid on. */
+  theme: RaidTheme;
+  base: number;
 }
 
 /** What the base is worth to raiders: machines count double, plain blocks a sixth each. Pure. */
@@ -68,15 +72,16 @@ export function raidSize(value: number, cleared: number): number {
 const GROUND: EnemyKind[] = ['crawler', 'crawler', 'mite'];
 const AIR: EnemyKind[] = ['flyer', 'ember'];
 
-/** The wave: alternating mix of walkers and fliers from seeded sides, one every RAID_GAP. Pure. */
-export function raidPlan(seed: number, day: number, n: number): RaidSpawn[] {
+/** The wave: the night's pattern (a plain night alternates walkers and fliers) from seeded sides. Pure. */
+export function raidPlan(seed: number, day: number, n: number, theme: RaidTheme = 'scrap'): RaidSpawn[] {
+  const { pattern, gap } = RAID_THEMES[theme];
   const out: RaidSpawn[] = [];
   for (let i = 0; i < n; i++) {
     const r = hash2(day, i, seed ^ 0x5a1d);
     const air = i % 3 === 2;
     const pool = air ? AIR : GROUND;
-    const kind = pool[Math.floor(hash2(i, day, seed ^ 0x77) * pool.length) % pool.length];
-    out.push({ kind, side: r < 0.5 ? -1 : 1, at: i * RAID_GAP });
+    const kind = pattern.length > 0 ? pattern[i % pattern.length] : pool[Math.floor(hash2(i, day, seed ^ 0x77) * pool.length) % pool.length];
+    out.push({ kind, side: r < 0.5 ? -1 : 1, at: i * gap });
   }
   return out;
 }

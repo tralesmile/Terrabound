@@ -16,6 +16,7 @@ import { itemTip } from './ui/itemtip';
 import { TileDwell, tileTip } from './ui/tiletip';
 import { promptKeys } from './ui/keynames';
 import { GOAL_STEPS } from './sim/ftue';
+import { RAID_THEMES } from './sim/raidtheme';
 import { audioGains, shakeMul, uiScale } from './sim/settings';
 import { CROPS } from './sim/farming';
 import { drawDecorGallery } from './render/decor';
@@ -994,10 +995,10 @@ function boot(): void {
         ui.toast('Dawn breaks', '#ffcf4a');
         break;
       case 'raidstart':
-        ui.toast(`RAID! ${e.n} raiders from the ${e.side < 0 ? 'west' : 'east'}: defend the base`, '#ff5a5a', 4, 'raid');
+        ui.toast(`${RAID_THEMES[e.theme].name.toUpperCase()}! ${e.n} raiders from the ${e.side < 0 ? 'west' : 'east'}: defend the base`, '#ff5a5a', 4, 'raid');
         break;
       case 'raidwarn':
-        ui.toast(`Raid at nightfall: ${e.n} raiders from the ${e.side < 0 ? 'west' : 'east'} in ${e.secs} s`, '#ff9a3c', 4, 'raid');
+        ui.toast(`${RAID_THEMES[e.theme].name} tonight: ${e.n} raiders from the ${e.side < 0 ? 'west' : 'east'} in ${e.secs} s`, '#ff9a3c', 4, 'raid');
         break;
       case 'raidchew':
         fx.burst(e.x + 0.5, e.y + 0.5, TILE_COLORS[e.tile] ?? '#888', 8, 4);

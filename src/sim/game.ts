@@ -84,6 +84,7 @@ import { NPC_INFO, NPC_ORDER, TRADES, deathKeep, doTrade, moodGive, npcLine, npc
 import { merchantDay, merchantPresent, merchantStock } from './merchant';
 import { placement, removeTile } from './wide';
 import { blueprintDrop, RAID_WARN, warnDue, RAID_ENTRY, baseValue, chewTarget, raidPlan, raidReward, raidSize, raidTarget, unstickEnemy, type Raid } from './raids';
+import { raidTheme, themedSize, type RaidTheme } from './raidtheme';
 import { applyDiff, captureDiff } from './persist';
 import { FogMap, RECALL_TIME, codexEntry, discoveriesAt, loreAt } from './explore';
 import { FALLER_DMG, HAZARD, type Faller, type HazardField, fallerHits, findCeiling, firstEmitterAt, EMITTER_AWAKE_X, inGas, placeHazards, stepFaller } from './hazards';
@@ -180,7 +181,7 @@ export type GameEvent =
   | { t: 'recallcancel' }
   | { t: 'recall' }
   | { t: 'nightfall' }
-  | { t: 'raidstart'; n: number; side: number }
+  | { t: 'raidstart'; n: number; side: number; theme: RaidTheme }
   | { t: 'raidchew'; x: number; y: number; tile: number }
   | { t: 'raidclear'; n: number; reward: Inventory; blueprint: string | null }
   | { t: 'raidend' }
@@ -195,7 +196,7 @@ export type GameEvent =
   | { t: 'research'; id: ResearchId }
   | { t: 'leech'; x: number; y: number; n: number }
   | { t: 'ricochet'; x: number; y: number }
-  | { t: 'raidwarn'; n: number; side: number; secs: number }
+  | { t: 'raidwarn'; n: number; side: number; secs: number; theme: RaidTheme }
   | { t: 'turretshot'; x: number; y: number; tx: number; ty: number }
   | { t: 'spikehit'; x: number; y: number }
   | { t: 'lore'; text: string }
@@ -413,7 +414,7 @@ export class Game {
   /** Tonight's base raid, if one is under way (raids.ts). */
   raid: Raid | null = null;
   /** Tonight's raid is coming: which side, how many, and the game time it should start (HUD countdown, map arrow). */
-  raidWarn: { side: number; n: number; at: number } | null = null;
+  raidWarn: { side: number; n: number; at: number; theme: RaidTheme } | null = null;
   private gearCache: GearStats | null = null;
   /** Garage whose panel is open (closes when out of reach). */
   garageOpen: { x: number; y: number } | null = null;
@@ -1592,9 +1593,11 @@ export class Game {
     if (warnDue(isNight, this.time, dt)) this.warnRaid();
     if (night !== this.wasNight) {
       this.wasNight = night;
+      // The wave that starts is the one that was warned about.
+      const warned = this.raidWarn?.theme;
       this.raidWarn = null;
       this.emit({ t: night ? 'nightfall' : 'dawn' });
-      if (night) this.startRaid();
+      if (night) this.startRaid(warned);
       else this.endRaid();
     }
     this.fog.reveal(b.x, b.y - BODY_H / 2);
@@ -2851,25 +2854,34 @@ export class Game {
     return raidSize(baseValue(this.world), this.save.stats.raids);
   }
 
+  private tonightsTheme(day: number): RaidTheme {
+    return raidTheme(this.world.seed, day, this.save.stats.raids, this.save.met);
+  }
+
   /** RAID_WARN seconds before nightfall: tell the player tonight's wave and its side so they can prepare. */
   warnRaid(): boolean {
-    const n = this.raidWouldStart();
-    if (n === 0) return false;
+    const base = this.raidWouldStart();
+    if (base === 0) return false;
     const at = this.time + RAID_WARN;
-    const side = raidPlan(this.world.seed, Math.floor(at / DAY_LENGTH), 1)[0].side;
-    this.raidWarn = { side, n, at };
-    this.emit({ t: 'raidwarn', n, side, secs: RAID_WARN });
+    const day = Math.floor(at / DAY_LENGTH);
+    const side = raidPlan(this.world.seed, day, 1)[0].side;
+    const theme = this.tonightsTheme(day);
+    const n = themedSize(theme, base);
+    this.raidWarn = { side, n, at, theme };
+    this.emit({ t: 'raidwarn', n, side, secs: RAID_WARN, theme });
     return true;
   }
 
   /** Nightfall: start a raid when raids are on, the player is home on the surface and the base is worth it. */
-  startRaid(): boolean {
-    const n = this.raidWouldStart();
-    if (n === 0) return false;
+  startRaid(warned?: RaidTheme): boolean {
+    const base = this.raidWouldStart();
+    if (base === 0) return false;
+    const theme = warned ?? this.raidWarn?.theme ?? this.tonightsTheme(Math.floor(this.time / DAY_LENGTH));
     this.raidWarn = null;
-    const plan = raidPlan(this.world.seed, Math.floor(this.time / DAY_LENGTH), n);
-    this.raid = { plan, t: 0, next: 0, ids: [], total: n };
-    this.emit({ t: 'raidstart', n, side: plan[0].side });
+    const n = themedSize(theme, base);
+    const plan = raidPlan(this.world.seed, Math.floor(this.time / DAY_LENGTH), n, theme);
+    this.raid = { plan, t: 0, next: 0, ids: [], total: n, theme, base };
+    this.emit({ t: 'raidstart', n, side: plan[0].side, theme });
     return true;
   }
 
@@ -2937,7 +2949,8 @@ export class Game {
     const alive = new Set(this.enemies.map((e) => e.id));
     r.ids = r.ids.filter((id) => alive.has(id));
     if (r.next >= r.plan.length && r.ids.length === 0) {
-      const reward = raidReward(r.total);
+      // Paid on the plain wave size, so a swarm of weak gnats is not a payday and a siege is not a pay cut.
+      const reward = raidReward(r.base);
       for (const k in reward) invAdd(this.stash, k as ItemId, reward[k as ItemId] ?? 0);
       this.save.stats.raids++;
       this.raid = null;
