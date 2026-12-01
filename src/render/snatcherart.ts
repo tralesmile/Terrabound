@@ -5,7 +5,7 @@ const TOP = [
   '  ohhHHHHo oco',
   '  oHHHHHHoocdco',
   '  ooHHHHoccdeeco',
-  ' o occccccddccddo',
+  ' o occccddccddo',
   'oH ocCccccccCooo',
   'o  oCCCCCCCCCo',
   ' oooCCoooCCCo',

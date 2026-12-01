@@ -810,6 +810,22 @@ try {
       return { dazed };
     });
     await page.screenshot({ path: path.join(out, '05l-leaper-dazed.png') });
+    // The opening hit: a strike into the daze reads big and white and takes half again as much.
+    const opening = await page.evaluate(async () => {
+      const { game: g, renderer } = window.__terrabound;
+      const e = g.enemies[0];
+      if (!e || !(e.stunT > 0)) return { missing: true };
+      e.hp = e.maxHp = 200;
+      e.iframes = 0;
+      g.damageEnemy(e, 10, -1, 'melee');
+      // The sim is held in hit-stop; the effects still play.
+      g.hitStop = 30;
+      await new Promise((r) => setTimeout(r, 120));
+      const t = renderer.fx?.texts.find((x) => x.big);
+      return { taken: 200 - e.hp, text: t?.text ?? null, spent: e.openSpent === true };
+    });
+    await page.screenshot({ path: path.join(out, '05r-opening-hit.png') });
+    check('a hit into a daze is an opening: half again the damage and a big number', opening.taken === 15 && opening.text === '15!' && opening.spent, JSON.stringify(opening));
     await page.evaluate(() => {
       const g = window.__terrabound.game;
       const k = window.__leapKeep;
