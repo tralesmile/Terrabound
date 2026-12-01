@@ -20,7 +20,7 @@ describe('awards (achievements)', () => {
     const evs = [
       { t: 'break', x: 0, y: 0, tile: 1 }, { t: 'enemykill', x: 0, y: 0, kind: 'crawler' }, { t: 'chest', x: 0, y: 0, items: 1 },
       { t: 'discover', id: 'a', name: 'A' }, { t: 'lore', text: 'x' }, { t: 'bossdown', id: 'colossus', first: true },
-      { t: 'victory', first: true }, { t: 'bank', total: 3 }, { t: 'raidclear', n: 1, reward: {}, blueprint: null },
+      { t: 'victory', first: true }, { t: 'bank', total: 3 }, { t: 'raidclear', n: 1, reward: {}, blueprint: null, chewed: 0, secs: 30 },
       { t: 'roomready', x: 0, y: 0 }, { t: 'npcarrive', kind: 'trader' }, { t: 'trade', id: 'x' }, { t: 'research', id: 'x' },
       { t: 'modbuy', id: 'x' }, { t: 'craft', id: 'x' }, { t: 'upgrade', id: 'x' }, { t: 'smelt', made: 2 },
       { t: 'plant', crop: 'glowcorn', secs: 1, wet: false }, { t: 'harvest', crop: 'glowcorn', n: 2, x: 0, y: 0 },

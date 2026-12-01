@@ -1044,7 +1044,7 @@ function boot(): void {
         break;
       case 'raidclear': {
         const parts = Object.entries(e.reward).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `+${n} ${ITEMS[k as ItemId].name.toLowerCase()}`);
-        ui.toast(`Raid repelled! ${parts.join(', ')}`, '#7dffb0', 4, 'raid');
+        ui.toast(`Raid repelled in ${e.secs} s! ${e.chewed === 0 ? 'Base untouched' : `${e.chewed} block${e.chewed === 1 ? '' : 's'} knocked loose (recovered)`}. ${parts.join(', ')}`, '#7dffb0', 5, 'raid');
         if (e.blueprint) ui.toast(`Blueprint found: ${e.blueprint} (workshop)`, '#ffcf4a', 6, 'blueprint');
         fx.burst(game.body.x, game.body.y - 1.5, '#7dffb0', 16, 5);
         saveNow();

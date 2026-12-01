@@ -143,6 +143,8 @@ describe('night raids in the game', () => {
     }
     expect(clear).toBeDefined();
     expect(g.raid).toBeNull();
+    expect(clear && clear.t === 'raidclear' ? clear.chewed : -1).toBe(0);
+    expect(clear && clear.t === 'raidclear' ? clear.secs : -1).toBeGreaterThan(0);
     expect(g.stash.metal ?? 0).toBeGreaterThan(metal);
     expect(g.stats.raids).toBe(1);
   }, 30000);

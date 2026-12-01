@@ -1308,3 +1308,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** per-biome mini-boss (P12-B); raid summary card and auto-defence check (P12-H); reduced-flash audit.
 
 **Known issues:** new sounds not heard on real hardware; no screenshot because the change is audio only.
+
+## 2026-12-02 Scheduled run 115
+
+**Done:** baseline green. Raid summary: the "Raid repelled" toast now says how long it took and how many base blocks were knocked loose (all recovered), or "Base untouched" (`Raid.chewed`; `raidclear` event gains `chewed` and `secs`; test in `raids.test.ts`). Research topic 3 (thin). No save change.
+
+**Next:** auto-defence check (P12-H); per-biome mini-boss (P12-B); reduced-flash audit.
+
+**Known issues:** no screenshot (toast text only).

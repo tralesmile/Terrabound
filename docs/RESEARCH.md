@@ -145,3 +145,6 @@ Four standard searches (lighting and liquid surfaces, pixel-art backgrounds, cav
 
 ## 2026-12-01 run 114 (topic 2, enemy and boss design)
 Three standard searches (Terraria-like telegraphs, Core Keeper bosses, Dome Keeper waves). Only titles and links came back, no page was read, so no sourced finding. Leads: https://molbv.github.io/blog/2025-07-08-boss-phases.html (readable, learnable boss phases), https://www.gamedeveloper.com/business/how-dome-keeper-focuses-on-systems-that-feed-into-one-another, https://scoutski.github.io/posts/boss-design/.
+
+## 2026-12-02 run 115 (topic 3, thin)
+One search returned only review-aggregator pages (steambase.io/games/core-keeper/reviews, vaporlens.app/app/1637320/dome_keeper, vaporlens.app/app/1169040/necesse) with no readable text; nothing new learned. Earlier findings still stand. Next time use `extended` mode for this topic.

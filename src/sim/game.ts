@@ -188,7 +188,7 @@ export type GameEvent =
   | { t: 'nightfall' }
   | { t: 'raidstart'; n: number; side: number; theme: RaidTheme }
   | { t: 'raidchew'; x: number; y: number; tile: number }
-  | { t: 'raidclear'; n: number; reward: Inventory; blueprint: string | null }
+  | { t: 'raidclear'; n: number; reward: Inventory; blueprint: string | null; chewed: number; secs: number }
   | { t: 'raidend' }
   | { t: 'roomready'; x: number; y: number }
   | { t: 'npcarrive'; kind: NpcKind }
@@ -3000,7 +3000,7 @@ export class Game {
     this.raidWarn = null;
     const n = themedSize(theme, base);
     const plan = raidPlan(this.world.seed, Math.floor(this.time / DAY_LENGTH), n, theme);
-    this.raid = { plan, t: 0, next: 0, ids: [], total: n, theme, base };
+    this.raid = { plan, t: 0, next: 0, ids: [], total: n, theme, base, chewed: 0 };
     this.emit({ t: 'raidstart', n, side: plan[0].side, theme });
     return true;
   }
@@ -3061,6 +3061,7 @@ export class Game {
       const tile = w.get(c.x, c.y);
       if (e.chew >= chewTime(tile)) {
         e.chew = 0;
+        r.chewed++;
         const item = removeTile(w, c.x, c.y).drop;
         if (item) addDrop(this.drops, makeDrop(item, 1, c.x + 0.5, c.y + 0.5, 0, -4));
         this.emit({ t: 'raidchew', x: c.x, y: c.y, tile });
@@ -3075,7 +3076,7 @@ export class Game {
       this.save.stats.raids++;
       this.raid = null;
       reactNpcs(this.npcs, 'cheer');
-      this.emit({ t: 'raidclear', n: r.total, reward, blueprint: blueprintDrop(this.save.stats.raids)?.name ?? null });
+      this.emit({ t: 'raidclear', n: r.total, reward, blueprint: blueprintDrop(this.save.stats.raids)?.name ?? null, chewed: r.chewed, secs: Math.round(r.t) });
     }
   }
 
