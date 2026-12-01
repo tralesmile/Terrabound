@@ -1,6 +1,7 @@
 import { PUFFER_ROWS } from './pufferart';
 import { LOBBER_ROWS } from './lobberart';
 import { SIPHON_ROWS } from './siphonart';
+import { SNATCHER_ROWS } from './snatcherart';
 import { GOAT_ROWS, HARE_ROWS, HOG_ROWS, SKINK_ROWS } from './wildart';
 import { GEAR } from '../sim/gear';
 import { PET_ART, petPalette, petRows, type PetArtId } from './petart';
@@ -1235,7 +1236,7 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'siphon' | 'lobber' | 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'ram';
+export type EnemySpriteKind = 'snatcher' | 'siphon' | 'lobber' | 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'ram';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
@@ -1257,6 +1258,7 @@ export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: numb
   puffer: { rows: PUFFER_ROWS, fps: 3 },
   lobber: { rows: LOBBER_ROWS, fps: 4 },
   siphon: { rows: SIPHON_ROWS, fps: 4 },
+  snatcher: { rows: SNATCHER_ROWS, fps: 6 },
   hare: { rows: HARE_ROWS, fps: 7 },
   hog: { rows: HOG_ROWS, fps: 5 },
   goat: { rows: GOAT_ROWS, fps: 6 },
@@ -1563,6 +1565,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   gnat: { sprite: 'gnat', remap: { c: '#a85a34', w: '#e8f0c8', e: '#9aff3a' }, size: 1, burst: '#c8e06a' },
   hare: { sprite: 'hare', remap: { c: '#c9a37a', C: '#8a6842', d: '#e8b8a0', h: '#fff4e4', e: '#2a1a14', E: '#2a1a14' }, size: 1, burst: '#d8b890' },
   lobber: { sprite: 'lobber', remap: { c: '#8a5a48', C: '#4e302a', d: '#c08a68', v: '#ff8a2a', V: '#ffe27a', e: '#ffd23a', E: '#fff4b0', h: '#6a5048', H: '#352622' }, size: 1.2, burst: '#ff8a2a' },
+  snatcher: { sprite: 'snatcher', remap: { c: '#8f7a68', C: '#54443a', d: '#c4ac94', h: '#c49a62', H: '#8a6a40', e: '#5affe0', E: '#d0fff4' }, size: 1.15, burst: '#c49a62' },
   siphon: { sprite: 'siphon', remap: { c: '#6fb8e8', C: '#356a9a', d: '#b8e4ff', v: '#e0fbff', V: '#ffffff', e: '#ff7ad0', E: '#ffd0f0', h: '#cfeeff', H: '#7fb0d8' }, size: 1.2, burst: '#9fe8ff' },
   puffer: { sprite: 'puffer', remap: { c: '#7a4a8a', C: '#46285a', d: '#c47ab0', v: '#c8e06a', V: '#f4ffb0', e: '#e9ff5a', E: '#fdffd0', h: '#4f9a3f', H: '#2a5e2b' }, size: 1.2, burst: '#c8e06a' },
   hulk: { sprite: 'hulk', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#d6ecfa', h: '#ffffff', e: '#36e0e8', E: '#c8ffff' }, size: 1.4, burst: '#cfe8ff' },
@@ -1688,6 +1691,7 @@ export function drawGallery(canvas: HTMLCanvasElement): void {
   drawEnemySprite(ctx, 'puffer', 1040, 580, z, 1, 0.1, false);
   drawEnemySprite(ctx, 'lobber', 960, 400, z, 1, 0.1, false);
   drawEnemySprite(ctx, 'siphon', 1050, 400, z, 1, 0.1, false);
+  drawEnemySprite(ctx, 'snatcher', 1130, 660, z, 1, 0.1, false);
   drawEnemySprite(ctx, 'ram', 1020, 660, z, 1, 0.1, false);
   // Surface wildlife in its own block, so each can be judged.
   (['hare', 'hog', 'goat', 'lizard'] as const).forEach((k, i) => drawEnemySprite(ctx, k, 640 + i * 90, 660, z, 1, 0.4, false));

@@ -974,6 +974,19 @@ function boot(): void {
         fx.burst(e.tx, e.ty, '#ff8aa0', 6, 4);
         if (e.hit) fx.addShake(0.25);
         break;
+      case 'snatch':
+        fx.text(e.x, e.y - 0.3, `-${e.n} ${ITEMS[e.item].name}`, '#ff9a3c');
+        fx.burst(e.x, e.y + 0.8, ITEMS[e.item].color, 8, 4);
+        ui.toast(`Snatched ${e.n} ${ITEMS[e.item].name}! Catch it to get them back`, '#ff9a3c', 3, 'snatch');
+        break;
+      case 'snatchback':
+        fx.text(e.x, e.y - 0.3, `${e.n} ${ITEMS[e.item].name} freed`, '#7ff4ff');
+        fx.burst(e.x, e.y, ITEMS[e.item].color, 14, 5);
+        break;
+      case 'snatchgone':
+        fx.burst(e.x, e.y, '#c49a62', 14, 4);
+        ui.toast('The snatcher dug away with the sack', '#c9a37a', 2.4, 'snatch');
+        break;
       case 'siphonback':
         fx.text(e.x, e.y - 0.3, `+${e.n} BAT`, '#7ff4ff');
         fx.burst(e.x, e.y, '#7ff4ff', 14, 5);

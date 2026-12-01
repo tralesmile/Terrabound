@@ -26,6 +26,8 @@ import { drawNestSwell, nestScale } from './nestfx';
 import { drawSporeCloud, pufferScale } from './pufferfx';
 import { drawGlob, drawLobMark, lobberScale } from './lobberfx';
 import { drawCoreGlow, drawThread } from './siphonfx';
+import { drawPackMark, drawSack } from './snatcherfx';
+import { snatchWindup } from '../sim/snatcher';
 import { linkShare } from '../sim/siphon';
 import { LOB, arcPoint, globAt, lobArc, stokeShare } from '../sim/lobber';
 import { PUFF, cloudRadius, puffSwell } from '../sim/puffer';
@@ -37,7 +39,7 @@ import { easeLead, leadTarget, type Lead } from './camlead';
 import { traumaOffset } from './trauma';
 import { digCrackPixels, crackStage } from './digfx';
 import { hash2 } from '../sim/rng';
-import { T, TILES, invTotal, type ItemId } from '../sim/tiles';
+import { ITEMS, T, TILES, invTotal, type ItemId } from '../sim/tiles';
 import { isLiquid, levelAt as liquidLevel } from '../sim/liquids';
 import { W } from '../sim/world';
 import { BODY_H } from '../sim/physics';
@@ -3633,6 +3635,18 @@ export class Renderer {
         elites++;
       }
       // Its cold core shows in any dark: you can find the thing that is after your battery.
+      if (d.snatch) {
+        // Over the darkness: the mark on you while it crouches, and the sack while it runs.
+        const w = snatchWindup(e);
+        if (w > 0) {
+          drawPackMark(ctx, this.sx(game.body.x, shakeX), this.sy(game.body.y - 2.5, shakeY), u, w, this.reduceFlash ? 0 : time);
+          this.foeSigns.signs++;
+        }
+        if (e.sack) {
+          drawSack(ctx, x - e.dir * 0.2 * ts, y - d.h * ts, u, ITEMS[e.sack.item].color, this.reduceFlash ? 0 : time);
+          this.foeSigns.signs++;
+        }
+      }
       if (d.siphon) drawCoreGlow(ctx, x, y - (d.h * ts) / 2, u, this.reduceFlash ? 0 : time, e.id);
       if (d.siphon && (e.linkT !== undefined || e.drinkT !== undefined)) {
         const flow = this.reduceFlash ? 0 : time;

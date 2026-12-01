@@ -236,6 +236,20 @@ export class Sfx {
         // A low two-note horn: something special walked in.
         if (this.ok('elitespot', 800)) [196, 294].forEach((f, i) => this.tone(f, 0.26, 'sawtooth', 0.055, undefined, i * 0.16));
         break;
+      case 'snatcheye':
+        // A dry two-chirp chitter: it has spotted your pack.
+        if (this.ok('snatcheye', 300)) [1250, 1600].forEach((f, i) => this.tone(f, 0.07, 'square', 0.05, f * 0.8, i * 0.12));
+        break;
+      case 'snatch':
+        this.noise(0.1, 0.2);
+        [880, 590, 390].forEach((f, i) => this.tone(f, 0.09, 'square', 0.07, f * 0.85, i * 0.07));
+        break;
+      case 'snatchgone':
+        this.tone(300, 0.3, 'triangle', 0.08, 90);
+        break;
+      case 'snatchback':
+        if (this.ok('snatchback', 200)) [523, 784, 1046].forEach((f, i) => this.tone(f, 0.1, 'square', 0.05, undefined, i * 0.07));
+        break;
       case 'siphonlink':
         // Thin glassy whine as the thread reaches out.
         if (this.ok('siphonlink', 300)) [880, 990, 1175].forEach((f, i) => this.tone(f, 0.2, 'sine', 0.045, f * 1.15, i * 0.24));

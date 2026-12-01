@@ -30,6 +30,9 @@ export function hapticFor(e: GameEvent): number | number[] | null {
       return 14;
     case 'elitespot':
       return [16, 50, 16];
+    case 'snatch':
+      return [30, 30, 30];
+    case 'snatcheye':
     case 'siphonlink':
     case 'lobstoke':
     case 'puffswell':

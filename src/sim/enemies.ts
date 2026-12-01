@@ -9,10 +9,11 @@ import { daze } from './opening';
 import { stepCharger, endRush, RAM } from './charger';
 import { ELITES, type EliteMod } from './elite';
 import { stepLobber } from './lobber';
+import { missSnatch, stepSnatcher } from './snatcher';
 import { hoverDir } from './siphon';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher';
 
 export interface EnemyDef {
   name: string;
@@ -46,6 +47,8 @@ export interface EnemyDef {
   lob?: boolean;
   /** Hangs back and drinks battery along a thread (siphon.ts). */
   siphon?: boolean;
+  /** Crouches, dashes in and runs off with some of your haul (snatcher.ts). */
+  snatch?: boolean;
   /** Never joins the night's surface fliers. */
   deepOnly?: boolean;
   /** Hangs from the roof and drops on whoever walks under it (ambush.ts). */
@@ -105,6 +108,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   ram: { name: 'Shard ram', hp: 32, speed: 1.7, contact: 8, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.CRYSTAL, charge: true, loot: [['crystal', 2]] },
   lobber: { name: 'Slag lobber', hp: 30, speed: 1.4, contact: 8, halfW: 0.45, h: 0.75, flying: false, minDepth: 14, biome: B.ASH, lob: true, rare: 0.6, loot: [['copper_wire', 2], ['iron_scrap', 1]] },
   siphon: { name: 'Frost siphon', hp: 20, speed: 2.4, contact: 0, halfW: 0.35, h: 0.7, flying: true, deepOnly: true, minDepth: 18, biome: B.FROST, siphon: true, rare: 0.45, loot: [['crystal', 1], ['copper_wire', 1]] },
+  snatcher: { name: 'Scrap snatcher', hp: 18, speed: 2.4, contact: 0, halfW: 0.4, h: 0.65, flying: false, minDepth: 14, biome: B.WASTES, snatch: true, rare: 0.4, loot: [['iron_scrap', 1], ['copper_wire', 1]] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
@@ -198,6 +202,16 @@ export interface Enemy {
   siphonCd?: number;
   stolen?: number;
   linked?: boolean;
+  /** Snatcher: crouch and dash seconds, rest, whether your pack tempts it, the sack, getaway time, a bolt past a dead end, and the frame flags. */
+  eyeT?: number;
+  dashT?: number;
+  snatchCd?: number;
+  greedy?: boolean;
+  sack?: { item: ItemId; n: number };
+  fleeT?: number;
+  boltT?: number;
+  eyed?: boolean;
+  escaped?: boolean;
   /** Mimic: posing as a chest, reveal seconds, and the lid-opened frame flag. */
   disguised?: boolean;
   revealT?: number;
@@ -415,6 +429,27 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
       return;
     }
   }
+  if (d.snatch && !e.raid) {
+    const grounded = world.isSolid(Math.floor(e.x), Math.floor(e.y + 0.05));
+    const mode = stepSnatcher(e, dt, px, py, grounded, e.greedy === true);
+    if (mode) {
+      if (mode === 'hold') e.vx = 0;
+      e.vy = Math.min(28, e.vy + G * dt);
+      if (e.lift) e.lift = Math.max(0, e.lift - dt * ENEMY_STEP_EASE);
+      const r = moveAxis(world, e, e.vx * dt, e.vy * dt);
+      if (r.hitY) e.vy = 0;
+      if (!r.hitX || enemyStepUp(world, e, e.dir)) return;
+      if (mode === 'dash') missSnatch(e);
+      else if (mode === 'flee' && grounded) {
+        // A getaway hops a wall; cornered against a tall one, it bolts back past you.
+        if (cliff(world, e, d.halfW, d.h)) {
+          e.dir = -e.dir;
+          e.boltT = 1.2;
+        } else e.vy = -11;
+      }
+      return;
+    }
+  }
   // Crawler: patrol, turn at walls and ledges, chase when the player is level and near.
   const near = e.raid ? Math.abs(px - e.x) > 0.3 : Math.abs(px - e.x) < 7 && Math.abs(py - e.y) < 2.5;
   // A shield turns late (stepShieldTurn): until then it keeps facing, and walking, the old way.
@@ -460,6 +495,14 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
     const fy = Math.floor(e.y + 0.05);
     if (!world.isSolid(ahead, fy) && !world.isSolid(ahead, fy + 1)) e.dir = -e.dir;
   }
+}
+
+/** True when the wall ahead is too tall to hop (three tiles above the feet are not all clearable). */
+function cliff(world: World, e: Enemy, halfW: number, h: number): boolean {
+  const x = Math.floor(e.x + e.dir * (halfW + 0.3));
+  const top = Math.floor(e.y - 1e-6) - 1;
+  for (let y = top; y > top - Math.ceil(h); y--) if (world.blocksEnemy(x, y)) return true;
+  return false;
 }
 
 export function enemyOverlapsBox(e: Enemy, x: number, y: number, halfW: number, h: number): boolean {

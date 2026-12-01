@@ -22,6 +22,7 @@ import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
 import { LOB } from './lobber';
 import { siphonTake, snapLink, stepSiphon } from './siphon';
+import { missSnatch, snatchPick, takeSack } from './snatcher';
 import { MIMIC, mimicHarmless, mimicHidden, openMimic } from './mimic';
 import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
@@ -291,6 +292,10 @@ export type GameEvent =
   | { t: 'ramcrash'; x: number; y: number; dir: number }
   | { t: 'mimicopen'; x: number; y: number }
   | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; x: number; y: number }
+  | { t: 'snatcheye'; x: number; y: number }
+  | { t: 'snatch'; x: number; y: number; item: ItemId; n: number }
+  | { t: 'snatchgone'; x: number; y: number }
+  | { t: 'snatchback'; x: number; y: number; item: ItemId; n: number }
   | { t: 'siphonlink'; x: number; y: number }
   | { t: 'siphondrink'; x: number; y: number }
   | { t: 'siphonback'; x: number; y: number; n: number }
@@ -2738,6 +2743,34 @@ export class Game {
     this.enemyStrike(pod, true, PUFF.dmg, 4, -3);
   }
 
+  /** Scrap snatchers (snatcher.ts): the crouch is the tell; touching you mid-dash takes from the pack. */
+  private stepGrab(e: Enemy): void {
+    const d = ENEMIES[e.kind];
+    if (e.eyed) {
+      e.eyed = false;
+      this.emit({ t: 'snatcheye', x: e.x, y: e.y - d.h });
+    }
+    if (e.dashT === undefined || !enemyOverlapsBox(e, this.body.x, this.body.y, HALF_W, BODY_H)) return;
+    const want = snatchPick(this.carried);
+    if (!want) return;
+    if (e.teach) {
+      // A teacher's first grab fumbles: nothing leaves the pack.
+      missSnatch(e);
+      this.teachTouch(e);
+      return;
+    }
+    pay(this.carried, { [want.item]: want.n });
+    if (!this.carried[want.item]) delete this.carried[want.item];
+    takeSack(e, want.item, want.n);
+    this.emit({ t: 'snatch', x: this.body.x, y: this.body.y - BODY_H, item: want.item, n: want.n });
+  }
+
+  /** A destroyed snatcher spills everything it took. */
+  private spillSack(e: Enemy, sack: { item: ItemId; n: number }): void {
+    addDrop(this.drops, makeDrop(sack.item, sack.n, e.x, e.y - 0.5, 0, -8));
+    this.emit({ t: 'snatchback', x: e.x, y: e.y - ENEMIES[e.kind].h, item: sack.item, n: sack.n });
+  }
+
   /** Frost siphons (siphon.ts): a thread you can see, then charge drains along it. */
   private stepThread(e: Enemy, dt: number): void {
     const b = this.body;
@@ -2802,7 +2835,9 @@ export class Game {
       } else {
         const aimed = e.aimT !== undefined;
         const lit = e.fuseT !== undefined;
+        if (ENEMIES[e.kind].snatch) e.greedy = !atBase && snatchPick(this.carried) !== null;
         stepEnemy(this.world, e, dt, b.x, b.y);
+        if (ENEMIES[e.kind].snatch) this.stepGrab(e);
         if (!aimed && e.aimT !== undefined) this.emit({ t: 'beamaim', x: e.x, y: e.y - EYE_UP });
         if (!lit && e.fuseT !== undefined) this.emit({ t: 'fuselit', x: e.x, y: e.y - 0.3 });
       }
@@ -2882,6 +2917,7 @@ export class Game {
         this.emit({ t: 'enemykill', x: e.x, y: e.y - 0.5, kind: e.kind });
         if (ENEMIES[e.kind].nest) this.deadNests.add(e.id);
         if (ENEMIES[e.kind].siphon) this.refundSiphon(e);
+        if (e.sack) this.spillSack(e, e.sack);
         const plain = ENEMIES[e.kind].loot ?? [[ENEMIES[e.kind].drop ?? 'iron_scrap', 1] as const];
         const loot = e.elite ? eliteLoot(plain, e.elite) : plain;
         loot.forEach(([item, n], i) => addDrop(this.drops, makeDrop(item, n, e.x, e.y - 0.4, (hash2(e.id, 3 + i, 77) - 0.5) * 4, -6)));
@@ -2889,7 +2925,11 @@ export class Game {
         if (!ENEMIES[e.kind].brood && hash2(e.id, 5, 91) < weatherEnemy(this.weather).bonus) addDrop(this.drops, makeDrop('crystal', 1, e.x, e.y - 0.6, 1, -7));
       }
     }
-    this.enemies = this.wiltOrphans(alive);
+    this.enemies = this.wiltOrphans(alive).filter((e) => {
+      if (!e.escaped) return true;
+      this.emit({ t: 'snatchgone', x: e.x, y: e.y - 0.3 });
+      return false;
+    });
     this.stepRaid(dt);
     if (atBase) {
       // The pad is safe: wild enemies vanish, raiders keep coming for the base.
