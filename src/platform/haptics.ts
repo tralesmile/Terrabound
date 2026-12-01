@@ -12,6 +12,7 @@ export function hapticFor(e: GameEvent): number | number[] | null {
     case 'hurt':
       return e.amount >= 15 ? 45 : 25;
     case 'enemyhit':
+      if (e.open) return 34;
       return e.cls === 'blast' || e.cls === 'ram' ? 30 : e.cls === 'melee' || e.cls === undefined ? 14 : e.cls === 'ranged' ? 8 : null;
     case 'enemykill':
       return 22;

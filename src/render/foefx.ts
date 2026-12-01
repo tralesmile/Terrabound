@@ -141,14 +141,26 @@ export function drawLandingMark(ctx: CanvasRenderingContext2D, x: number, floorY
 }
 
 /** Dazed after a drop: little stars circling overhead say "hit me now". */
-export function drawDaze(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, t: number): void {
-  ctx.fillStyle = '#ffe14a';
+export function drawDaze(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, t: number, open = false): void {
+  // Gold stars while the opening hit is still there, dull ones once it is taken.
+  ctx.fillStyle = open ? '#ffe14a' : '#8a8f9c';
   for (let i = 0; i < 3; i++) {
     const a = t * 6 + (i * Math.PI * 2) / 3;
     const px = Math.round(x + Math.cos(a) * 6 * s);
     const py = Math.round(y + Math.sin(a) * 2 * s);
     ctx.fillRect(px - s, py, 3 * s, s);
     ctx.fillRect(px, py - s, s, 3 * s);
+  }
+  if (!open) return;
+  // A bobbing white chevron pointing down at the opening: "hit me now" (docs/ART.md).
+  const bob = Math.round(Math.sin(t * 9) * s);
+  const top = Math.round(y - 11 * s) + bob;
+  for (const [pad, fill] of [
+    [1, '#161a24'],
+    [0, '#ffffff'],
+  ] as const) {
+    ctx.fillStyle = fill;
+    for (let i = 0; i < 4; i++) ctx.fillRect(Math.round(x - (4 - i) * s) - pad * s, top + i * s - pad * s, (8 - 2 * i) * s + 2 * pad * s, s + 2 * pad * s);
   }
 }
 

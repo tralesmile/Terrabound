@@ -5,6 +5,7 @@ import { B } from './biomes';
 import { LURK, stepAmbush } from './ambush';
 import { LEAP, stepLeaper } from './leaper';
 import { stepMimic } from './mimic';
+import { daze } from './opening';
 import { stepCharger, endRush, RAM } from './charger';
 import { ELITES, type EliteMod } from './elite';
 import { stepLobber } from './lobber';
@@ -163,6 +164,8 @@ export interface Enemy {
   dropT?: number;
   falling?: boolean;
   stunT?: number;
+  /** The opening hit of this daze has been taken (opening.ts). */
+  openSpent?: boolean;
   woke?: boolean;
   thudded?: boolean;
   /** Leaper: crouch seconds, the locked landing spot, airborne, cooldown and the wind-up frame flag. */
@@ -361,7 +364,7 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
       if (moveAxis(world, e, 0, e.vy * dt).hitY) {
         e.falling = false;
         e.vy = 0;
-        e.stunT = LURK.stun;
+        daze(e, LURK.stun);
         e.thudded = true;
       }
       return;
@@ -391,7 +394,7 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
         if (mode === 'fly' && e.vy > 0) {
           e.leaping = false;
           e.vx = 0;
-          e.stunT = LEAP.daze;
+          daze(e, LEAP.daze);
           e.thudded = true;
         }
         e.vy = 0;

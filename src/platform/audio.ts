@@ -293,6 +293,14 @@ export class Sfx {
         this.noise(0.28, 0.4);
         this.tone(130, 0.28, 'sawtooth', 0.14, 40);
         break;
+      case 'enemyhit':
+        // Only the opening hit adds a voice of its own: a bright crack, then a rising ping.
+        if (e.open && this.ok('opening', 120)) {
+          this.noise(0.05, 0.22);
+          this.tone(520, 0.08, 'square', 0.09, 1040);
+          this.tone(1560, 0.18, 'sine', 0.08, 1760, 0.05);
+        }
+        break;
       case 'shieldblock':
         if (this.ok('shieldblock', 90)) {
           this.tone(1700, 0.07, 'square', 0.07, 1500);

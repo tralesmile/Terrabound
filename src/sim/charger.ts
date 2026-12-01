@@ -5,6 +5,7 @@
  * your back and step over it. Pure and deterministic.
  */
 import type { Enemy } from './enemies';
+import { daze } from './opening';
 
 export const RAM = {
   /** It lowers its head when the player is this far off, level with it (tiles). */
@@ -36,10 +37,10 @@ export function chargeHarmless(e: Enemy): boolean {
 }
 
 /** End a run: dazed for `daze` seconds. `crashed` flags the wall hit for sound and dust. */
-export function endRush(e: Enemy, daze: number, crashed: boolean): void {
+export function endRush(e: Enemy, seconds: number, crashed: boolean): void {
   e.rushT = undefined;
   e.vx = 0;
-  e.stunT = daze;
+  daze(e, seconds);
   e.chargeCd = RAM.cooldown;
   if (crashed) e.crashed = true;
 }

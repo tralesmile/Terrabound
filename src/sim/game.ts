@@ -11,6 +11,7 @@ import { decodeSeed, encodeSeed } from './seedcode';
 import { noteBoss, noteDepth, noteLoot, startAttempt, type RecordBeat, type WorldRecord } from './records';
 import { hash2, mixSeed, mulberry32 } from './rng';
 import { HIT_FEEL, type HitClass } from './hitfeel';
+import { OPENING, openingDamage, takesOpening } from './opening';
 import { drillNeeded } from './drilltier';
 import { assistDig } from './digassist';
 import { ambushHarmless, ceilingPerch } from './ambush';
@@ -278,7 +279,7 @@ export type GameEvent =
   | { t: 'goal'; id: string; next: number }
   | { t: 'record'; beat: RecordBeat; value: number; code: string }
   | { t: 'swing'; dir: number }
-  | { t: 'enemyhit'; x: number; y: number; dmg: number; cls?: HitClass }
+  | { t: 'enemyhit'; x: number; y: number; dmg: number; cls?: HitClass; open?: boolean }
   | { t: 'enemykill'; x: number; y: number; kind: EnemyKind }
   | { t: 'surface'; x: number; y: number }
   | { t: 'beamaim'; x: number; y: number }
@@ -2435,14 +2436,20 @@ export class Game {
       return;
     }
     const f = HIT_FEEL[c];
+    const open = takesOpening(e, c);
+    if (open) {
+      e.openSpent = true;
+      dmg = openingDamage(dmg);
+    }
     e.hp -= dmg;
     e.iframes = ENEMY_HIT_IFRAMES;
     if (!ENEMIES[e.kind].rooted) {
       e.vx = dir * f.knock;
       e.vy = ENEMIES[e.kind].flying ? e.vy : -f.lift;
     }
-    if (f.stop > 0) this.hitStop = Math.max(this.hitStop, f.stop);
-    this.emit({ t: 'enemyhit', x: e.x, y: e.y - 0.5, dmg, cls: c });
+    const stop = open ? OPENING.stop : f.stop;
+    if (stop > 0) this.hitStop = Math.max(this.hitStop, stop);
+    this.emit({ t: 'enemyhit', x: e.x, y: e.y - 0.5, dmg, cls: c, ...(open ? { open } : {}) });
   }
 
   /** Enemies and the boss as pistol targets (wildlife only when a finger picks it out). */

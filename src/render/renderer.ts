@@ -102,6 +102,7 @@ import { weatherLight } from '../sim/weather';
 import { B, BIOME_IDS } from '../sim/biomes';
 import { ENEMY_SCALE, MOSS_H, TILE_COLORS, TS, VARIANTS, atlasCol, buildAtlas, buildMoss, buildWallAtlas, DRONE_W, TRADER_W, robotRows, MEDIC_REMAP, GUNSMITH_REMAP, SCIENTIST_REMAP, type RobotKind, npcSitRows, npcBedHeadRows, blanketRows, npcHop, MERCHANT_REMAP, MERCHANT_CRATE, drawEnemySprite, enemyFrame, ENEMY_LOOKS, ENEMY_W, drawPlayer, drawRows, PAL, droneRows, makeCanvas, wallRow, VEHICLES, vehicleRows, wheelSpinTime, cargoRattle } from './sprites';
 import { beamLine } from '../sim/enemyai';
+import { isOpen } from '../sim/opening';
 import { EYE_DARK, drawAimLine, drawBurrowMound, drawEyeGlow, drawFuseRing, drawDaze, drawDropWarning, drawLandingMark, drawChargeLane, floorUnder, fuseFlash } from './foefx';
 import { glintColor, glintPhase, glintsAt, tracked } from './glint';
 import { TRACE, traceAt, traceLight, tracePulse, traceStyle, type Trace } from './walltrace';
@@ -1205,7 +1206,10 @@ export class Renderer {
     ctx.globalAlpha = 1;
     ctx.font = `bold ${Math.round(scale * 5)}px ui-monospace, Menlo, Consolas, monospace`;
     ctx.textAlign = 'center';
+    const small = ctx.font;
+    const big = `bold ${Math.round(scale * 8)}px ui-monospace, Menlo, Consolas, monospace`;
     for (const t of fx.texts) {
+      ctx.font = t.big ? big : small;
       ctx.globalAlpha = Math.max(0, Math.min(1, t.life / 0.5));
       ctx.fillStyle = '#000';
       ctx.fillText(t.text, this.sx(t.x, shakeX) + scale, this.sy(t.y, shakeY) + scale);
@@ -3603,7 +3607,7 @@ export class Renderer {
       }
       // Hooves tear grit loose all through the run (cosmetic).
       if (d.charge && e.rushT !== undefined && Math.random() < 0.6) this.fx?.dust(e.x - e.dir * d.halfW, e.y, '#b9a6d8', 1, 1.5);
-      if ((d.ambush || d.leap || d.charge) && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time);
+      if ((d.ambush || d.leap || d.charge) && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time, isOpen(e));
       if (this.light) {
         const lit = brightness(levelAt(this.light, Math.floor(e.x), Math.floor(e.y - d.h / 2)));
         const b = game.body;

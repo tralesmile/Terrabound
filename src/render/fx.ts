@@ -45,6 +45,8 @@ export interface FloatText {
   max: number;
   text: string;
   color: string;
+  /** Drawn larger (an opening hit). */
+  big?: boolean;
   /** Pickup labels merge: item key and running count ("+3 Glowcorn"). */
   key?: string;
   n?: number;
@@ -701,6 +703,16 @@ export class Fx {
     const t = this.texts[this.texts.length - 1];
     t.key = key;
     t.n = n;
+  }
+
+  /** A strike into a daze (sim/opening.ts): a big white number, a double ring and a gold spray. */
+  opening(x: number, y: number, dmg: number): void {
+    this.burst(x, y, '#ffffff', 8, 7);
+    this.burst(x, y, '#ffd24a', 8, 5);
+    this.ring(x, y, 1.3, '#ffffff', 0.28);
+    this.ring(x, y, 0.7, '#ffd24a', 0.2);
+    this.text(x, y - 0.6, `${dmg}!`, '#ffffff');
+    this.texts[this.texts.length - 1].big = true;
   }
 
   addShake(amount: number): void {

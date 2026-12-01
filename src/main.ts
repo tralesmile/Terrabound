@@ -3,6 +3,7 @@ import { capLabel, loadLayout } from './ui/keylayout';
 import { TEACH } from './sim/teach';
 import { Haptics, padRumble } from './platform/haptics';
 import { digChips } from './render/digfx';
+import { OPENING } from './sim/opening';
 import { HIT_FEEL } from './sim/hitfeel';
 import { SETS } from './sim/sets';
 import { PREFIXES, RARITY, prefixedName } from './sim/rarity';
@@ -590,10 +591,13 @@ function boot(): void {
         fx.addShake(0.12);
         break;
       case 'enemyhit':
-        fx.burst(e.x, e.y, '#ffd24a', 6, 5);
-        fx.text(e.x, e.y - 0.5, String(e.dmg), '#ffd24a');
+        if (e.open) fx.opening(e.x, e.y, e.dmg);
+        else {
+          fx.burst(e.x, e.y, '#ffd24a', 6, 5);
+          fx.text(e.x, e.y - 0.5, String(e.dmg), '#ffd24a');
+        }
         // Screen trauma by attack class (hitfeel.ts): a rapid-fire burst stays readable, a bomb kicks.
-        fx.addShake(HIT_FEEL[e.cls ?? 'melee'].trauma);
+        fx.addShake(HIT_FEEL[e.cls ?? 'melee'].trauma + (e.open ? OPENING.trauma : 0));
         break;
       case 'enemykill':
         // e.y is mid-body (feet - 0.5); shatter wants the feet.
