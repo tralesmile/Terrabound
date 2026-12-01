@@ -1,3 +1,4 @@
+import { SPIRE_MAX, SPIRE_SPACING, drawSpire, spireAt } from './spires';
 import { aoRects } from './ao';
 import { drawFoeRim, edgePixels, foeRimAlpha } from './foerim';
 import { computeRims, floorGlowBands, rimColor, type Rim } from './rimlight';
@@ -436,6 +437,7 @@ export class Renderer {
       ctx.fillRect(0, 0, w, Math.min(h, skyBottom));
       this.drawSkyDecor(ctx, horizon, time, world, game.time);
     }
+    this.drawSpires(ctx, world, shakeX, shakeY, time);
 
     // Tiles: cached chunks, then per-frame animated tiles.
     const x0 = Math.floor(this.camX - w / 2 / ts) - 1;
@@ -3258,6 +3260,28 @@ export class Renderer {
           ctx.fillRect(Math.round(x), Math.round(base - ph), Math.max(1, Math.round(pw)), Math.ceil(ph));
         }
       }
+    }
+  }
+
+  /** Crystal growths drawn last frame (e2e probe). */
+  spiresDrawn = 0;
+
+  /** Crystal Flats growths: world-anchored scenery behind every tile (spires.ts). */
+  private drawSpires(ctx: CanvasRenderingContext2D, world: Game['world'], shakeX: number, shakeY: number, time: number): void {
+    const ts = TS * this.scale;
+    const reach = this.w / 2 / ts + 5;
+    this.spiresDrawn = 0;
+    const last = Math.ceil((this.camX + reach) / SPIRE_SPACING);
+    for (let i = Math.floor((this.camX - reach) / SPIRE_SPACING); i <= last; i++) {
+      const s = spireAt(world, i);
+      // Dig out the ground under one and it is gone, so nothing is left hanging.
+      if (!s || !world.isSolid(s.col, world.surface[s.col])) continue;
+      const foot = Math.max(world.surface[s.col], world.surface[Math.max(0, s.col - 1)], world.surface[Math.min(world.w - 1, s.col + 1)]) + 0.6;
+      const base = this.sy(foot, shakeY);
+      if (base - (SPIRE_MAX + 1) * ts > this.h || base < 0) continue;
+      const wave = this.reduceFlash ? 0 : Math.sin(time * 0.9 + i * 2.3);
+      drawSpire(ctx, s, this.sx(s.col + 0.5, shakeX), base, ts, this.scale, this.day, Math.max(0, (wave - 0.9) / 0.1));
+      this.spiresDrawn++;
     }
   }
 

@@ -1442,6 +1442,10 @@ try {
     await page.waitForTimeout(500);
     if (ok) seen.push(biomeNames[b]);
     await page.screenshot({ path: path.join(out, `11-biome-${biomeNames[b]}.png`) });
+    if (biomeNames[b] === 'crystal') {
+      const spires = await page.evaluate(() => window.__terrabound.renderer.spiresDrawn);
+      check('Crystal Flats grows its own landmarks behind the ground', spires >= 1, `drawn=${spires}`);
+    }
     if (biomeNames[b] === 'ash') {
       // Surface variety: pale drift caps on the dune tops and clustered glowing crust cracks.
       const ash = await page.evaluate(() => {
