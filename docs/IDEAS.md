@@ -1,5 +1,12 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-01 run 110
+
+- Done: Shard ram (a charge you bait into a wall; your own blocks work), themed raid nights with a plate that says how to beat them, calmer crystal sand.
+- Weakest graphics: Crystal Flats still reads as one slab, now because the surface is dead level with few landmarks; add big surface crystal growths (background, never solid or ore-like) and wavy strata. Dim caves: new sprites need a bright body to read.
+- Weakest feel: a ram crash into a wall could knock a pebble drop loose or double your hit on a dazed foe ("hit while dazed" bonus for lurker, leaper and ram).
+- Weakest UI: robot talk lines are still bare text (the raid line now has a plate). Weakest progression: no "2 iron to go" line. Weakest controls: no touch quick block wheel. Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-11-30 run 109
 
 - Done: hare, moss hog, frost goat and ash skink have their own shapes; Spore puffer (a hazard you route around or shoot); boss arrival and first-defeat story cards with a Hollow radio that loses confidence.

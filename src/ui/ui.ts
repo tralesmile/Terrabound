@@ -192,6 +192,8 @@ const TOOL_SLOTS: { tool: Tool; label: string; key: string }[] = [
 ];
 
 const FONT = 'ui-monospace, Menlo, Consolas, "Courier New", monospace';
+/** Raid plate height in UI units with a two-line tip. */
+const RAID_PLATE_H = 3.35;
 /** Short cost labels; any item without one falls back to its lower-cased display name. */
 const SHORT: Partial<Record<ItemId, string>> = { rust: 'rust', metal: 'metal', iron_scrap: 'iron', copper_wire: 'copper' };
 
@@ -745,21 +747,26 @@ export class UI {
 
   /** The raid counter's plate: what is coming, and under it the one thing that beats it. */
   private raidPlate(ctx: CanvasRenderingContext2D, title: string, tip: string, w: number, u: number, color: string): void {
+    const slot = this.raidSlot ?? bossBarSlot({ w, u, gapL: 0, gapR: w, hudLow: u * 6, lowL: u, lowR: w - u });
     const big = Math.round(u * 0.85);
     const small = Math.round(u * 0.68);
-    const max = w - u * 2;
     ctx.font = `bold ${big}px ${FONT}`;
     const tw = ctx.measureText(title).width;
     ctx.font = `bold ${small}px ${FONT}`;
-    const pw = Math.min(max, Math.max(tw, ctx.measureText(tip).width) + u * 1.4);
-    const r = { x: (w - pw) / 2, y: u * 3.85, w: pw, h: u * 2.45 };
+    const full = Math.max(tw, ctx.measureText(tip).width) + u * 1.4;
+    const pw = Math.min(slot.w, full);
+    // A narrow slot gives the tip a second line rather than shrinking it out of reach.
+    const lines = wrapText(tip, pw - u * 0.8, (t) => ctx.measureText(t).width);
+    const y = slot.below ? slot.y - u * 1.45 : u * 3.85;
+    const r = { x: slot.x + (slot.w - pw) / 2, y, w: pw, h: u * (RAID_PLATE_H - (lines.length > 1 ? 0 : 0.9)) };
     this.raidRect = r;
     ctx.fillStyle = 'rgba(8,10,18,0.72)';
     ctx.fillRect(r.x, r.y, r.w, r.h);
     ctx.fillStyle = color;
     ctx.fillRect(r.x, r.y, r.w, Math.max(2, Math.round(u * 0.12)));
-    this.text(ctx, title, w / 2, u * 4.65, big, color, 'center', pw - u * 0.8);
-    this.text(ctx, tip, w / 2, u * 5.65, small, '#c9d0e4', 'center', pw - u * 0.8);
+    const mid = r.x + r.w / 2;
+    this.text(ctx, title, mid, y + u * 0.8, big, color, 'center', pw - u * 0.8);
+    lines.forEach((line, i) => this.text(ctx, line, mid, y + u * (1.8 + i * 0.9), small, '#c9d0e4', 'center', pw - u * 0.8));
   }
 
   /** Raid warning: a countdown under the HUD and a pulsing arrow on the screen edge the wave comes from. */
@@ -1037,6 +1044,8 @@ export class UI {
   }
   /** Boss bar placement worked out by the HUD this frame (it moves the toast column when it drops lower). */
   private bossSlot: BossSlot | null = null;
+  /** The same placement for the raid plate. */
+  private raidSlot: BossSlot | null = null;
   /** Fill colour the boss bar was drawn in last frame (e2e). */
   bossBarFill = '';
   /** Boss bar with its title on screen this frame (e2e), or null. */
@@ -1947,10 +1956,11 @@ export class UI {
     this.toastRects = [];
     let ty = tl.y;
     this.bossSlot = null;
-    if (game.boss) {
+    this.raidSlot = null;
+    if (game.boss || game.raid || game.raidWarn) {
       const mirrored = this.hudMirrored;
       const btnR = anc.bx + bwid;
-      this.bossSlot = bossBarSlot({
+      const slot = bossBarSlot({
         w, u,
         gapL: mirrored ? btnR : statusR,
         gapR: mirrored ? x : anc.bx,
@@ -1958,7 +1968,14 @@ export class UI {
         lowL: mirrored ? btnR + u : x,
         lowR: mirrored ? w - u : anc.bx - u,
       });
-      if (this.bossSlot.below) ty = Math.max(ty, this.bossSlot.y + this.bossSlot.h + u * 0.6);
+      if (game.boss) {
+        this.bossSlot = slot;
+        if (slot.below) ty = Math.max(ty, slot.y + slot.h + u * 0.6);
+      } else {
+        // The raid plate takes the boss bar's place; where that is under the HUD, the column starts below it.
+        this.raidSlot = slot;
+        if (slot.below) ty = Math.max(ty, slot.y - u * 1.45 + u * RAID_PLATE_H + u * 0.6);
+      }
     }
     const goal = game.goal;
     this.goalRect = null;

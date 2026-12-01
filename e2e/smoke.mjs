@@ -5863,6 +5863,22 @@ try {
     });
     check('small phone: the longest story card wraps on screen, clear of the boss bar and toasts', !!phoneStory.r && phoneStory.r.x >= 0 && phoneStory.r.x + phoneStory.r.w <= phoneStory.w && phoneStory.r.y + phoneStory.r.h <= phoneStory.h && !phoneStory.onBoss && !phoneStory.onToast, JSON.stringify(phoneStory));
     check('small phone: the boss bar and title clear the HP bars, the buttons and the toasts', bossHud.boss && !!bossHud.b && !bossHud.onBars && !bossHud.onBtn && !bossHud.onToast && bossHud.toasts >= 1, JSON.stringify(bossHud));
+    // The same small phone with the longest raid plate up: it must fit and stay clear of the HUD.
+    const phoneRaid = await spage.evaluate(async () => {
+      const { ui, game: g } = window.__terrabound;
+      g.boss = null;
+      g.raidWarn = { side: 1, n: 14, at: g.time + 20, theme: 'siege' };
+      ui.toasts = [];
+      ui.storyCard = null;
+      ui.toast('Shield siege tonight: 14 raiders from the east in 20 s', '#ff9a3c', 6);
+      await new Promise((r) => setTimeout(r, 450));
+      const r = ui.raidRect;
+      const hit = (a, b) => !!a && !!b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+      const btns = ui.rects.filter((q) => ['mute', 'map', 'recall', 'settings', 'heal'].includes(q.a.k));
+      return { r, w: innerWidth, onBars: hit(r, ui.barsRect), onBtn: btns.some((q) => hit(r, q)), onGoal: hit(r, ui.goalRect), onToast: ui.toastRects.some((t) => hit(r, t)), toasts: ui.toastRects.length };
+    });
+    await spage.screenshot({ path: path.join(out, '34g-mobile-raid-plate.png') });
+    check('small phone: the raid plate fits the screen, clear of the HP bars and buttons', !!phoneRaid.r && phoneRaid.r.x >= 0 && phoneRaid.r.x + phoneRaid.r.w <= phoneRaid.w && !phoneRaid.onBars && !phoneRaid.onBtn && !phoneRaid.onGoal && !phoneRaid.onToast && phoneRaid.toasts >= 1, JSON.stringify(phoneRaid));
     await spage.close();
   }
   {

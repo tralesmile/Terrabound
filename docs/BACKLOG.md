@@ -36,7 +36,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 
 ### P12-B Enemies, bosses and biomes (more to fight)
 
-- [ ] (run 103: wave 2 done, `enemyai.ts`: rock borer, fuse tick, lens sentry, bulwark; run 104: ceiling dropper done as the Roof lurker, `ambush.ts`; 12 hostile kinds; run 106: mimic chest done, `mimic.ts`, 13 hostile kinds. run 107: swarm and spawner done as the Scrap nest and Rust gnats, `nest.ts`, 15 kinds. run 108: Piston leaper, `leaper.ts`, and own sprites for vine, mite, ember and hulk; 16 hostile kinds. run 109: wildlife own sprites, `wildart.ts`; jungle native Spore puffer, `puffer.ts`, 17 kinds. Still open: grow toward 30 with at least 5 per biome, so add biome natives first) Enemy roster from 6 to about 30, 4-6 per run, at least 5 per biome with distinct behaviours: burrower (tunnels through blocks), sniper (telegraphed beam), swarm, shielded (hit the back), leaper, bomber, mimic chest, spawner nest (destroy it). Each needs a sprite, sound, drop, codex entry and a spawn-rule test.
+- [ ] (run 103: wave 2 done, `enemyai.ts`: rock borer, fuse tick, lens sentry, bulwark; run 104: ceiling dropper done as the Roof lurker, `ambush.ts`; 12 hostile kinds; run 106: mimic chest done, `mimic.ts`, 13 hostile kinds. run 107: swarm and spawner done as the Scrap nest and Rust gnats, `nest.ts`, 15 kinds. run 108: Piston leaper, `leaper.ts`, and own sprites for vine, mite, ember and hulk; 16 hostile kinds. run 109: wildlife own sprites, `wildart.ts`; jungle native Spore puffer, `puffer.ts`, 17 kinds. run 110: Crystal native Shard ram, `charger.ts`, 18 kinds. Ash and Frost still need natives. Still open: grow toward 30 with at least 5 per biome, so add biome natives first) Enemy roster from 6 to about 30, 4-6 per run, at least 5 per biome with distinct behaviours: burrower (tunnels through blocks), sniper (telegraphed beam), swarm, shielded (hit the back), leaper, bomber, mimic chest, spawner nest (destroy it). Each needs a sprite, sound, drop, codex entry and a spawn-rule test.
 - [x] (run 107, `elite.ts`: Plated, Swift, Hoarder; 1 in 16, only kinds already met, odds told on first sight) Elite variants: rare, glowing, one modifier, better drop, odds shown to the player.
 - [ ] One optional repeatable mini-boss per biome between the 7 main bosses (cosmetic trophy).
 - [ ] World events: Hollow Surge (drone wave at night), acid rain, magnetic storm (extra battery drain), solar flare; telegraphed in the HUD, never mandatory to survive by skipping a dive.
@@ -51,7 +51,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 - [ ] (run 102: timer and AND gate now live here; they drive `charges.ts`) Wiring and logic: switch, pressure plate, timer, AND/OR gate, signal lamp, door, trap; extends `lasergrid` and `power`.
 - [ ] Logistics (conveyors, sorters, depots) ONLY if it adds real decisions (placement, throughput, defence, drone hauling). Earlier runs dropped conveyors because the stash is shared; revisit only with that test in mind, otherwise skip.
 - [ ] Drone programming v2: more conditions and actions, builder and farmer drones, path visualisation, copy-paste blueprints of a base section.
-- [ ] Defence: turrets, shield domes, walls with HP, raid waves that threaten automation (`raids.ts`, `defences.ts`), tied to Hollow Surge. This is the "survive" pillar.
+- [ ] (run 110 done: themed raid nights with a counter on the warning, `raidtheme.ts`; still open: shield dome, wall HP shown, Hollow Surge tie-in) Defence: turrets, shield domes, walls with HP, raid waves that threaten automation (`raids.ts`, `defences.ts`), tied to Hollow Surge. This is the "survive" pillar.
 - [ ] Farming and fishing expansion: crop tiers, cooking buffs (battery, dig speed), rods, aquarium decor.
 - [ ] Pets and mounts: hover-bike and walker mounts (garage exists), pet abilities.
 - [ ] Creative sandbox mode (P4) with unlimited items, plus a photo mode.
@@ -106,6 +106,8 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
 
+- [ ] 2026-12-01 (run 110): raid summary card after a clear or at dawn (what held, which blocks were knocked loose, what turrets and spikes did), so base building visibly pays off; Dome Keeper's lesson that digging should visibly fund defence.
+- [ ] 2026-12-01 (run 110): auto-defence check: a built base should be able to win an early raid while the player is below ground, or the raid should wait; Dome Keeper players call forced returns "work". Sim test it.
 - [ ] 2026-11-30 (run 109): rare one-line Hollow radio on a dive state (first time under 25 percent battery deep down, a new layer record), reusing the story card; research says lines that notice the player land best; never more than one per dive.
 - [ ] 2026-11-30 (run 109): panel style for the bare raid counter and robot talk lines (screenshots 34-raid, 35e-scientist); part of P12-F UI polish.
 - [ ] 2026-11-30 (run 108): portal readability pass at small landscape iframe sizes (about 800x450 and 640x360): HUD text, goal card and workshop rows; CrazyGames requires it.

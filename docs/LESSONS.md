@@ -434,3 +434,8 @@
 - A new helper repeated a name that already existed (`wrapText` in `toastfx.ts`). Grep for the export before writing a text or layout helper.
 - A non-blocking overlay must not take whole-card input: only the story card's close box is a hit rect, so aiming and the touch stick still work over it.
 
+
+## 2026-12-01 run 110
+- The centred raid text had covered the HP bars and buttons on a 360 px phone ever since raids shipped; only desktop had a raid screenshot. Guard: the raid plate now uses `bossBarSlot` and a 360x640 e2e check. Any new top-centre HUD element must use that slot and get a small-phone check.
+- A new constant `CHARGE` clashed with `charges.ts` in `game.ts` (now `RAM`). Grep exports before naming a tuning table.
+- Drafting the next slice in a `git worktree` during a ship worked again (run 106); drafting new modules in the scratchpad during the baseline gate saved the wait.

@@ -1260,3 +1260,12 @@ Run 64 shipped one green commit (2399893) but stopped before its docs. **Done:**
 
 **Known issues:** the balance bot does not fight, so puffer difficulty is untested in real play; its sounds are not heard on real hardware. Story cards show during the fight, above the hotbar; not tried on a real phone. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
 
+
+
+## 2026-12-01 Scheduled run 110
+
+**Done:** baseline green. (1) Shard ram (`sim/charger.ts`), Crystal Flats native: paws 0.7 s while an amber lane shows the run, charges straight (16 damage), any wall stops it and dazes it 1.6 s; 18 hostile kinds, drops 2 crystal. (2) Themed raid nights (`sim/raidtheme.ts`): Wisp raid, Gnat swarm, Shield siege; only kinds the save has met, never the first raid; warning and counter sit on a plate with one tip; the bonus pays the plain wave size. (3) Polish: crystal sand lost its grid of bright specks. Research topic 6. No save change (the new kind passes `sanitizeMet`). 199 test files, 1354 tests; JS 221 KB gzip; balance bot 24/24 affordable, 12/96 deaths. Screenshots `05n-ram-paw`, `05o-ram-dazed`, `34f-raid-theme`, `34g-mobile-raid-plate`, `11-biome-crystal`, `10-gallery`.
+
+**Next:** natives for Ash and Frost; raid summary card and the auto-defence check (P12-H); Crystal Flats surface growths; ruins and logs placed by act.
+
+**Known issues:** the balance bot neither fights nor raids, so ram and themed-raid difficulty is untested in real play (swarm and siege are the ones to watch). New sounds are not heard on real hardware. The raid plate is checked at 360x640 portrait only, not small landscape. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
