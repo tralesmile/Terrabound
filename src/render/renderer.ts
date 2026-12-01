@@ -25,6 +25,8 @@ import { drawDisguise, lidLift } from './mimicart';
 import { drawNestSwell, nestScale } from './nestfx';
 import { drawSporeCloud, pufferScale } from './pufferfx';
 import { drawGlob, drawLobMark, lobberScale } from './lobberfx';
+import { drawCoreGlow, drawThread } from './siphonfx';
+import { linkShare } from '../sim/siphon';
 import { LOB, arcPoint, globAt, lobArc, stokeShare } from '../sim/lobber';
 import { PUFF, cloudRadius, puffSwell } from '../sim/puffer';
 import { drawEliteAura } from './elitefx';
@@ -3625,6 +3627,13 @@ export class Renderer {
         // Elites glow in their modifier's colour, dark cave or not.
         drawEliteAura(ctx, x, this.sy(e.y + stepEase(e.lift ?? 0), shakeY), d.halfW * 2 * ts, d.h * ts, u, time, ELITES[e.elite].color);
         elites++;
+      }
+      // Its cold core shows in any dark: you can find the thing that is after your battery.
+      if (d.siphon) drawCoreGlow(ctx, x, y - (d.h * ts) / 2, u, this.reduceFlash ? 0 : time, e.id);
+      if (d.siphon && (e.linkT !== undefined || e.drinkT !== undefined)) {
+        const flow = this.reduceFlash ? 0 : time;
+        drawThread(ctx, x, y - (d.h * ts) / 2, this.sx(game.body.x, shakeX), this.sy(game.body.y - 0.9, shakeY), u, flow, linkShare(e), e.drinkT !== undefined);
+        signs++;
       }
       const throwing = d.lob && (e.stokeT !== undefined || e.lobT !== undefined) ? lobArc(e) : null;
       if (throwing) {

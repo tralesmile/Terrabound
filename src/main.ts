@@ -969,6 +969,10 @@ function boot(): void {
         fx.burst(e.tx, e.ty, '#ff8aa0', 6, 4);
         if (e.hit) fx.addShake(0.25);
         break;
+      case 'siphonback':
+        fx.text(e.x, e.y - 0.3, `+${e.n} BAT`, '#7ff4ff');
+        fx.burst(e.x, e.y, '#7ff4ff', 14, 5);
+        break;
       case 'lobthrow':
         fx.burst(e.x, e.y, '#ff8a2a', 8, 3);
         break;

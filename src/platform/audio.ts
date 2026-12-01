@@ -236,6 +236,18 @@ export class Sfx {
         // A low two-note horn: something special walked in.
         if (this.ok('elitespot', 800)) [196, 294].forEach((f, i) => this.tone(f, 0.26, 'sawtooth', 0.055, undefined, i * 0.16));
         break;
+      case 'siphonlink':
+        // Thin glassy whine as the thread reaches out.
+        if (this.ok('siphonlink', 300)) [880, 990, 1175].forEach((f, i) => this.tone(f, 0.2, 'sine', 0.045, f * 1.15, i * 0.24));
+        break;
+      case 'siphondrink':
+        // Falling two-note: charge leaving.
+        if (this.ok('siphondrink', 300)) [740, 494].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.08, f * 0.7, i * 0.14));
+        break;
+      case 'siphonback':
+        // Rising: charge coming home.
+        if (this.ok('siphonback', 200)) [523, 784, 1046].forEach((f, i) => this.tone(f, 0.1, 'square', 0.05, undefined, i * 0.07));
+        break;
       case 'lobstoke':
         // A furnace drawing breath.
         if (this.ok('lobstoke', 300)) [80, 105, 140].forEach((f, i) => this.tone(f, 0.22, 'sawtooth', 0.045, f * 1.4, i * 0.25));

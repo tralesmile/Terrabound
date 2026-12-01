@@ -36,6 +36,7 @@ const CREATURE_NOTES: Record<EnemyKind, string> = {
   sentry: 'An old survey lens below 40 m. Any block between you stops its beam. Drops crystal.',
   bulwark: 'A loader plated at the front, below 32 m. Hit its back or use a blast. Drops metal.',
   mimic: 'Poses as a chest below 20 m. A real chest bobs; a mimic parts its lid and shows teeth.',
+  siphon: 'Frozen Spires only. A wall or distance snaps its thread. Destroying it returns the charge it took.',
   lobber: 'Ash Dunes only. A roof catches its globs, and it cannot throw up close. Drops copper wire.',
   puffer: 'Overgrown Ruins only. Its spore cloud stings once and then hangs. Drops biomass.',
   nest: 'A rust mound below 28 m that breeds gnats. Break it to drop them all.',

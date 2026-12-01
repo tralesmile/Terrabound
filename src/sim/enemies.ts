@@ -8,9 +8,10 @@ import { stepMimic } from './mimic';
 import { stepCharger, endRush, RAM } from './charger';
 import { ELITES, type EliteMod } from './elite';
 import { stepLobber } from './lobber';
+import { hoverDir } from './siphon';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon';
 
 export interface EnemyDef {
   name: string;
@@ -42,6 +43,10 @@ export interface EnemyDef {
   charge?: boolean;
   /** Stokes while the landing spot shows, then lobs a glob in an arc (lobber.ts). */
   lob?: boolean;
+  /** Hangs back and drinks battery along a thread (siphon.ts). */
+  siphon?: boolean;
+  /** Never joins the night's surface fliers. */
+  deepOnly?: boolean;
   /** Hangs from the roof and drops on whoever walks under it (ambush.ts). */
   ambush?: boolean;
   /** Poses as a chest until disturbed (mimic.ts). */
@@ -98,6 +103,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   puffer: { name: 'Spore puffer', hp: 28, speed: 0, contact: 0, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.JUNGLE, rooted: true, puffer: true, rare: 0.5, loot: [['biomass', 3]] },
   ram: { name: 'Shard ram', hp: 32, speed: 1.7, contact: 8, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.CRYSTAL, charge: true, loot: [['crystal', 2]] },
   lobber: { name: 'Slag lobber', hp: 30, speed: 1.4, contact: 8, halfW: 0.45, h: 0.75, flying: false, minDepth: 14, biome: B.ASH, lob: true, rare: 0.6, loot: [['copper_wire', 2], ['iron_scrap', 1]] },
+  siphon: { name: 'Frost siphon', hp: 20, speed: 2.4, contact: 0, halfW: 0.35, h: 0.7, flying: true, deepOnly: true, minDepth: 18, biome: B.FROST, siphon: true, rare: 0.45, loot: [['crystal', 1], ['copper_wire', 1]] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
@@ -106,7 +112,7 @@ export function spawnableKinds(depth: number, biome: number, flyingOnly = false)
   return (Object.keys(ENEMIES) as EnemyKind[]).filter((k) => {
     const d = ENEMIES[k];
     if (d.passive || d.brood) return false;
-    if (flyingOnly && !d.flying) return false;
+    if (flyingOnly && (!d.flying || d.deepOnly)) return false;
     if (!flyingOnly && depth < d.minDepth) return false;
     return d.biome === undefined || d.biome === biome;
   });
@@ -183,6 +189,12 @@ export interface Enemy {
   stoked?: boolean;
   lobbed?: boolean;
   splat?: { x: number; y: number };
+  /** Siphon: thread wind-up, drinking seconds, rest left, charge taken so far and the tell frame flag. */
+  linkT?: number;
+  drinkT?: number;
+  siphonCd?: number;
+  stolen?: number;
+  linked?: boolean;
   /** Mimic: posing as a chest, reveal seconds, and the lid-opened frame flag. */
   disguised?: boolean;
   revealT?: number;
@@ -321,8 +333,11 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
     const dy = py - 0.9 + Math.sin(e.age * 3 + e.phase) * 0.8 - e.y;
     const dist = Math.hypot(dx, dy);
     const chase = (e.raid || dist < 12) && dist > 0.01;
-    const tvx = chase ? (dx / dist) * d.speed : Math.sin(e.age + e.phase) * d.speed * 0.4;
-    const tvy = chase ? (dy / dist) * d.speed : Math.cos(e.age * 1.3 + e.phase) * d.speed * 0.3;
+    // A siphon holds its distance instead of ramming: toward, away or hanging still.
+    const toward = d.siphon ? hoverDir(dist) : 1;
+    const tvx = chase ? toward * (dx / dist) * d.speed : Math.sin(e.age + e.phase) * d.speed * 0.4;
+    // Backing off it still drifts level with you, so the thread stays easy to see.
+    const tvy = chase ? (d.siphon ? Math.max(-1, Math.min(1, dy)) : dy / dist) * d.speed : Math.cos(e.age * 1.3 + e.phase) * d.speed * 0.3;
     const k = Math.min(1, 4 * dt);
     e.vx += (tvx - e.vx) * k;
     e.vy += (tvy - e.vy) * k;

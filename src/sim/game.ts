@@ -20,6 +20,7 @@ import { eliteEligible, eliteLoot, makeElite, rollElite, type EliteMod } from '.
 import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
 import { LOB } from './lobber';
+import { siphonTake, snapLink, stepSiphon } from './siphon';
 import { MIMIC, mimicHarmless, mimicHidden, openMimic } from './mimic';
 import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
@@ -289,6 +290,9 @@ export type GameEvent =
   | { t: 'ramcrash'; x: number; y: number; dir: number }
   | { t: 'mimicopen'; x: number; y: number }
   | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; x: number; y: number }
+  | { t: 'siphonlink'; x: number; y: number }
+  | { t: 'siphondrink'; x: number; y: number }
+  | { t: 'siphonback'; x: number; y: number; n: number }
   | { t: 'lobstoke'; x: number; y: number }
   | { t: 'lobthrow'; x: number; y: number }
   | { t: 'lobsplat'; x: number; y: number; radius: number; hit: boolean }
@@ -2727,6 +2731,38 @@ export class Game {
     this.enemyStrike(pod, true, PUFF.dmg, 4, -3);
   }
 
+  /** Frost siphons (siphon.ts): a thread you can see, then charge drains along it. */
+  private stepThread(e: Enemy, dt: number): void {
+    const b = this.body;
+    const cy = e.y - ENEMIES[e.kind].h / 2;
+    const ty = b.y - BODY_H / 2;
+    const reaching = e.linkT !== undefined;
+    const drinking = stepSiphon(e, dt, Math.hypot(b.x - e.x, ty - cy), clearSight(this.world, e.x, cy, b.x, ty));
+    if (e.linked) {
+      e.linked = false;
+      this.emit({ t: 'siphonlink', x: e.x, y: cy });
+    }
+    if (!drinking) return;
+    if (e.teach) {
+      // A teacher's first thread latches and lets go without taking anything.
+      snapLink(e);
+      this.teachTouch(e);
+      return;
+    }
+    if (reaching) this.emit({ t: 'siphondrink', x: e.x, y: cy });
+    const take = siphonTake(this.battery, this.derived.maxBattery, dt);
+    this.battery -= take;
+    e.stolen = (e.stolen ?? 0) + take;
+  }
+
+  /** A destroyed siphon spills back what it drank. */
+  private refundSiphon(e: Enemy): void {
+    const back = Math.min(e.stolen ?? 0, this.derived.maxBattery - this.battery);
+    if (back < 0.5) return;
+    this.battery += back;
+    this.emit({ t: 'siphonback', x: e.x, y: e.y - ENEMIES[e.kind].h, n: Math.round(back) });
+  }
+
   /** A dead nest takes its swarm with it: gnats burst and drop nothing. */
   private wiltOrphans(alive: Enemy[]): Enemy[] {
     if (this.deadNests.size === 0) return alive;
@@ -2765,6 +2801,10 @@ export class Game {
       }
       if (ENEMIES[e.kind].nest && !atBase) this.stepBrood(e, dt);
       if (ENEMIES[e.kind].puffer && !atBase) this.stepSpores(e, dt);
+      if (ENEMIES[e.kind].siphon && !e.raid) {
+        if (!atBase) this.stepThread(e, dt);
+        else if (e.linkT !== undefined || e.drinkT !== undefined) snapLink(e);
+      }
       if (e.slammed) this.resolveSlam(e, atBase);
       if (e.stoked) {
         e.stoked = false;
@@ -2834,6 +2874,7 @@ export class Game {
       if (e.hp <= 0) {
         this.emit({ t: 'enemykill', x: e.x, y: e.y - 0.5, kind: e.kind });
         if (ENEMIES[e.kind].nest) this.deadNests.add(e.id);
+        if (ENEMIES[e.kind].siphon) this.refundSiphon(e);
         const plain = ENEMIES[e.kind].loot ?? [[ENEMIES[e.kind].drop ?? 'iron_scrap', 1] as const];
         const loot = e.elite ? eliteLoot(plain, e.elite) : plain;
         loot.forEach(([item, n], i) => addDrop(this.drops, makeDrop(item, n, e.x, e.y - 0.4, (hash2(e.id, 3 + i, 77) - 0.5) * 4, -6)));

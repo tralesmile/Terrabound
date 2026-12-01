@@ -850,6 +850,50 @@ try {
       g.hitStop = 0;
     });
   }
+  // The frost siphon: its thread must be visible in the dark while it drinks.
+  {
+    const thread = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, battery: g.battery, tiles: [], met: [...g.save.met] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.hitStop = 30;
+      g.save.met.push('siphon');
+      const mk = (id, x, up, extra) => ({ id, kind: 'siphon', x, y: by - up, vx: 0, vy: 0, hp: 20, dir: x < bx ? 1 : -1, iframes: 0, age: 0.1, phase: 0, ...extra });
+      g.enemies = [mk(63, bx + 4.5, 1.6, { drinkT: 1 }), mk(64, bx - 4, 1.2, { linkT: 0.55 })];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 350));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      const signs = renderer.foeSigns.signs;
+      window.__siphonKeep = keep;
+      return { signs };
+    });
+    await page.screenshot({ path: path.join(out, '05q-frost-siphon.png'), clip: { x: 360, y: 180, width: 600, height: 280 } });
+    check('a frost siphon shows its reaching and drinking threads in the dark', thread.signs >= 2, JSON.stringify(thread));
+    await page.evaluate(() => {
+      const { game: g } = window.__terrabound;
+      const k = window.__siphonKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vy = 0;
+      g.hp = k.hp;
+      g.battery = k.battery;
+      g.save.met = k.met;
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+  }
   // The shard ram: it paws with its amber lane showing, charges, and a one-block step stops it dazed.
   {
     const posed = await page.evaluate(async () => {
