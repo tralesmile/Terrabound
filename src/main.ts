@@ -969,6 +969,16 @@ function boot(): void {
         fx.burst(e.tx, e.ty, '#ff8aa0', 6, 4);
         if (e.hit) fx.addShake(0.25);
         break;
+      case 'lobthrow':
+        fx.burst(e.x, e.y, '#ff8a2a', 8, 3);
+        break;
+      case 'lobsplat':
+        // Molten spatter as wide as the reach, so the dodge reads.
+        fx.burst(e.x, e.y - 0.2, '#ff8a2a', 18, 6);
+        fx.burst(e.x, e.y - 0.2, '#ffe27a', 8, 4);
+        fx.ring(e.x, e.y, e.radius, '#ff9a3c', 0.25);
+        fx.addShake(e.hit ? 0.35 : 0.15);
+        break;
       case 'tickburst':
         fx.burst(e.x, e.y, '#ff9a3c', 22, 7);
         fx.burst(e.x, e.y, '#ffe14a', 10, 4);

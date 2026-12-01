@@ -3,7 +3,7 @@ import { ENEMY_ART_UNIT, ENEMY_FRAMES, ENEMY_LOOKS, ENEMY_W, PAL, raiderRemap } 
 import { eyeOffset } from '../src/render/foefx';
 import { ENEMIES } from '../src/sim/enemies';
 
-const NATIVES = ['ram', 'puffer', 'vine', 'mite', 'ember', 'hulk', 'leaper', 'hare', 'hog', 'goat', 'lizard'] as const;
+const NATIVES = ['lobber', 'ram', 'puffer', 'vine', 'mite', 'ember', 'hulk', 'leaper', 'hare', 'hog', 'goat', 'lizard'] as const;
 
 describe('biome natives and wildlife have their own sprites', () => {
   it('each sprite is about as tall as its hitbox', () => {

@@ -236,6 +236,21 @@ export class Sfx {
         // A low two-note horn: something special walked in.
         if (this.ok('elitespot', 800)) [196, 294].forEach((f, i) => this.tone(f, 0.26, 'sawtooth', 0.055, undefined, i * 0.16));
         break;
+      case 'lobstoke':
+        // A furnace drawing breath.
+        if (this.ok('lobstoke', 300)) [80, 105, 140].forEach((f, i) => this.tone(f, 0.22, 'sawtooth', 0.045, f * 1.4, i * 0.25));
+        break;
+      case 'lobthrow':
+        // A hollow thump as the glob leaves.
+        if (this.ok('lobthrow', 200)) this.tone(170, 0.16, 'triangle', 0.1, 70);
+        break;
+      case 'lobsplat':
+        // A wet sizzle.
+        if (this.ok('lobsplat', 120)) {
+          this.noise(0.28, 0.14);
+          this.tone(90, 0.18, 'square', 0.05, 45);
+        }
+        break;
       case 'puffswell':
         // A rising, breathy creak while the bulb fills.
         if (this.ok('puffswell', 300)) [150, 190, 240].forEach((f, i) => this.tone(f, 0.2, 'sine', 0.07, f * 1.35, i * 0.24));

@@ -24,6 +24,8 @@ import { ENEMIES, hopWindup, slamWindup } from '../sim/enemies';
 import { drawDisguise, lidLift } from './mimicart';
 import { drawNestSwell, nestScale } from './nestfx';
 import { drawSporeCloud, pufferScale } from './pufferfx';
+import { drawGlob, drawLobMark, lobberScale } from './lobberfx';
+import { LOB, arcPoint, globAt, lobArc, stokeShare } from '../sim/lobber';
 import { PUFF, cloudRadius, puffSwell } from '../sim/puffer';
 import { drawEliteAura } from './elitefx';
 import { ELITES } from '../sim/elite';
@@ -598,7 +600,8 @@ export class Renderer {
       // A nest puffs up and shudders before it hatches; spent, it sags.
       const bloat = d.nest && hit.sx === 1 ? nestScale(nestSwell(e), nestSpent(e), this.reduceFlash ? 0 : time) : null;
       const spores = d.puffer && hit.sx === 1 ? pufferScale(puffSwell(e), e.cloudT !== undefined, this.reduceFlash ? 0 : time) : null;
-      const sq = bloat ?? spores ?? crouch ?? hit;
+      const stoke = d.lob && hit.sx === 1 ? lobberScale(stokeShare(e)) : null;
+      const sq = bloat ?? spores ?? stoke ?? crouch ?? hit;
       const blink = !this.reduceFlash && d.fuse !== undefined && fuseFlash(e.fuseT, d.fuse.fuse);
       // A borer inside the rock is only a faint shape under its dust mound (drawFoeSigns).
       if (e.buried) ctx.globalAlpha = 0.3;
@@ -3622,6 +3625,18 @@ export class Renderer {
         // Elites glow in their modifier's colour, dark cave or not.
         drawEliteAura(ctx, x, this.sy(e.y + stepEase(e.lift ?? 0), shakeY), d.halfW * 2 * ts, d.h * ts, u, time, ELITES[e.elite].color);
         elites++;
+      }
+      const throwing = d.lob && (e.stokeT !== undefined || e.lobT !== undefined) ? lobArc(e) : null;
+      if (throwing) {
+        const due = ((e.stokeT ?? LOB.windup) + (e.lobT ?? 0)) / (LOB.windup + LOB.flight);
+        drawLobMark(ctx, this.sx(throwing.x1, shakeX), this.sy(throwing.y1, shakeY), LOB.radius * ts, u, due);
+        const glob = globAt(e);
+        if (glob) {
+          const from = arcPoint(throwing, Math.max(0, (e.lobT ?? 0) / LOB.flight - 0.05));
+          const len = Math.hypot(glob.x - from.x, glob.y - from.y) || 1;
+          drawGlob(ctx, this.sx(glob.x, shakeX), this.sy(glob.y, shakeY), (glob.x - from.x) / len, (glob.y - from.y) / len, u);
+        }
+        signs++;
       }
       if (d.puffer && e.cloudT !== undefined) {
         // The cloud draws over the darkness at its true damage radius.

@@ -807,6 +807,49 @@ try {
     });
     check('a winding leaper marks its landing spot, pounces and lands dazed', posed.signs >= 1 && landed.dazed, JSON.stringify({ ...posed, ...landed }));
   }
+  // The slag lobber: one stoking with its landing ring showing, one with a glob in the air.
+  {
+    const lob = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [], met: [...g.save.met] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.hitStop = 30;
+      g.save.met.push('lobber');
+      const mk = (id, x, extra) => ({ id, kind: 'lobber', x, y: by - 0.01, vx: 0, vy: 0, hp: 30, dir: x < bx ? 1 : -1, iframes: 0, age: 0.1, phase: 0, lobX0: x, lobY0: by - 0.8, ...extra });
+      g.enemies = [mk(61, bx + 6, { lobX1: bx + 0.5, lobY1: by - 0.2, lobT: 0.45 }), mk(62, bx - 5.5, { lobX1: bx - 1.5, lobY1: by - 0.2, stokeT: 0.6 })];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 350));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      const signs = renderer.foeSigns.signs;
+      window.__lobKeep = keep;
+      return { signs };
+    });
+    await page.screenshot({ path: path.join(out, '05p-slag-lobber.png'), clip: { x: 360, y: 180, width: 600, height: 280 } });
+    check('a slag lobber marks where its glob will land and the glob is visible in flight', lob.signs >= 2, JSON.stringify(lob));
+    await page.evaluate(() => {
+      const { game: g } = window.__terrabound;
+      const k = window.__lobKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vy = 0;
+      g.hp = k.hp;
+      g.save.met = k.met;
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+  }
   // The shard ram: it paws with its amber lane showing, charges, and a one-block step stops it dazed.
   {
     const posed = await page.evaluate(async () => {

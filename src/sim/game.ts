@@ -19,6 +19,7 @@ import { chargeHarmless, RAM } from './charger';
 import { eliteEligible, eliteLoot, makeElite, rollElite, type EliteMod } from './elite';
 import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
+import { LOB } from './lobber';
 import { MIMIC, mimicHarmless, mimicHidden, openMimic } from './mimic';
 import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
@@ -288,6 +289,9 @@ export type GameEvent =
   | { t: 'ramcrash'; x: number; y: number; dir: number }
   | { t: 'mimicopen'; x: number; y: number }
   | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; x: number; y: number }
+  | { t: 'lobstoke'; x: number; y: number }
+  | { t: 'lobthrow'; x: number; y: number }
+  | { t: 'lobsplat'; x: number; y: number; radius: number; hit: boolean }
   | { t: 'puffswell'; x: number; y: number }
   | { t: 'puffcloud'; x: number; y: number }
   | { t: 'nestswell'; x: number; y: number }
@@ -2762,6 +2766,15 @@ export class Game {
       if (ENEMIES[e.kind].nest && !atBase) this.stepBrood(e, dt);
       if (ENEMIES[e.kind].puffer && !atBase) this.stepSpores(e, dt);
       if (e.slammed) this.resolveSlam(e, atBase);
+      if (e.stoked) {
+        e.stoked = false;
+        this.emit({ t: 'lobstoke', x: e.x, y: e.y - ENEMIES[e.kind].h });
+      }
+      if (e.lobbed) {
+        e.lobbed = false;
+        this.emit({ t: 'lobthrow', x: e.x, y: e.y - LOB.mouth });
+      }
+      if (e.splat) this.resolveSplat(e, e.splat, atBase);
       if (e.surfaced) {
         e.surfaced = false;
         this.emit({ t: 'surface', x: e.x, y: e.y });
@@ -3049,6 +3062,18 @@ export class Game {
     const inReach = !atBase && Math.hypot(b.x - e.x, b.y - e.y) <= d.radius && clearSight(this.world, e.x, e.y - 0.3, b.x, b.y - 0.9);
     const hit = this.enemyStrike(e, inReach, d.dmg, 9, -8);
     this.emit({ t: 'tickburst', x: e.x, y: e.y - 0.3, radius: d.radius, hit });
+  }
+
+  /** A lobbed glob burst: it hurts a player inside the splash who is not behind something solid. */
+  private resolveSplat(e: Enemy, at: { x: number; y: number }, atBase: boolean): void {
+    e.splat = undefined;
+    const b = this.body;
+    // Distance to the nearest part of the body, so the drawn ring is the real reach.
+    const nx = Math.max(b.x - HALF_W, Math.min(at.x, b.x + HALF_W));
+    const ny = Math.max(b.y - BODY_H, Math.min(at.y, b.y));
+    const reaches = !atBase && Math.hypot(at.x - nx, at.y - ny) <= LOB.radius && clearSight(this.world, at.x, at.y - 0.2, b.x, b.y - BODY_H / 2);
+    const hit = this.enemyStrike(e, reaches, LOB.dmg, 6, -5);
+    this.emit({ t: 'lobsplat', x: at.x, y: at.y, radius: LOB.radius, hit });
   }
 
   /** Apply a telegraphed enemy attack; a teacher's first one only shoves. Returns true when it hurt. */

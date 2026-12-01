@@ -7,9 +7,10 @@ import { LEAP, stepLeaper } from './leaper';
 import { stepMimic } from './mimic';
 import { stepCharger, endRush, RAM } from './charger';
 import { ELITES, type EliteMod } from './elite';
+import { stepLobber } from './lobber';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber';
 
 export interface EnemyDef {
   name: string;
@@ -39,6 +40,8 @@ export interface EnemyDef {
   leap?: boolean;
   /** Paws, then charges in a straight line until a wall or its breath stops it (charger.ts). */
   charge?: boolean;
+  /** Stokes while the landing spot shows, then lobs a glob in an arc (lobber.ts). */
+  lob?: boolean;
   /** Hangs from the roof and drops on whoever walks under it (ambush.ts). */
   ambush?: boolean;
   /** Poses as a chest until disturbed (mimic.ts). */
@@ -94,6 +97,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   leaper: { name: 'Piston leaper', hp: 22, speed: 1.8, contact: 13, halfW: 0.4, h: 0.65, flying: false, minDepth: 22, leap: true, drop: 'metal' },
   puffer: { name: 'Spore puffer', hp: 28, speed: 0, contact: 0, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.JUNGLE, rooted: true, puffer: true, rare: 0.5, loot: [['biomass', 3]] },
   ram: { name: 'Shard ram', hp: 32, speed: 1.7, contact: 8, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.CRYSTAL, charge: true, loot: [['crystal', 2]] },
+  lobber: { name: 'Slag lobber', hp: 30, speed: 1.4, contact: 8, halfW: 0.45, h: 0.75, flying: false, minDepth: 14, biome: B.ASH, lob: true, rare: 0.6, loot: [['copper_wire', 2], ['iron_scrap', 1]] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
@@ -168,6 +172,17 @@ export interface Enemy {
   chargeCd?: number;
   pawed?: boolean;
   crashed?: boolean;
+  /** Lobber: stoke seconds, glob flight seconds, the locked arc, cooldown and the frame flags. */
+  stokeT?: number;
+  lobT?: number;
+  lobX0?: number;
+  lobY0?: number;
+  lobX1?: number;
+  lobY1?: number;
+  lobCd?: number;
+  stoked?: boolean;
+  lobbed?: boolean;
+  splat?: { x: number; y: number };
   /** Mimic: posing as a chest, reveal seconds, and the lid-opened frame flag. */
   disguised?: boolean;
   revealT?: number;
@@ -396,6 +411,7 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
   const planted =
     (d.slam !== undefined && !e.raid && stepSlam(e, d.slam, dt, grounded && !knock && Math.abs(px - e.x) < d.slam.range && Math.abs(py - e.y) < 1.5)) ||
     (d.beam !== undefined && stepBeam(world, e, d.beam, dt, px, py)) ||
+    (d.lob === true && !e.raid && stepLobber(world, e, dt, px, py, grounded)) ||
     (d.fuse !== undefined && stepFuse(e, d.fuse, dt, grounded && Math.hypot(px - e.x, py - e.y) < d.fuse.trigger));
   if (planted) {
     // Planted for the wind-up: only gravity (and any knockback already under way) moves it.
