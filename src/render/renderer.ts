@@ -3640,11 +3640,11 @@ export class Renderer {
         const w = snatchWindup(e);
         if (w > 0) {
           drawPackMark(ctx, this.sx(game.body.x, shakeX), this.sy(game.body.y - 2.5, shakeY), u, w, this.reduceFlash ? 0 : time);
-          this.foeSigns.signs++;
+          signs++;
         }
         if (e.sack) {
           drawSack(ctx, x - e.dir * 0.2 * ts, y - d.h * ts, u, ITEMS[e.sack.item].color, this.reduceFlash ? 0 : time);
-          this.foeSigns.signs++;
+          signs++;
         }
       }
       if (d.siphon) drawCoreGlow(ctx, x, y - (d.h * ts) / 2, u, this.reduceFlash ? 0 : time, e.id);

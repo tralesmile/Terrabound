@@ -2,6 +2,11 @@
 
 Rules: one dated entry per run, 3-6 lines, paraphrased (no long quotes), with the source URL. Merge or drop entries that were acted on or are weak. Anything worth building goes to `docs/BACKLOG.md` section P12-H (or straight into P12-A..G) and a one-line note in `docs/IDEAS.md`. Every idea must pass the Core idea guard in `CLAUDE.md`.
 
+## 2026-12-01 run 112 (topic 0: game feel)
+- Tier hit feedback: ordinary hits stay light, strong hits get a clearly longer stop (about 0.05-0.08 s) so the difference reads; keep heavy shake for finishers, not every combo hit.
+- Small random pitch on repeated sounds helps; trauma-squared shake (already ours) is the common camera pattern.
+- Used: the opening hit is the one strong tier (0.08 s, once per daze). Sources: https://uhiyama-lab.com/en/notes/unity/unity-game-feel-hit-feedback/ , https://forum.godotengine.org/t/game-feel-checklist-for-godot-4-hit-stop-trauma-shake-coyote-time-and-more/145340
+
 ## 2026-11-30 (run 108, topic 4: retention, onboarding, ethical monetization)
 
 - Apple's games onboarding guidance: teach one step at a time, let the player act early, keep launch free of menus and asks, show purchases only after normal play. Source: https://developer.apple.com/app-store/onboarding-for-games/

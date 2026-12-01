@@ -1279,3 +1279,11 @@ Run 64 shipped one green commit (2399893) but stopped before its docs. **Done:**
 
 **Known issues:** the balance bot does not fight, so lobber and siphon difficulty is untested in real play (siphon drain rate is the one to watch). New sounds are not heard on real hardware. Keyboard layout tested with synthetic key events, not a real French keyboard. The raid plate is not checked in small landscape. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).
 
+
+## 2026-12-01 Scheduled run 112
+
+**Done:** baseline green (1378 tests). (1) Polish: the opening hit (`sim/opening.ts`): your first strike into a leaper, ram or lurker daze does 1.5x with a 0.08 s freeze, a big white number, a chime and a stronger buzz; a white chevron and gold stars show it is there, grey stars once taken; pets and turrets never take it. (2) Scrap snatcher (`sim/snatcher.ts`), Rust Wastes native: pack mark while it crouches (0.6 s), dashes, takes up to 3 of your most common material (never kit, no damage), flees slower than the suit; destroying it spills the sack, after 9 s it is gone. 21 hostile kinds; every surface biome, home included, has a native. Research topic 0. No save change (the new kind passes `sanitizeMet`). 205 test files, 1396 tests; JS 229 KB gzip; balance bot 24/24 affordable, 12/96 deaths. Screenshots `05l-leaper-dazed`, `05r-opening-hit`, `05s-scrap-snatcher`.
+
+**Next:** enemy roster toward 30, or the per-biome mini-boss (P12-B); raid summary card and auto-defence check (P12-H); reduced-flash audit; pitch variation and multi-kill chime (P12-H).
+
+**Known issues:** the balance bot neither fights nor carries loot past a snatcher, so theft frequency and flee speed are untested in real play (it lives near home, so new players meet it from 14 tiles down). The snatcher sprite is small and reads dim in unlit halls. A sack carried off, or lost by reaching the pad mid-chase, is gone. New sounds are not heard on real hardware. The GitHub Pages deploy job fails until Pages is enabled (NEEDS_FROM_USER 1).

@@ -446,3 +446,10 @@
 - The worktree flow works end to end for several slices: after a ship, `git reset --hard <main HEAD>` in the worktree, write the slice, `git add -A -- . ':!node_modules'`, `git diff --cached --binary > patch`, `git apply --index` in the repo, then run e2e there. Gate and drafting never touch the same files.
 - Lesson lines in `TEACH` are capped at 80 characters (`teach.test.ts`).
 
+
+## 2026-12-01 run 112
+- A heredoc-less `cat > /dev/null` in a command chain waits on stdin and hung the call; the steps after it silently never ran (the e2e check was missing from a shipped commit). After a timed-out command, `grep` for every edit it was meant to make.
+- `a && b && (long) &` backgrounds the WHOLE chain, so the next command raced the patch and commit. Run the quick steps in the foreground; background only the gate, on its own line.
+- I read only the tail of a vitest run with 3 failures, fixed 2 and shipped into the third (a 17 px sprite row, again). Read the `×` lines and the `Tests N failed` count: `... | grep -E "Tests +[0-9]|×"`.
+- The full gate now takes about 10 minutes, past the Bash limit: always start `npm run check` / `ship` in the background with a log and `EXIT $?` line.
+- In `drawFoeSigns`, count with the local `signs++`; `this.foeSigns` is overwritten at the end of the pass.

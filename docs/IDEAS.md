@@ -1,5 +1,12 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-01 run 112
+
+- Done: opening hit on dazed foes (the carried "weakest feel"), Scrap snatcher (an enemy that goes for your haul).
+- Weakest graphics: Frost trees still read as canopy blocks on bare poles (carried); the dim deep hall makes small creatures read mostly by their effects.
+- Weakest feel: the blade has no multi-kill chime ladder. Weakest UI: robot talk lines are bare text (carried).
+- Weakest progression: no "2 iron to go" line for the next upgrade (carried). Weakest controls: no touch quick block wheel. Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-12-01 run 111
 
 - Done: Crystal Flats growths (the carried "one flat slab"), Slag lobber (a roof is a shield), Frost siphon (an enemy that attacks the battery clock, with a refund for chasing it), keycaps that match the keyboard.
