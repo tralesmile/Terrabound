@@ -105,3 +105,7 @@
 ## 2026-12-02 run 116
 - Weakest UI right now: new players cannot see a turret is unpowered at night; a small red "no power" tick on the turret sprite would explain a failed defence at a glance.
 - Idea: show base battery charge on the raid warning plate ("turrets: 80% charged").
+
+## 2026-12-02 run 117
+- Done: unpowered turrets blink a red bolt (idea from run 116).
+- Idea: show base battery charge on the raid warning plate; mini-boss per biome next.

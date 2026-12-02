@@ -1324,3 +1324,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** per-biome mini-boss (P12-B); reduced-flash audit; more biome natives. A player-visible polish slice is owed (this run shipped tests only).
 
 **Known issues:** search results keep returning titles only; try `extended` mode for research.
+
+## 2026-12-02 Scheduled run 117
+
+**Done:** baseline green. Polish: an unpowered turret now blinks a small red "no power" bolt above it (`drawTurretTop`, render only) so a failed night defence explains itself. Short run (full gate takes about 9 min here). No sim or save change.
+
+**Next:** per-biome mini-boss (P12-B); reduced-flash audit; more biome natives.
+
+**Known issues:** no dedicated screenshot of the bolt; the check ran in the background because a foreground call times out at 2 min.

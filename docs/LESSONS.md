@@ -473,3 +473,6 @@ A fresh clone's local `main` was stale (older than `origin/main`), so a slice bu
 ## 2026-12-02 run 116
 - A defence test that ignores power fails at night: turrets draw from the grid, so a test base needs batteries charged by day first. Guard: the 'auto-defence' test in `raids.test.ts` builds that setup.
 - Research searches return titles only; do not count them as findings. Use extended mode or skip.
+
+## Run 117
+- `npm run check` takes about 9 min in this container and a foreground Bash call dies at 2 min. Run it with nohup in the background and poll the log; ship likewise (`nohup npm run ship > /tmp/ship.log &`).

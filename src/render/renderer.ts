@@ -2203,6 +2203,13 @@ export class Renderer {
     ctx.restore();
     ctx.fillStyle = on ? (Math.floor(time * 3) % 3 === 0 ? '#ffcf4a' : '#ff4a3a') : '#3a2a2a';
     ctx.fillRect(x + 7 * u, y + 8 * u, 2 * u, 1.5 * u);
+    if (!on && Math.floor(time * 1.5) % 2 === 0) {
+      // "No power": a blinking red bolt so a failed defence explains itself at a glance.
+      ctx.fillStyle = '#ff5a4a';
+      ctx.fillRect(x + 8 * u, y - 5 * u, 2 * u, 2 * u);
+      ctx.fillRect(x + 7 * u, y - 3 * u, 2 * u, 2 * u);
+      ctx.fillRect(x + 8 * u, y - 1 * u, 1 * u, 2 * u);
+    }
   }
 
   /** Lamp halo and a live wall screen (scrolling readout and a blinking cursor). */
