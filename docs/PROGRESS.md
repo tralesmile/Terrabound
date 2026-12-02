@@ -1340,3 +1340,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** per-biome mini-boss (P12-B); reduced-flash audit; more biome natives.
 
 **Known issues:** no dedicated screenshot of the shop row; dev branch was missing locally (checkout from origin/dev).
+
+## 2026-12-02 Scheduled run 119
+
+**Done:** Warden mini-boss first cut (`elite.ts`, `game.ts`): a rare (1 in 60) spawn of any already-met native with 5x health, 12 crystals, double loot and a magenta aura, announced with its odds; 2 new tests. No save change. Research topic 7 skipped (searches return titles only, see LESSONS).
+
+**Next:** unique per-biome Warden pattern and trophy (needs save bump); reduced-flash audit; more biome natives.
+
+**Known issues:** no screenshot (aura reuses the elite look); full gate run in background.

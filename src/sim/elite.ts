@@ -6,7 +6,7 @@
  */
 import { ENEMIES, type Enemy, type EnemyKind } from './enemies';
 
-export type EliteMod = 'plated' | 'swift' | 'hoarder';
+export type EliteMod = 'plated' | 'swift' | 'hoarder' | 'warden';
 
 export interface EliteDef {
   name: string;
@@ -24,9 +24,20 @@ export const ELITES: Record<EliteMod, EliteDef> = {
   plated: { name: 'Plated', line: 'takes far more hits', hp: 2.4, speed: 1, crystal: 2, color: '#8ac8ff' },
   swift: { name: 'Swift', line: 'moves much faster', hp: 1.4, speed: 1.4, crystal: 2, color: '#5affc0' },
   hoarder: { name: 'Hoarder', line: 'carries extra crystal', hp: 1.7, speed: 1, crystal: 5, color: '#d79aff' },
+  // The rare mini-boss (P12-B): a native grown huge. Never rolled with the common mods.
+  warden: { name: 'Warden', line: 'a biome mini-boss with huge health', hp: 5, speed: 1.1, crystal: 12, color: '#ff8ae6' },
 };
 
-export const ELITE_MODS = Object.keys(ELITES) as EliteMod[];
+/** The mods the common roll picks from (the Warden has its own rarer roll). */
+export const ELITE_MODS = (Object.keys(ELITES) as EliteMod[]).filter((m) => m !== 'warden');
+
+/** One eligible spawn in this many (after the elite roll misses) is a Warden. Shown to the player. */
+export const WARDEN_ODDS = 60;
+
+/** A Warden for a roll in [0, 1), or null. Pure. */
+export function rollWarden(roll: number): EliteMod | null {
+  return roll < 1 / WARDEN_ODDS ? 'warden' : null;
+}
 
 /** One eligible wild spawn in this many is an elite. Shown to the player. */
 export const ELITE_ODDS = 16;
@@ -60,5 +71,6 @@ export function eliteLoot<T extends string>(base: readonly (readonly [T, number]
 /** The warning shown the first time an elite comes into view. */
 export function eliteNotice(kind: EnemyKind, mod: EliteMod): string {
   const m = ELITES[mod];
+  if (mod === 'warden') return `Warden ${ENEMIES[kind].name}: ${m.line}. Double loot, 12 crystals. 1 in ${WARDEN_ODDS}.`;
   return `Elite ${ENEMIES[kind].name} (${m.name}): ${m.line}. Double loot. 1 in ${ELITE_ODDS}.`;
 }

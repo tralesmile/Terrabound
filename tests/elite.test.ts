@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_DT, Game, NO_CONTROLS, type GameEvent } from '../src/sim/game';
 import { ENEMIES, makeEnemy, stepEnemy, type EnemyKind } from '../src/sim/enemies';
-import { ELITES, ELITE_MODS, ELITE_ODDS, eliteEligible, eliteLoot, eliteNotice, makeElite, rollElite } from '../src/sim/elite';
+import { ELITES, ELITE_MODS, ELITE_ODDS, eliteEligible, eliteLoot, eliteNotice, makeElite, rollElite, rollWarden, WARDEN_ODDS } from '../src/sim/elite';
 import { defaultSave } from '../src/sim/save';
 import { World } from '../src/sim/world';
 import { T } from '../src/sim/tiles';
@@ -118,5 +118,28 @@ describe('elites in a dive', () => {
     const got = Object.fromEntries(g.drops.map((d) => [d.item, d.n]));
     expect(got.iron_scrap).toBe(2);
     expect(got.crystal).toBe(ELITES.hoarder.crystal);
+  });
+});
+
+describe('warden mini-boss', () => {
+  it('is rarer than elites, never part of the common roll, and pays far more', () => {
+    expect(ELITE_MODS).not.toContain('warden');
+    expect(WARDEN_ODDS).toBeGreaterThan(ELITE_ODDS);
+    const n = 6000;
+    let hits = 0;
+    for (let i = 0; i < n; i++) if (rollWarden((i + 0.5) / n)) hits++;
+    expect(hits).toBe(n / WARDEN_ODDS);
+    expect(ELITES.warden.hp).toBeGreaterThan(ELITES.plated.hp);
+    expect(ELITES.warden.crystal).toBeGreaterThan(ELITES.hoarder.crystal);
+    expect(eliteLoot([['iron_scrap', 1]], 'warden')).toContainEqual(['crystal', ELITES.warden.crystal]);
+    expect(eliteNotice('crawler', 'warden')).toContain(`1 in ${WARDEN_ODDS}`);
+    expect(eliteNotice('crawler', 'warden').length).toBeLessThanOrEqual(110);
+  });
+  it('scales health when made', () => {
+    const e = makeEnemy(1, 'crawler', 5, 5);
+    const hp = e.hp;
+    makeElite(e, 'warden');
+    expect(e.hp).toBe(hp * ELITES.warden.hp);
+    expect(e.maxHp).toBe(e.hp);
   });
 });

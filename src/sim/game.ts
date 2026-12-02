@@ -17,7 +17,7 @@ import { assistDig } from './digassist';
 import { ambushHarmless, ceilingPerch } from './ambush';
 import { leapHarmless } from './leaper';
 import { chargeHarmless, RAM } from './charger';
-import { eliteEligible, eliteLoot, makeElite, rollElite, type EliteMod } from './elite';
+import { eliteEligible, eliteLoot, makeElite, rollElite, rollWarden, type EliteMod } from './elite';
 import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
 import { LOB } from './lobber';
@@ -3315,7 +3315,7 @@ export class Game {
       e.maxHp = e.hp;
       // Elites (elite.ts): only a twist on a pattern already learned, and only one at a time.
       if (eliteEligible(kind, this.save.met) && !this.enemies.some((o) => o.elite)) {
-        const mod = rollElite(this.rng());
+        const mod = rollElite(this.rng()) ?? rollWarden(this.rng());
         if (mod) makeElite(e, mod);
       }
       if (ENEMIES[kind].mimic) {

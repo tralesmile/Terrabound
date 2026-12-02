@@ -115,3 +115,5 @@
 ## 2026-12-02 run 117
 - Done: unpowered turrets blink a red bolt (idea from run 116).
 - Idea: show base battery charge on the raid warning plate; mini-boss per biome next.
+
+- 2026-12-02: Wardens should get a signature move per biome (weakest part today: they are only a health sponge); show a gold trophy shelf at the pad.
