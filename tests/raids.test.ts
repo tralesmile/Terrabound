@@ -220,3 +220,41 @@ describe('save v14 raid settings', () => {
     expect(() => parseSave('{"settings": 5, "stats": "x"}')).not.toThrow();
   });
 });
+
+describe('auto-defence', () => {
+  it('a base with turrets and a charged battery repels an early raid with no player input', () => {
+    const g = raidGame();
+    const w = g.world;
+    for (let i = 0; i < 3; i++) w.set(w.padX + 3 + i, w.padY - 1, T.SOLAR);
+    w.set(w.padX + 7, w.padY - 1, T.BATTERY);
+    w.set(w.padX + 8, w.padY - 1, T.BATTERY);
+    for (const dx of [-6, -3, 2, 10]) w.set(w.padX + dx, w.padY - 1, T.TURRET);
+    // A day of charging, then dusk.
+    let t = g.time;
+    while (isNight(t)) t += 1;
+    g.time = t + 5;
+    stepFor(g, 40);
+    expect(g.turrets).toHaveLength(4);
+    let n = g.time;
+    while (!isNight(n)) n += 1;
+    g.time = n - 0.5;
+    g.body.x = w.padX + 0.5;
+    g.body.y = w.padY;
+    let clear: ReturnType<Game['drainEvents']>[number] | undefined;
+    for (let i = 0; i < 30 * 120 && !clear; i++) {
+      g.body.hp = g.body.maxHp;
+      g.step(1 / 30, NO_CONTROLS);
+      clear = g.drainEvents().find((e) => e.t === 'raidclear');
+    }
+    expect(clear).toBeDefined();
+    expect(g.raid).toBeNull();
+    expect(g.stats.raids).toBe(1);
+  }, 60000);
+
+  it('the raid waits for the player: a diver far from home gets no raid at nightfall', () => {
+    const g = raidGame();
+    g.body.x = g.world.padX + 60;
+    expect(stepFor(g, 2).some((e) => e.t === 'raidstart')).toBe(false);
+    expect(g.raid).toBeNull();
+  });
+});

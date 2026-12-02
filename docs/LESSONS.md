@@ -469,3 +469,7 @@
 
 ## 2026-12-02 (run 115)
 A fresh clone's local `main` was stale (older than `origin/main`), so a slice built on it conflicted at ship time. Guard: at the start of a run use `git checkout -B dev origin/main` (after `git fetch`), never plain `git checkout main`.
+
+## 2026-12-02 run 116
+- A defence test that ignores power fails at night: turrets draw from the grid, so a test base needs batteries charged by day first. Guard: the 'auto-defence' test in `raids.test.ts` builds that setup.
+- Research searches return titles only; do not count them as findings. Use extended mode or skip.

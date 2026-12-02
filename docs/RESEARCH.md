@@ -148,3 +148,6 @@ Three standard searches (Terraria-like telegraphs, Core Keeper bosses, Dome Keep
 
 ## 2026-12-02 run 115 (topic 3, thin)
 One search returned only review-aggregator pages (steambase.io/games/core-keeper/reviews, vaporlens.app/app/1637320/dome_keeper, vaporlens.app/app/1169040/necesse) with no readable text; nothing new learned. Earlier findings still stand. Next time use `extended` mode for this topic.
+
+## 2026-12-02 run 116 (topic 4, retention and ethical monetization)
+One standard search returned only titles (globalgamesforum rewarded ecosystem, pocketgamer.biz retention, unity rewarded-ad guide, sensortower best practices); no page read, no new finding. Standing rule holds: rewarded ads opt-in only. Next time use `extended` mode.

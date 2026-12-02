@@ -1316,3 +1316,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** auto-defence check (P12-H); per-biome mini-boss (P12-B); reduced-flash audit.
 
 **Known issues:** no screenshot (toast text only).
+
+## 2026-12-02 Scheduled run 116
+
+**Done:** baseline green. Auto-defence check (P12-H) closed with tests: a base with 4 turrets, 3 solar and 2 batteries clears a night raid with no player input; no raid starts while the player is away from home (so a diver is never force-returned). The first attempt failed only because the test base had no stored power at night, which is the real rule (turrets need charge). Research topic 4 (titles only). No save change, no sim change, so no screenshot.
+
+**Next:** per-biome mini-boss (P12-B); reduced-flash audit; more biome natives. A player-visible polish slice is owed (this run shipped tests only).
+
+**Known issues:** search results keep returning titles only; try `extended` mode for research.
