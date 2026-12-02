@@ -242,7 +242,7 @@ describe('auto-defence', () => {
     g.body.y = w.padY;
     let clear: ReturnType<Game['drainEvents']>[number] | undefined;
     for (let i = 0; i < 30 * 120 && !clear; i++) {
-      g.body.hp = g.body.maxHp;
+      g.hp = g.derived.maxHp;
       g.step(1 / 30, NO_CONTROLS);
       clear = g.drainEvents().find((e) => e.t === 'raidclear');
     }
