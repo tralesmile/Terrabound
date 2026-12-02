@@ -1,5 +1,6 @@
 import { deskHints, padHints, hintAlpha, layoutHints } from './hintbar';
 import { sliceAngle, wheelEntries } from '../platform/radial';
+import { turretReadiness } from '../sim/defences';
 import { BREATH, breathLabel } from '../sim/breath';
 import { PREFIXES, RARITY, REFORGE_COST, oddsText, prefixedName, type PrefixId, type WeaponSlot } from '../sim/rarity';
 import { diveTitle, reportRows, tripChips, type DiveReport, type TripReport } from '../sim/divereport';
@@ -788,7 +789,8 @@ export class UI {
     const from = rw.side < 0 ? 'WEST' : 'EAST';
     const hot = Math.floor(time * 3) % 2 === 0;
     const theme = RAID_THEMES[rw.theme];
-    this.raidPlate(ctx, `${theme.name.toUpperCase()} IN ${secs}s: ${rw.n} FROM THE ${from}`, theme.tip, w, u, hot ? '#ff9a3c' : '#ffcf4a');
+    const ready = turretReadiness(game.turrets.length, game.power.charge, game.power.cap, game.power.ratio);
+    this.raidPlate(ctx, `${theme.name.toUpperCase()} IN ${secs}s: ${rw.n} FROM THE ${from}`, ready ? `${theme.tip} ${ready}.` : theme.tip, w, u, hot ? '#ff9a3c' : '#ffcf4a');
     const ax = rw.side < 0 ? u * 1.2 : w - u * 1.2;
     const ay = h * 0.5;
     const k = u * (1.1 + 0.25 * Math.sin(time * 8));

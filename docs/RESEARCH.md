@@ -154,3 +154,7 @@ One standard search returned only titles (globalgamesforum rewarded ecosystem, p
 
 ## 2026-12-02 run 118 (topic 6, automation and defence)
 One extended search, titles only (wiki.supercraft.host core-keeper advanced base building; steamcommunity Dome Keeper 'Didn't like the turret section'; himeb.com Core Keeper turret guide). No page read, no new finding. Lead: read the Dome Keeper turret thread for what players dislike.
+
+## 2026-12-03 run 120 (topic 0: game feel, titles only again)
+- Sources (titles only): https://gmtk.substack.com/p/how-to-make-a-good-2d-camera, https://freegamesprites.com/en/news/game-feel-2d-combat-juice-tricks, https://www.tekminewe.com/cheatsheets/game-feel
+- Nothing new versus runs 83 (hit-stop, trauma shake, look-ahead already shipped). Survivor: show state at the moment of decision (raid plate now shows turret charge).

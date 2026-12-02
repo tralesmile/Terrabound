@@ -51,7 +51,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 - [ ] (run 102: timer and AND gate now live here; they drive `charges.ts`) Wiring and logic: switch, pressure plate, timer, AND/OR gate, signal lamp, door, trap; extends `lasergrid` and `power`.
 - [ ] Logistics (conveyors, sorters, depots) ONLY if it adds real decisions (placement, throughput, defence, drone hauling). Earlier runs dropped conveyors because the stash is shared; revisit only with that test in mind, otherwise skip.
 - [ ] Drone programming v2: more conditions and actions, builder and farmer drones, path visualisation, copy-paste blueprints of a base section.
-- [ ] (run 110 done: themed raid nights with a counter on the warning, `raidtheme.ts`; still open: shield dome, wall HP shown, Hollow Surge tie-in) Defence: turrets, shield domes, walls with HP, raid waves that threaten automation (`raids.ts`, `defences.ts`), tied to Hollow Surge. This is the "survive" pillar.
+- [ ] (run 110 done: themed raid nights with a counter on the warning, `raidtheme.ts`; run 120: raid plate shows turret charge; still open: shield dome, wall HP shown, Hollow Surge tie-in) Defence: turrets, shield domes, walls with HP, raid waves that threaten automation (`raids.ts`, `defences.ts`), tied to Hollow Surge. This is the "survive" pillar.
 - [ ] Farming and fishing expansion: crop tiers, cooking buffs (battery, dig speed), rods, aquarium decor.
 - [ ] Pets and mounts: hover-bike and walker mounts (garage exists), pet abilities.
 - [ ] Creative sandbox mode (P4) with unlimited items, plus a photo mode.

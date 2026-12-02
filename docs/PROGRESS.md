@@ -1348,3 +1348,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** unique per-biome Warden pattern and trophy (needs save bump); reduced-flash audit; more biome natives.
 
 **Known issues:** no screenshot (aura reuses the elite look); full gate run in background.
+
+## 2026-12-03 Scheduled run 120
+
+**Done:** baseline green. The raid warning plate now shows turret readiness ("Turrets: 50% charged", "NO POWER, add a battery") via `turretReadiness` in `defences.ts`; 1 test. Research topic 0 (titles only, nothing new). No save or sim change.
+
+**Next:** unique Warden pattern per biome and trophy (save bump); reduced-flash audit; more biome natives; HUD base-battery gauge while away.
+
+**Known issues:** no screenshot (plate text only); the full gate takes about 12 min here, run it in the background.

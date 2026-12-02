@@ -222,3 +222,14 @@ describe('raid warning and the raid rule fact', () => {
     expect(actingRole('miner', [{ when: 'raid', then: 'guard' }], { ...f, raid: true })).toBe('guard');
   });
 });
+
+import { turretReadiness } from '../src/sim/defences';
+describe('turret readiness line', () => {
+  it('is null without turrets and warns when empty or low', () => {
+    expect(turretReadiness(0, 0, 0, 0)).toBeNull();
+    expect(turretReadiness(2, 0, 0, 0)).toContain('NO POWER');
+    expect(turretReadiness(2, 0, 0, 1)).toContain('solar');
+    expect(turretReadiness(2, 30, 60, 1)).toBe('Turrets: 50% charged');
+    expect(turretReadiness(2, 6, 60, 1)).toContain('low');
+  });
+});

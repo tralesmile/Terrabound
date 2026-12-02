@@ -117,3 +117,8 @@
 - Idea: show base battery charge on the raid warning plate; mini-boss per biome next.
 
 - 2026-12-02: Wardens should get a signature move per biome (weakest part today: they are only a health sponge); show a gold trophy shelf at the pad.
+
+## 2026-12-03 run 120
+- Done: the raid warning plate now names turret readiness ("Turrets: 50% charged") so a thin night defence is seen before the raid, not after.
+- Weakest UI: the player cannot tell base power state without walking home; a pad-side battery gauge on the HUD while away would help.
+- Idea: Warden signature move per biome and a gold trophy shelf (carried).

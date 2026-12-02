@@ -150,3 +150,11 @@ export function machineGoal(world: World, ex: number): { x: number; y: number } 
   }
   return best;
 }
+
+/** One line for the raid plate: how ready the base turrets are, or null when there are none. Pure. */
+export function turretReadiness(turrets: number, charge: number, cap: number, ratio: number): string | null {
+  if (turrets <= 0) return null;
+  if (cap <= 0) return ratio > 0 ? 'Turrets: running on solar only' : 'Turrets: NO POWER, add a battery';
+  const pct = Math.round((Math.max(0, Math.min(cap, charge)) / cap) * 100);
+  return pct < 25 ? `Turrets: ${pct}% charged, low!` : `Turrets: ${pct}% charged`;
+}
