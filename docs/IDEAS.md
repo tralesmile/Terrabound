@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-02 run 118
+
+- Done: shop rows say how much is missing ("2 iron to go").
+- Weakest progression now: the HUD never says which upgrade is nearest; weakest UI: tracker wraps long goals; weakest controls: no touch quick block wheel.
+- Idea: a small "next upgrade" chip on the base HUD showing the cheapest shortfall.
+
 ## 2026-12-01 run 113
 
 - Done: Frost pines as one tapered tree (carried twice), Scrap heap (a foe that makes blasts a real choice), no tooltip over story cards.

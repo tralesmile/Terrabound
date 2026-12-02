@@ -207,6 +207,16 @@ export function costText(cost: Inventory): string {
   return parts.join(', ');
 }
 
+/** What is still missing for a cost, e.g. "2 iron to go" (empty when affordable). Pure. */
+export function shortText(have: Inventory, cost: Inventory): string {
+  const parts: string[] = [];
+  for (const id of ITEM_IDS) {
+    const need = (cost[id] ?? 0) - (have[id] ?? 0);
+    if (need > 0) parts.push(`${need} ${SHORT[id] ?? ITEMS[id].name.toLowerCase()}`);
+  }
+  return parts.length ? `${parts.join(', ')} to go` : '';
+}
+
 /** Canvas-drawn HUD and menus. All coordinates are CSS pixels. */
 /** Stash items worth listing: owned ones, base materials first, at most 8. */
 export function stashLine(stash: Inventory): ItemId[] {
@@ -2480,7 +2490,7 @@ export class UI {
       ctx.fillStyle = 'rgba(255,255,255,0.05)';
       ctx.fillRect(px + u * 0.5, ry, pw - u, rowH - u * 0.3);
       this.text(ctx, `${up.name}  Lv ${lv}/${up.maxLevel}`, px + u, ry + rowH * 0.3, Math.round(u * 0.95));
-      this.text(ctx, maxed ? up.desc : bpLocked ? `Raid blueprint: clear ${needR} raids (${game.stats.raids}/${needR})` : `${up.desc}   Cost: ${costText(cost ?? {})}`, px + u, ry + rowH * 0.68, Math.round(u * 0.72), maxed ? '#8a90a2' : afford ? '#9ff6a0' : '#ff8a8a', 'left', pw - u * 8);
+      this.text(ctx, maxed ? up.desc : bpLocked ? `Raid blueprint: clear ${needR} raids (${game.stats.raids}/${needR})` : `${up.desc}   Cost: ${costText(cost ?? {})}${afford ? '' : `  (${shortText(game.stash, cost ?? {})})`}`, px + u, ry + rowH * 0.68, Math.round(u * 0.72), maxed ? '#8a90a2' : afford ? '#9ff6a0' : '#ff8a8a', 'left', pw - u * 8);
       const bw = u * 5.5;
       this.button(ctx, px + pw - bw - u * 0.8, ry + u * 0.3, bw, rowH - u * 0.9, maxed ? 'MAX' : 'BUY', { k: 'buy', id: up.id }, u * 0.9, { enabled: afford && !maxed });
       ry += rowH;
@@ -2506,7 +2516,7 @@ export class UI {
       this.text(ctx, narrow ? r.name.split(' (')[0] : r.pot ? `Cooking pot: ${r.name}` : r.name, fx0, ry + rowH * 0.3, Math.round(u * 0.95), '#fff', 'left', fw);
       const meal = MEAL_BUFF[r.out];
       const mealNote = meal ? `  ${BUFFS[meal].desc} for ${BUFF_TIME / 60} min` : '';
-      this.text(ctx, fabLocked ? `Needs Fabricator Lv ${r.fab}` : bpLock ? `Raid blueprint: clear ${r.raids} raids (${game.stats.raids}/${r.raids})` : potLock ? `Place a cooking pot in the base first.${mealNote}` : `Cost: ${costText(r.cost)}${mealNote}`, fx0, ry + rowH * 0.68, Math.round(u * 0.72), afford ? '#9ff6a0' : '#ff8a8a', 'left', fw);
+      this.text(ctx, fabLocked ? `Needs Fabricator Lv ${r.fab}` : bpLock ? `Raid blueprint: clear ${r.raids} raids (${game.stats.raids}/${r.raids})` : potLock ? `Place a cooking pot in the base first.${mealNote}` : `Cost: ${costText(r.cost)}${afford ? '' : `  (${shortText(game.stash, r.cost)})`}${mealNote}`, fx0, ry + rowH * 0.68, Math.round(u * 0.72), afford ? '#9ff6a0' : '#ff8a8a', 'left', fw);
       this.button(ctx, pinX, ry + u * 0.3, pinW, rowH - u * 0.9, narrow ? (pinned ? 'ON' : 'PIN') : pinned ? 'TRACKED' : 'TRACK', { k: 'pin', id: `r:${r.id}` }, u * 0.7, { color: pinned ? '#7a5a1a' : '#23262f' });
       this.button(ctx, px + pw - makeW - u * 0.8, ry + u * 0.3, makeW, rowH - u * 0.9, 'MAKE', { k: 'craft', id: r.id }, u * 0.9, { enabled: afford });
       ry += rowH;

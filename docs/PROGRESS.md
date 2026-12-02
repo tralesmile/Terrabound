@@ -1332,3 +1332,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** per-biome mini-boss (P12-B); reduced-flash audit; more biome natives.
 
 **Known issues:** no dedicated screenshot of the bolt; the check ran in the background because a foreground call times out at 2 min.
+
+## 2026-12-02 Scheduled run 118
+
+**Done:** Shop rows (upgrades, fabricate) now show what is missing, e.g. "(2 iron to go)" (`shortText` in `ui/ui.ts`, 2 tests). Closes the carried "2 iron to go" progression gap. Research topic 6 (titles only). No save or sim change.
+
+**Next:** per-biome mini-boss (P12-B); reduced-flash audit; more biome natives.
+
+**Known issues:** no dedicated screenshot of the shop row; dev branch was missing locally (checkout from origin/dev).

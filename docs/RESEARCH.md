@@ -151,3 +151,6 @@ One search returned only review-aggregator pages (steambase.io/games/core-keeper
 
 ## 2026-12-02 run 116 (topic 4, retention and ethical monetization)
 One standard search returned only titles (globalgamesforum rewarded ecosystem, pocketgamer.biz retention, unity rewarded-ad guide, sensortower best practices); no page read, no new finding. Standing rule holds: rewarded ads opt-in only. Next time use `extended` mode.
+
+## 2026-12-02 run 118 (topic 6, automation and defence)
+One extended search, titles only (wiki.supercraft.host core-keeper advanced base building; steamcommunity Dome Keeper 'Didn't like the turret section'; himeb.com Core Keeper turret guide). No page read, no new finding. Lead: read the Dome Keeper turret thread for what players dislike.
