@@ -1388,3 +1388,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** acid rain / solar flare; unique Warden pattern per biome (save bump); reduced-flash audit.
 
 **Known issues:** no screenshot (label and toast only); gate run via ship.
+
+## 2026-12-04 Scheduled run 125
+
+**Done:** Solar flare world event (`weather.ts`, `power.ts` clamp raised to 1.5): 1.5% of days, midday, solar cells at base make 50% more so batteries charge for raid nights; yellow toast and HUD label; 1 new test, schedule test updated. No save change. Research skipped (searches return titles only).
+
+**Next:** acid rain; unique Warden pattern per biome (save bump); reduced-flash audit.
+
+**Known issues:** no screenshot (label and toast only); the clear-day share fell from 55% to 53%.

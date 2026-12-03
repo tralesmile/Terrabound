@@ -65,7 +65,7 @@ import { GRID_DMG, gridBarHits, gridColumns, gridFiring, gridFloorY, gridHits } 
 import { BIOME_BOSSES, BOSS_IDS, GATE_BOSSES, FINAL_BOSS, ARENA_HALF, ATTACK_TIME, BOLT_DMG, BOSSES, SLAM_DMG, SLAM_RADIUS, bossContact, bossForBeacon, bossHits, makeBoss, stepBoss, type AttackKind, type Boss, type BossBolt, type BossId } from './bosses';
 import { B, BIOMES, type BiomeId } from './biomes';
 import { LAYERS, layerAt, openGates } from './layers';
-import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, weatherSpawn, type WeatherKind } from './weather';
+import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, weatherSolar, weatherSpawn, type WeatherKind } from './weather';
 import { MAX_PART, VEHICLES, bayAt, bayCharge, cargoLoad, cargoOf, defaultGarage, isVehicle, parkOffset, partCost, partsOf, vehicleStats, type PartId, type PartLevels, type VehicleId } from './garage';
 import { activeTierKeys, setStates, type SetId, type SetState } from './sets';
 import { ACC_SLOTS, GEAR, airJumpSources, gearStats, sanitizeGear, toggleAccessory, type GearId, type GearSlot, type GearStats, type Loadout } from './gear';
@@ -1723,7 +1723,7 @@ export class Game {
     }
     const m = this.machineCounts;
     const want = (this.stash.rust ?? 0) >= SMELT_RUST || this.smeltProgress > 0;
-    this.power = stepGrid(m.solars, m.smelters, m.batteries, daylight(this.time), want, this.power.charge, dt, m.miners, m.drones, this.turrets.length);
+    this.power = stepGrid(m.solars, m.smelters, m.batteries, daylight(this.time) * weatherSolar(this.weather), want, this.power.charge, dt, m.miners, m.drones, this.turrets.length);
     const mined = stepMining(this.stash, this.power, this.mineProgress, this.mineCount, dt);
     this.mineProgress = mined.progress;
     this.mineCount = mined.count;

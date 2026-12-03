@@ -61,7 +61,7 @@ export function scanMachines(world: World): { solars: number; smelters: number; 
 
 /** Pure: grid numbers for a machine count and daylight (0..1). Solar only works above ground in the base, so daylight scales it. */
 export function gridState(solars: number, smelters: number, daylight: number, wantSmelt: boolean, miners = 0, drones = 0, turrets = 0): PowerState {
-  const supply = solars * SOLAR_OUTPUT * Math.max(0, Math.min(1, daylight));
+  const supply = solars * SOLAR_OUTPUT * Math.max(0, Math.min(1.5, daylight));
   const demand = (wantSmelt ? smelters * SMELTER_DRAW : 0) + miners * MINER_DRAW + drones * DRONE_DRAW + turrets * TURRET_DRAW;
   const ratio = demand <= 0 ? 0 : Math.min(1, supply / demand);
   return { solars, smelters, batteries: 0, miners, drones, charge: 0, cap: 0, supply, demand, ratio, working: ratio > 0 && wantSmelt };

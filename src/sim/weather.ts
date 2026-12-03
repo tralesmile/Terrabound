@@ -6,7 +6,7 @@
 import { hash2 } from './rng';
 import { DAY_LENGTH, dayPhase } from './daynight';
 
-export type WeatherKind = 'clear' | 'dust' | 'meteors' | 'eclipse' | 'magnetic' | 'surge';
+export type WeatherKind = 'clear' | 'dust' | 'meteors' | 'eclipse' | 'magnetic' | 'surge' | 'flare';
 
 export interface WeatherDef {
   name: string;
@@ -19,6 +19,7 @@ export const WEATHER: Record<WeatherKind, WeatherDef> = {
   meteors: { name: 'Meteor shower', desc: 'Falling stars bring rare ore: watch the sky!' },
   eclipse: { name: 'Eclipse', desc: 'Darkness at noon: stronger enemies, richer loot' },
   surge: { name: 'Hollow surge', desc: 'The Hollow stirs at dusk: more enemies below, richer crystal drops' },
+  flare: { name: 'Solar flare', desc: 'Solar cells at base make 50% more power: charge your batteries' },
   magnetic: { name: 'Magnetic storm', desc: 'Batteries drain 25% faster on dives: bank early' },
 };
 
@@ -34,11 +35,12 @@ export function dayOf(time: number): number {
 export function eventForDay(seed: number, day: number): { kind: WeatherKind; from: number; to: number } {
   if (day <= 0) return { kind: 'clear', from: 0, to: 0 };
   const r = hash2(day, 41, seed);
-  if (r < 0.55) return { kind: 'clear', from: 0, to: 0 };
+  if (r < 0.53) return { kind: 'clear', from: 0, to: 0 };
   if (r < 0.73) return { kind: 'dust', from: 0.05, to: 0.35 };
   if (r < 0.88) return { kind: 'meteors', from: 0.62, to: 0.88 };
   if (r < 0.95) return { kind: 'eclipse', from: 0.18, to: 0.32 };
   if (r < 0.975) return { kind: 'magnetic', from: 0.35, to: 0.75 };
+  if (r < 0.99) return { kind: 'flare', from: 0.3, to: 0.6 };
   return { kind: 'surge', from: 0.7, to: 0.95 };
 }
 
@@ -71,4 +73,9 @@ export function weatherDrain(kind: WeatherKind): number {
 /** Enemy spawn interval multiplier on dives: a Hollow surge brings them 40% faster. */
 export function weatherSpawn(kind: WeatherKind): number {
   return kind === 'surge' ? 0.6 : 1;
+}
+
+/** Solar output multiplier at base: a solar flare gives cells 50% more. */
+export function weatherSolar(kind: WeatherKind): number {
+  return kind === 'flare' ? 1.5 : 1;
 }
