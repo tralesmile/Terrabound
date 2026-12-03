@@ -65,7 +65,7 @@ import { GRID_DMG, gridBarHits, gridColumns, gridFiring, gridFloorY, gridHits } 
 import { BIOME_BOSSES, BOSS_IDS, GATE_BOSSES, FINAL_BOSS, ARENA_HALF, ATTACK_TIME, BOLT_DMG, BOSSES, SLAM_DMG, SLAM_RADIUS, bossContact, bossForBeacon, bossHits, makeBoss, stepBoss, type AttackKind, type Boss, type BossBolt, type BossId } from './bosses';
 import { B, BIOMES, type BiomeId } from './biomes';
 import { LAYERS, layerAt, openGates } from './layers';
-import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, type WeatherKind } from './weather';
+import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, weatherSpawn, type WeatherKind } from './weather';
 import { MAX_PART, VEHICLES, bayAt, bayCharge, cargoLoad, cargoOf, defaultGarage, isVehicle, parkOffset, partCost, partsOf, vehicleStats, type PartId, type PartLevels, type VehicleId } from './garage';
 import { activeTierKeys, setStates, type SetId, type SetState } from './sets';
 import { ACC_SLOTS, GEAR, airJumpSources, gearStats, sanitizeGear, toggleAccessory, type GearId, type GearSlot, type GearStats, type Loadout } from './gear';
@@ -2957,7 +2957,7 @@ export class Game {
     }
     this.spawnCd -= dt;
     if (this.spawnCd <= 0) {
-      this.spawnCd = 4 + this.rng() * 4;
+      this.spawnCd = (4 + this.rng() * 4) * weatherSpawn(this.weather);
       this.trySpawn();
     }
     this.wildCd -= dt;

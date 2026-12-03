@@ -799,7 +799,7 @@ function boot(): void {
         saveNow();
         break;
       case 'weather':
-        if (e.kind !== 'clear') ui.toast(`${WEATHER[e.kind].name}: ${WEATHER[e.kind].desc}`, e.kind === 'eclipse' ? '#ff5aff' : e.kind === 'meteors' ? '#ffcf4a' : e.kind === 'magnetic' ? '#7ad0ff' : '#c9a35a', 4);
+        if (e.kind !== 'clear') ui.toast(`${WEATHER[e.kind].name}: ${WEATHER[e.kind].desc}`, e.kind === 'eclipse' ? '#ff5aff' : e.kind === 'meteors' ? '#ffcf4a' : e.kind === 'magnetic' ? '#7ad0ff' : e.kind === 'surge' ? '#ff6a4a' : '#c9a35a', 4);
         else ui.toast('The sky clears', '#c9d0e4', 2);
         break;
       case 'turretshot':

@@ -1380,3 +1380,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Hollow Surge / acid rain events; unique Warden pattern per biome (save bump); reduced-flash audit.
 
 **Known issues:** no screenshot (label and toast only). Lesson: do not edit files while the background gate runs, it tests half-edited code.
+
+## 2026-12-03 Scheduled run 124
+
+**Done:** Hollow surge world event (`weather.ts`, `game.ts`): 2.5% of days, dusk window, dives get 40% faster enemy spawns, 1.2x enemy health and 30% bonus crystals; red toast and HUD label; 1 new test, schedule test updated. No save change. Research skipped (searches return titles only).
+
+**Next:** acid rain / solar flare; unique Warden pattern per biome (save bump); reduced-flash audit.
+
+**Known issues:** no screenshot (label and toast only); gate run via ship.

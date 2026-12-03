@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAY_LENGTH } from '../src/sim/daynight';
-import { dayOf, eventForDay, weatherAt, weatherDrain, weatherEnemy, weatherLight } from '../src/sim/weather';
+import { dayOf, eventForDay, weatherAt, weatherDrain, weatherEnemy, weatherLight, weatherSpawn } from '../src/sim/weather';
 import { FIXED_DT, Game, NO_CONTROLS } from '../src/sim/game';
 import { defaultSave } from '../src/sim/save';
 import { T } from '../src/sim/tiles';
@@ -17,7 +17,7 @@ describe('weather schedule', () => {
     expect(eventForDay(5, 7)).toEqual(eventForDay(5, 7));
     const seen = new Set<string>();
     for (let d = 1; d < 200; d++) seen.add(eventForDay(3, d).kind);
-    expect([...seen].sort()).toEqual(['clear', 'dust', 'eclipse', 'magnetic', 'meteors']);
+    expect([...seen].sort()).toEqual(['clear', 'dust', 'eclipse', 'magnetic', 'meteors', 'surge']);
     for (let t = 0; t < DAY_LENGTH * 0.9; t += 10) expect(weatherAt(3, t)).toBe('clear');
     expect(dayOf(DAY_LENGTH * 3)).toBe(3);
   });
@@ -102,5 +102,13 @@ describe('events in play', () => {
       if (g.trySpawn()) spawned++;
     }
     expect(spawned).toBeGreaterThan(3);
+  });
+
+  it('a Hollow surge speeds spawns and enriches drops without touching the battery', () => {
+    expect(weatherSpawn('surge')).toBeLessThan(1);
+    expect(weatherSpawn('clear')).toBe(1);
+    expect(weatherEnemy('surge').bonus).toBeGreaterThan(0);
+    expect(weatherDrain('surge')).toBe(1);
+    expect(timeOf(7, 'surge')).toBeGreaterThan(0);
   });
 });
