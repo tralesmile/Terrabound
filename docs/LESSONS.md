@@ -482,3 +482,6 @@ A fresh clone's local `main` was stale (older than `origin/main`), so a slice bu
 
 ## Run 121
 - Local dev was missing again: `git fetch && git checkout -B dev origin/dev` works from a detached HEAD.
+
+## 2026-12-03 run 122
+- Running a background `npm run check` and `npm run ship` at the same time makes the e2e fight over the same port and output (debris and zap checks failed in both). Guard: run only one gate at a time; never start a baseline check and a ship together.
