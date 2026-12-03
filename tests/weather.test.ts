@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAY_LENGTH } from '../src/sim/daynight';
-import { dayOf, eventForDay, weatherAt, weatherEnemy, weatherLight } from '../src/sim/weather';
+import { dayOf, eventForDay, weatherAt, weatherDrain, weatherEnemy, weatherLight } from '../src/sim/weather';
 import { FIXED_DT, Game, NO_CONTROLS } from '../src/sim/game';
 import { defaultSave } from '../src/sim/save';
 import { T } from '../src/sim/tiles';
@@ -17,7 +17,7 @@ describe('weather schedule', () => {
     expect(eventForDay(5, 7)).toEqual(eventForDay(5, 7));
     const seen = new Set<string>();
     for (let d = 1; d < 200; d++) seen.add(eventForDay(3, d).kind);
-    expect([...seen].sort()).toEqual(['clear', 'dust', 'eclipse', 'meteors']);
+    expect([...seen].sort()).toEqual(['clear', 'dust', 'eclipse', 'magnetic', 'meteors']);
     for (let t = 0; t < DAY_LENGTH * 0.9; t += 10) expect(weatherAt(3, t)).toBe('clear');
     expect(dayOf(DAY_LENGTH * 3)).toBe(3);
   });
@@ -34,6 +34,27 @@ describe('weather schedule', () => {
     expect(weatherLight('dust')).toBeLessThan(1);
     expect(weatherEnemy('eclipse').hp).toBeGreaterThan(1);
     expect(weatherEnemy('clear')).toEqual({ hp: 1, bonus: 0 });
+  });
+});
+
+describe('magnetic storm', () => {
+  it('drains 25% faster, only in the storm window, and never on day 0', () => {
+    expect(weatherDrain('magnetic')).toBe(1.25);
+    expect(weatherDrain('dust')).toBe(1);
+    const seed = new Game(defaultSave()).world.seed;
+    const t = timeOf(seed, 'magnetic');
+    expect(t).toBeGreaterThan(0);
+    const mk = (time: number): number => {
+      const g = new Game(defaultSave());
+      g.time = time;
+      g.body.y = g.world.padY + 30;
+      g.battery = 100;
+      g.step(FIXED_DT, NO_CONTROLS); // the first step only registers the weather
+      g.battery = 100;
+      g.step(FIXED_DT, NO_CONTROLS);
+      return 100 - g.battery;
+    };
+    expect(mk(t)).toBeGreaterThan(mk(0) * 1.2);
   });
 });
 

@@ -1372,3 +1372,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** unique Warden pattern per biome and trophy (save bump); reduced-flash audit; more biome natives.
 
 **Known issues:** no dedicated screenshot of the chip; gate run in background.
+
+## 2026-12-03 Scheduled run 123
+
+**Done:** Magnetic storm world event (`weather.ts`, `game.ts`): 5% of days, midday window, batteries drain 25% faster away from base, announced by toast and a blue HUD label; 1 new test, schedule test updated. No save change. Research skipped (searches return titles only).
+
+**Next:** Hollow Surge / acid rain events; unique Warden pattern per biome (save bump); reduced-flash audit.
+
+**Known issues:** no screenshot (label and toast only). Lesson: do not edit files while the background gate runs, it tests half-edited code.

@@ -671,7 +671,7 @@ export class UI {
       this.raidPlate(ctx, `${theme.name.toUpperCase()}: ${left} LEFT`, theme.tip, w, u, Math.floor(time * 2) % 2 ? '#ff5a5a' : '#ff9a7a');
     }
     else if (game.raidWarn) this.drawRaidWarn(ctx, game, w, h, u, time);
-    else if (game.weather !== 'clear') this.text(ctx, WEATHER[game.weather].name.toUpperCase(), w / 2, u * 4.6, Math.round(u * 0.8), game.weather === 'eclipse' ? '#ff5aff' : '#ffcf4a', 'center');
+    else if (game.weather !== 'clear') this.text(ctx, WEATHER[game.weather].name.toUpperCase(), w / 2, u * 4.6, Math.round(u * 0.8), game.weather === 'eclipse' ? '#ff5aff' : game.weather === 'magnetic' ? '#7ad0ff' : '#ffcf4a', 'center');
     if (game.chestOpen) this.drawChest(ctx, game, w, h, u);
     if (game.garageOpen) this.drawGarage(ctx, game, w, h, u);
     if (this.dronesOpen) this.drawDrones(ctx, game, w, h, u);

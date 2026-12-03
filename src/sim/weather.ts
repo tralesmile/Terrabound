@@ -6,7 +6,7 @@
 import { hash2 } from './rng';
 import { DAY_LENGTH, dayPhase } from './daynight';
 
-export type WeatherKind = 'clear' | 'dust' | 'meteors' | 'eclipse';
+export type WeatherKind = 'clear' | 'dust' | 'meteors' | 'eclipse' | 'magnetic';
 
 export interface WeatherDef {
   name: string;
@@ -18,6 +18,7 @@ export const WEATHER: Record<WeatherKind, WeatherDef> = {
   dust: { name: 'Dust storm', desc: 'Visibility drops on the surface' },
   meteors: { name: 'Meteor shower', desc: 'Falling stars bring rare ore: watch the sky!' },
   eclipse: { name: 'Eclipse', desc: 'Darkness at noon: stronger enemies, richer loot' },
+  magnetic: { name: 'Magnetic storm', desc: 'Batteries drain 25% faster on dives: bank early' },
 };
 
 /** Day index for a game time. */
@@ -33,9 +34,10 @@ export function eventForDay(seed: number, day: number): { kind: WeatherKind; fro
   if (day <= 0) return { kind: 'clear', from: 0, to: 0 };
   const r = hash2(day, 41, seed);
   if (r < 0.55) return { kind: 'clear', from: 0, to: 0 };
-  if (r < 0.75) return { kind: 'dust', from: 0.05, to: 0.35 };
-  if (r < 0.9) return { kind: 'meteors', from: 0.62, to: 0.88 };
-  return { kind: 'eclipse', from: 0.18, to: 0.32 };
+  if (r < 0.73) return { kind: 'dust', from: 0.05, to: 0.35 };
+  if (r < 0.88) return { kind: 'meteors', from: 0.62, to: 0.88 };
+  if (r < 0.95) return { kind: 'eclipse', from: 0.18, to: 0.32 };
+  return { kind: 'magnetic', from: 0.35, to: 0.75 };
 }
 
 /** The weather right now. */
@@ -58,3 +60,8 @@ export function weatherEnemy(kind: WeatherKind): { hp: number; bonus: number } {
 
 /** Meteors per second during a shower. */
 export const METEOR_RATE = 0.25;
+
+/** Battery drain multiplier while away from base: a magnetic storm pulls 25% more. */
+export function weatherDrain(kind: WeatherKind): number {
+  return kind === 'magnetic' ? 1.25 : 1;
+}

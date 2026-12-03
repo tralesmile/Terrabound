@@ -485,3 +485,6 @@ A fresh clone's local `main` was stale (older than `origin/main`), so a slice bu
 
 ## 2026-12-03 run 122
 - Running a background `npm run check` and `npm run ship` at the same time makes the e2e fight over the same port and output (debris and zap checks failed in both). Guard: run only one gate at a time; never start a baseline check and a ship together.
+
+## Run 123: editing during a background gate
+Edited source while `npm run check` ran in the background; the gate tested half-edited files and failed. Guard: wait for the gate to finish (or work in a separate worktree) before editing.
