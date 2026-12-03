@@ -479,3 +479,6 @@ A fresh clone's local `main` was stale (older than `origin/main`), so a slice bu
 
 ## Run 119
 - Start with `git fetch && git checkout -B dev origin/dev` (local dev was missing again).
+
+## Run 121
+- Local dev was missing again: `git fetch && git checkout -B dev origin/dev` works from a detached HEAD.

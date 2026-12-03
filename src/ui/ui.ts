@@ -1,6 +1,6 @@
 import { deskHints, padHints, hintAlpha, layoutHints } from './hintbar';
 import { sliceAngle, wheelEntries } from '../platform/radial';
-import { turretReadiness } from '../sim/defences';
+import { baseGauge, turretReadiness } from '../sim/defences';
 import { BREATH, breathLabel } from '../sim/breath';
 import { PREFIXES, RARITY, REFORGE_COST, oddsText, prefixedName, type PrefixId, type WeaponSlot } from '../sim/rarity';
 import { diveTitle, reportRows, tripChips, type DiveReport, type TripReport } from '../sim/divereport';
@@ -1808,6 +1808,13 @@ export class UI {
 
     // The toast column starts below whatever HUD text is showing.
     let hudLow = y + u * 0.9;
+    // Away from base: the base battery charge, so a diver sees whether the night defence is ready.
+    const bg = game.isAtBase() ? null : baseGauge(game.turrets.length, game.power.charge, game.power.cap);
+    if (bg) {
+      const fs = Math.round(u * 0.75);
+      this.text(ctx, bg.text, x, hudLow + fs * 0.6, fs, bg.low ? '#ff9a3c' : '#8fe0a8', 'left', depthMax);
+      hudLow += u * 1.1;
+    }
     // Meal buffs: a chip per active buff with its time left.
     let bxp = x;
     for (const id of BUFF_IDS) {

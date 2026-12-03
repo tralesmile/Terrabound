@@ -233,3 +233,14 @@ describe('turret readiness line', () => {
     expect(turretReadiness(2, 6, 60, 1)).toContain('low');
   });
 });
+
+import { baseGauge } from '../src/sim/defences';
+describe('base gauge chip', () => {
+  it('hides without turrets or battery, shows percent and low flag', () => {
+    expect(baseGauge(0, 50, 100)).toBeNull();
+    expect(baseGauge(2, 0, 0)).toBeNull();
+    expect(baseGauge(2, 50, 100)).toEqual({ text: 'BASE 50%', low: false });
+    expect(baseGauge(2, 10, 100)).toEqual({ text: 'BASE 10%', low: true });
+    expect(baseGauge(2, 500, 100)?.text).toBe('BASE 100%');
+  });
+});

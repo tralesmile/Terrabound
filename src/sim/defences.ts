@@ -158,3 +158,10 @@ export function turretReadiness(turrets: number, charge: number, cap: number, ra
   const pct = Math.round((Math.max(0, Math.min(cap, charge)) / cap) * 100);
   return pct < 25 ? `Turrets: ${pct}% charged, low!` : `Turrets: ${pct}% charged`;
 }
+
+/** Short HUD chip for the base battery while the player is away; null when there is no battery or no turret to feed. Pure. */
+export function baseGauge(turrets: number, charge: number, cap: number): { text: string; low: boolean } | null {
+  if (turrets <= 0 || cap <= 0) return null;
+  const pct = Math.round((Math.max(0, Math.min(cap, charge)) / cap) * 100);
+  return { text: `BASE ${pct}%`, low: pct < 25 };
+}

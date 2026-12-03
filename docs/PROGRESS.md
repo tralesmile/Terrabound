@@ -1356,3 +1356,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** unique Warden pattern per biome and trophy (save bump); reduced-flash audit; more biome natives; HUD base-battery gauge while away.
 
 **Known issues:** no screenshot (plate text only); the full gate takes about 12 min here, run it in the background.
+
+## 2026-12-03 Scheduled run 121
+
+**Done:** HUD shows a "BASE 62%" chip under the depth line while away from base (turrets and a battery present; orange under 25%), `baseGauge` in `defences.ts`, 1 test. Render-only, no save or sim change. Research skipped (searches return titles only).
+
+**Next:** unique Warden pattern per biome and trophy (save bump); reduced-flash audit; more biome natives.
+
+**Known issues:** no screenshot of the chip; gate run in background.
