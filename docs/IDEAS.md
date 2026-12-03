@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-03 run 122
+
+- Done: "Next: upgrade, N to go" chip at base (the run 118 idea).
+- Weakest progression now: no preview of what a new upgrade changes. Weakest UI: tracker wraps long goals. Weakest controls: no touch quick block wheel.
+- Idea: show "+60 battery" beside the chip so the goal has a payoff.
+
 ## 2026-12-02 run 118
 
 - Done: shop rows say how much is missing ("2 iron to go").

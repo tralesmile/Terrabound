@@ -1364,3 +1364,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** unique Warden pattern per biome and trophy (save bump); reduced-flash audit; more biome natives.
 
 **Known issues:** no screenshot of the chip; gate run in background.
+
+## 2026-12-03 Scheduled run 122
+
+**Done:** At base the HUD shows "Next: Drill bit, 2 iron to go" (`nextUpgradeHint` in `ui/ui.ts`, 2 tests): the nearest unaffordable upgrade, so each dive has a goal. Render-only, no save or sim change. Research (topic 2) skipped: searches return titles only.
+
+**Next:** unique Warden pattern per biome and trophy (save bump); reduced-flash audit; more biome natives.
+
+**Known issues:** no dedicated screenshot of the chip; gate run in background.

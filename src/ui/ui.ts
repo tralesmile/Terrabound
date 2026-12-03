@@ -43,7 +43,7 @@ import { parseSeen, serializeSeen } from './seengear';
 import { loadSeenRaw, saveSeenRaw } from '../platform/storage';
 import { CODEX, LORE, RECALL_TIME } from '../sim/explore';
 import { ITEM_IDS, ITEMS, PLACEABLE, visiblePlaceables, BAR_SLOT_KEYS, invCount, invTotal, type Inventory, type ItemId } from '../sim/tiles';
-import { UPGRADES, upgradeById } from '../sim/upgrades';
+import { UPGRADES, upgradeById, type Levels } from '../sim/upgrades';
 import { RECIPES } from '../sim/recipes';
 import { ACT_INFO, COND_INFO, RULE_MAX, ROLE_INFO } from '../sim/drones';
 import { BUFFS, BUFF_IDS, BUFF_TIME, MEAL_BUFF } from '../sim/farming';
@@ -216,6 +216,21 @@ export function shortText(have: Inventory, cost: Inventory): string {
     if (need > 0) parts.push(`${need} ${SHORT[id] ?? ITEMS[id].name.toLowerCase()}`);
   }
   return parts.length ? `${parts.join(', ')} to go` : '';
+}
+
+/** The closest upgrade you cannot afford yet, e.g. "Next: Drill bit, 2 iron to go" (null when none is pending). Pure. */
+export function nextUpgradeHint(stash: Inventory, levels: Levels, raids: number): string | null {
+  let best: { name: string; miss: number; text: string } | null = null;
+  for (const up of UPGRADES) {
+    const lv = levels[up.id] ?? 0;
+    if (lv >= up.maxLevel || raids < (up.needRaids?.(lv) ?? 0)) continue;
+    const cost = up.cost(lv);
+    const text = shortText(stash, cost);
+    if (!text) continue;
+    const miss = ITEM_IDS.reduce((a, id) => a + Math.max(0, (cost[id] ?? 0) - (stash[id] ?? 0)), 0);
+    if (!best || miss < best.miss) best = { name: up.name, miss, text };
+  }
+  return best ? `Next: ${best.name}, ${best.text}` : null;
 }
 
 /** Canvas-drawn HUD and menus. All coordinates are CSS pixels. */
@@ -1814,6 +1829,13 @@ export class UI {
       const fs = Math.round(u * 0.75);
       this.text(ctx, bg.text, x, hudLow + fs * 0.6, fs, bg.low ? '#ff9a3c' : '#8fe0a8', 'left', depthMax);
       hudLow += u * 1.1;
+    }
+    // At base: the nearest upgrade and what it still needs, so the next dive has a goal.
+    const nh = game.isAtBase() ? nextUpgradeHint(game.stash, game.upgrades, game.stats.raids) : null;
+    if (nh) {
+      const fs = Math.round(u * 0.7);
+      this.text(ctx, nh, x, hudLow + fs * 0.6, fs, '#ffd27a', 'left', depthMax);
+      hudLow += u * 1.0;
     }
     // Meal buffs: a chip per active buff with its time left.
     let bxp = x;
