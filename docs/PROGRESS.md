@@ -1396,3 +1396,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** acid rain; unique Warden pattern per biome (save bump); reduced-flash audit.
 
 **Known issues:** no screenshot (label and toast only); the clear-day share fell from 55% to 53%.
+
+## 2026-12-07 Scheduled run 126
+
+**Done:** Acid rain world event (`weather.ts`, HUD label in lime): 1% of days, morning window, batteries drain 15% faster on dives, enemies drop 20% bonus crystals; 1 new test, schedule test updated. World events item ticked. No save change. Research skipped (searches return titles only).
+
+**Next:** unique Warden pattern per biome (save bump); reduced-flash audit; more biome natives; new biomes.
+
+**Known issues:** no screenshot (label only); gate run in background.

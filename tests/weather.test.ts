@@ -17,7 +17,7 @@ describe('weather schedule', () => {
     expect(eventForDay(5, 7)).toEqual(eventForDay(5, 7));
     const seen = new Set<string>();
     for (let d = 1; d < 200; d++) seen.add(eventForDay(3, d).kind);
-    expect([...seen].sort()).toEqual(['clear', 'dust', 'eclipse', 'flare', 'magnetic', 'meteors', 'surge']);
+    expect([...seen].sort()).toEqual(['acid', 'clear', 'dust', 'eclipse', 'flare', 'magnetic', 'meteors', 'surge']);
     for (let t = 0; t < DAY_LENGTH * 0.9; t += 10) expect(weatherAt(3, t)).toBe('clear');
     expect(dayOf(DAY_LENGTH * 3)).toBe(3);
   });
@@ -120,6 +120,17 @@ describe('solar flare', () => {
     expect(weatherDrain('flare')).toBe(1);
     let hit = false;
     for (let d = 1; d < 400; d++) if (eventForDay(7, d).kind === 'flare') hit = true;
+    expect(hit).toBe(true);
+  });
+});
+
+describe('acid rain', () => {
+  it('drains batteries 15% faster, adds bonus crystals, and happens', () => {
+    expect(weatherDrain('acid')).toBe(1.15);
+    expect(weatherEnemy('acid').bonus).toBe(0.2);
+    expect(weatherSolar('acid')).toBe(1);
+    let hit = false;
+    for (let d = 1; d < 600; d++) if (eventForDay(7, d).kind === 'acid') hit = true;
     expect(hit).toBe(true);
   });
 });

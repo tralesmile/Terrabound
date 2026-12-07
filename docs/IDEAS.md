@@ -128,3 +128,6 @@
 - Done: the raid warning plate now names turret readiness ("Turrets: 50% charged") so a thin night defence is seen before the raid, not after.
 - Weakest UI: the player cannot tell base power state without walking home; a pad-side battery gauge on the HUD while away would help.
 - Idea: Warden signature move per biome and a gold trophy shelf (carried).
+
+## 2026-12-07 run 126
+- Done: Acid rain event. Idea: show weather on the map/pad sign a day ahead so players can plan dives (forecast chip).

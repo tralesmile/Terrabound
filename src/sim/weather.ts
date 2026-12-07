@@ -6,7 +6,7 @@
 import { hash2 } from './rng';
 import { DAY_LENGTH, dayPhase } from './daynight';
 
-export type WeatherKind = 'clear' | 'dust' | 'meteors' | 'eclipse' | 'magnetic' | 'surge' | 'flare';
+export type WeatherKind = 'clear' | 'dust' | 'meteors' | 'eclipse' | 'magnetic' | 'surge' | 'flare' | 'acid';
 
 export interface WeatherDef {
   name: string;
@@ -20,6 +20,7 @@ export const WEATHER: Record<WeatherKind, WeatherDef> = {
   eclipse: { name: 'Eclipse', desc: 'Darkness at noon: stronger enemies, richer loot' },
   surge: { name: 'Hollow surge', desc: 'The Hollow stirs at dusk: more enemies below, richer crystal drops' },
   flare: { name: 'Solar flare', desc: 'Solar cells at base make 50% more power: charge your batteries' },
+  acid: { name: 'Acid rain', desc: 'Corrosive rain: batteries drain 15% faster on dives, but enemies drop extra crystals' },
   magnetic: { name: 'Magnetic storm', desc: 'Batteries drain 25% faster on dives: bank early' },
 };
 
@@ -39,8 +40,9 @@ export function eventForDay(seed: number, day: number): { kind: WeatherKind; fro
   if (r < 0.73) return { kind: 'dust', from: 0.05, to: 0.35 };
   if (r < 0.88) return { kind: 'meteors', from: 0.62, to: 0.88 };
   if (r < 0.95) return { kind: 'eclipse', from: 0.18, to: 0.32 };
-  if (r < 0.975) return { kind: 'magnetic', from: 0.35, to: 0.75 };
-  if (r < 0.99) return { kind: 'flare', from: 0.3, to: 0.6 };
+  if (r < 0.965) return { kind: 'magnetic', from: 0.35, to: 0.75 };
+  if (r < 0.98) return { kind: 'flare', from: 0.3, to: 0.6 };
+  if (r < 0.99) return { kind: 'acid', from: 0.2, to: 0.5 };
   return { kind: 'surge', from: 0.7, to: 0.95 };
 }
 
@@ -59,7 +61,7 @@ export function weatherLight(kind: WeatherKind): number {
 
 /** Enemy health multiplier and chance of a bonus crystal drop. */
 export function weatherEnemy(kind: WeatherKind): { hp: number; bonus: number } {
-  return kind === 'eclipse' ? { hp: 1.5, bonus: 0.5 } : kind === 'surge' ? { hp: 1.2, bonus: 0.3 } : { hp: 1, bonus: 0 };
+  return kind === 'eclipse' ? { hp: 1.5, bonus: 0.5 } : kind === 'surge' ? { hp: 1.2, bonus: 0.3 } : kind === 'acid' ? { hp: 1, bonus: 0.2 } : { hp: 1, bonus: 0 };
 }
 
 /** Meteors per second during a shower. */
@@ -67,7 +69,7 @@ export const METEOR_RATE = 0.25;
 
 /** Battery drain multiplier while away from base: a magnetic storm pulls 25% more. */
 export function weatherDrain(kind: WeatherKind): number {
-  return kind === 'magnetic' ? 1.25 : 1;
+  return kind === 'magnetic' ? 1.25 : kind === 'acid' ? 1.15 : 1;
 }
 
 /** Enemy spawn interval multiplier on dives: a Hollow surge brings them 40% faster. */
