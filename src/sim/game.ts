@@ -17,7 +17,7 @@ import { assistDig } from './digassist';
 import { ambushHarmless, ceilingPerch } from './ambush';
 import { leapHarmless } from './leaper';
 import { chargeHarmless, RAM } from './charger';
-import { eliteEligible, eliteLoot, makeElite, rollElite, rollWarden, type EliteMod } from './elite';
+import { WARDEN_PULSE, stepWardenPulse, eliteEligible, eliteLoot, makeElite, rollElite, rollWarden, type EliteMod } from './elite';
 import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
 import { LOB } from './lobber';
@@ -2865,6 +2865,11 @@ export class Game {
         if (!atBase) this.stepThread(e, dt);
         else if (e.linkT !== undefined || e.drinkT !== undefined) snapLink(e);
       }
+      if (e.elite === 'warden' && !atBase) {
+        const near = Math.hypot(b.x - e.x, b.y - e.y) <= WARDEN_PULSE.trigger;
+        if (stepWardenPulse(e, dt, near)) e.vx = 0;
+        if (e.pulsed) this.resolvePulse(e);
+      }
       if (e.slammed) this.resolveSlam(e, atBase);
       if (e.stoked) {
         e.stoked = false;
@@ -3127,6 +3132,17 @@ export class Game {
       if (drop) addDrop(this.drops, makeDrop(drop, 1, k.x + 0.5, k.y + 0.5, 0, -3));
       this.emit({ t: 'fallbreak', x: k.x, y: k.y, tile: k.tile, player: k.player });
     }
+  }
+
+  /** A Warden's ring lands: hurts a player inside it with a clear line; frost Wardens also drain battery. */
+  resolvePulse(e: Enemy): void {
+    e.pulsed = false;
+    const b = this.body;
+    const cy = e.y - ENEMIES[e.kind].h / 2;
+    const inReach = Math.hypot(b.x - e.x, b.y - BODY_H / 2 - cy) <= WARDEN_PULSE.radius && clearSight(this.world, e.x, cy, b.x, b.y - BODY_H / 2);
+    const hit = this.enemyStrike(e, inReach, WARDEN_PULSE.dmg, 7, -6);
+    if (hit && ENEMIES[e.kind].biome === B.FROST) this.battery = Math.max(0, this.battery - WARDEN_PULSE.drain);
+    this.emit({ t: 'enemyslam', x: e.x, y: e.y, radius: WARDEN_PULSE.radius, hit });
   }
 
   /** A telegraphed slam lands: hurts a grounded player in reach (a jump dodges it); a teacher's first one only shoves. */

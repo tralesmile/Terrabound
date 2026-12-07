@@ -74,3 +74,35 @@ export function eliteNotice(kind: EnemyKind, mod: EliteMod): string {
   if (mod === 'warden') return `Warden ${ENEMIES[kind].name}: ${m.line}. Double loot, 12 crystals. 1 in ${WARDEN_ODDS}.`;
   return `Elite ${ENEMIES[kind].name} (${m.name}): ${m.line}. Double loot. 1 in ${ELITE_ODDS}.`;
 }
+
+/**
+ * The Warden's signature move (P12-B): it plants itself, a ring marks its reach for `windup` seconds,
+ * then the pulse hits everyone inside that has line of sight. Step out of the ring (or behind a block)
+ * and it does nothing. Frost Wardens also drain battery. Pure and deterministic.
+ */
+export const WARDEN_PULSE = { radius: 3.6, windup: 0.9, cooldown: 6, dmg: 10, trigger: 5, drain: 12 } as const;
+
+/** Ring wind-up 0..1 for the render (0 when idle). */
+export function pulseShare(e: Enemy): number {
+  return e.pulseT === undefined ? 0 : Math.min(1, e.pulseT / WARDEN_PULSE.windup);
+}
+
+/**
+ * Advance a Warden's pulse. `near` = the player is within trigger range. Returns true while it is
+ * planted (winding up, or the landing frame, which sets `pulsed`). Non-wardens never pulse.
+ */
+export function stepWardenPulse(e: Enemy, dt: number, near: boolean): boolean {
+  if (e.elite !== 'warden') return false;
+  e.pulseCd = Math.max(0, (e.pulseCd ?? 3) - dt);
+  if (e.pulseT === undefined) {
+    if (!near || e.pulseCd > 0) return false;
+    e.pulseT = 0;
+  }
+  e.pulseT += dt;
+  if (e.pulseT >= WARDEN_PULSE.windup) {
+    e.pulseT = undefined;
+    e.pulseCd = WARDEN_PULSE.cooldown;
+    e.pulsed = true;
+  }
+  return true;
+}

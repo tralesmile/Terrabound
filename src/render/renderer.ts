@@ -32,7 +32,7 @@ import { linkShare } from '../sim/siphon';
 import { LOB, arcPoint, globAt, lobArc, stokeShare } from '../sim/lobber';
 import { PUFF, cloudRadius, puffSwell } from '../sim/puffer';
 import { drawEliteAura } from './elitefx';
-import { ELITES } from '../sim/elite';
+import { ELITES, WARDEN_PULSE, pulseShare } from '../sim/elite';
 import { nestSpent, nestSwell } from '../sim/nest';
 import { MIMIC, mimicTwitch } from '../sim/mimic';
 import { easeLead, leadTarget, type Lead } from './camlead';
@@ -3645,6 +3645,25 @@ export class Renderer {
       if (d.beam && e.aimT !== undefined) {
         const l = beamLine(game.world, e);
         drawAimLine(ctx, this.sx(l.x0, shakeX), this.sy(l.y0, shakeY), this.sx(l.x1, shakeX), this.sy(l.y1, shakeY), u, e.aimT >= d.beam.track, time);
+        signs++;
+      }
+      if (e.pulseT !== undefined) {
+        // Warden pulse telegraph: an amber ring marks the reach and fills as the pulse nears.
+        const k = pulseShare(e);
+        const px = this.sx(e.x, shakeX);
+        const py = this.sy(e.y - d.h / 2, shakeY);
+        ctx.save();
+        ctx.strokeStyle = `rgba(255,190,60,${0.35 + 0.5 * k})`;
+        ctx.fillStyle = `rgba(255,190,60,${0.1 * k})`;
+        ctx.lineWidth = Math.max(2, u * 0.3);
+        ctx.beginPath();
+        ctx.arc(px, py, WARDEN_PULSE.radius * ts, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(px, py, WARDEN_PULSE.radius * ts * k, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
         signs++;
       }
       if (e.elite) {

@@ -131,3 +131,6 @@
 
 ## 2026-12-07 run 126
 - Done: Acid rain event. Idea: show weather on the map/pad sign a day ahead so players can plan dives (forecast chip).
+
+## 2026-12-07 run 127
+- Done: Wardens pulse (ring telegraph). Weakest part: Wardens still share one move; give ash a lingering fire ring, jungle a spore cloud, crystal a shard burst.

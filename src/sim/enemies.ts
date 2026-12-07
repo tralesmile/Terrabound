@@ -223,6 +223,10 @@ export interface Enemy {
   unmasked?: boolean;
   /** Elite modifier (elite.ts), whether the player was told about it, and full health at spawn. */
   elite?: EliteMod;
+  /** Warden pulse (elite.ts): wind-up seconds, cooldown left, landing frame flag. */
+  pulseT?: number;
+  pulseCd?: number;
+  pulsed?: boolean;
   eliteSeen?: boolean;
   maxHp?: number;
   /** Heap: finished by a blast (no pieces). Bolt: seconds left tumbling from the break-up. */

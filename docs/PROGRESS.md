@@ -1404,3 +1404,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** unique Warden pattern per biome (save bump); reduced-flash audit; more biome natives; new biomes.
 
 **Known issues:** no screenshot (label only); gate run in background.
+
+## 2026-12-07 Scheduled run 127
+
+**Done:** Warden signature move (`elite.ts` `stepWardenPulse`, `game.ts` `resolvePulse`, amber ring telegraph in the renderer): within 5 tiles a Warden plants, an amber ring shows its 3.6-tile reach for 0.9 s, then it pulses (10 damage with line of sight; frost Wardens also drain 12 battery). Reuses the slam burst fx and audio. 2 new tests. No save change. Research skipped (searches return titles only).
+
+**Next:** distinct pulse shapes per biome; trophy shelf (save bump); reduced-flash audit; forecast chip for world events.
+
+**Known issues:** no e2e screenshot of the ring (needs a forced Warden); gate run in background.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_DT, Game, NO_CONTROLS, type GameEvent } from '../src/sim/game';
 import { ENEMIES, makeEnemy, stepEnemy, type EnemyKind } from '../src/sim/enemies';
-import { ELITES, ELITE_MODS, ELITE_ODDS, eliteEligible, eliteLoot, eliteNotice, makeElite, rollElite, rollWarden, WARDEN_ODDS } from '../src/sim/elite';
+import { ELITES, ELITE_MODS, ELITE_ODDS, eliteEligible, eliteLoot, eliteNotice, makeElite, rollElite, rollWarden, WARDEN_ODDS, WARDEN_PULSE, pulseShare, stepWardenPulse } from '../src/sim/elite';
 import { defaultSave } from '../src/sim/save';
 import { World } from '../src/sim/world';
 import { T } from '../src/sim/tiles';
@@ -141,5 +141,35 @@ describe('warden mini-boss', () => {
     makeElite(e, 'warden');
     expect(e.hp).toBe(hp * ELITES.warden.hp);
     expect(e.maxHp).toBe(e.hp);
+  });
+});
+
+describe('warden pulse', () => {
+  const mk = (mod?: 'warden' | 'plated') => {
+    const e = makeEnemy(1, 'crawler', 0, 0, 0);
+    if (mod) makeElite(e, mod);
+    return e;
+  };
+  it('only wardens pulse', () => {
+    const e = mk('plated');
+    expect(stepWardenPulse(e, 1, true)).toBe(false);
+    expect(e.pulseT).toBeUndefined();
+  });
+  it('waits for the player, telegraphs, then lands once and rests', () => {
+    const e = mk('warden');
+    expect(stepWardenPulse(e, 0.1, false)).toBe(false);
+    stepWardenPulse(e, 3, false); // opening grace runs out
+    stepWardenPulse(e, 0.1, true); // the ring starts
+    expect(e.pulseT).toBeGreaterThan(0);
+    expect(pulseShare(e)).toBeGreaterThan(0);
+    expect(e.pulsed).toBeFalsy();
+    let planted = true;
+    for (let i = 0; i < 20 && !e.pulsed; i++) planted = stepWardenPulse(e, 0.1, true);
+    expect(planted).toBe(true);
+    expect(e.pulsed).toBe(true);
+    expect(e.pulseT).toBeUndefined();
+    expect(e.pulseCd).toBe(WARDEN_PULSE.cooldown);
+    e.pulsed = false;
+    expect(stepWardenPulse(e, 0.5, true)).toBe(false);
   });
 });
