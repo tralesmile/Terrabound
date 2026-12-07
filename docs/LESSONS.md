@@ -494,3 +494,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - `Game.save` is private: renderer and tests need a getter (`game.wardens`), and `tsc` catches it only on the whole project, so run it before e2e.
 - An e2e screenshot of something on the pad must first stand the player on the pad, or the HUD cards cover it.
 
+
+## 2026-12-07 run 129
+- Adding one enemy kind shifts every later random spawn, so e2e scans that pick "the first matching spot" can land elsewhere. The swim check picked a capped one-tile slot and 27 later checks fell with it. Guard: the pool scan now requires open space above; any new scan must state every property its check relies on.
+- To bisect a late e2e failure fast, write a temporary copy of smoke.mjs cut off after the failing check (keep the final catch/finally).
