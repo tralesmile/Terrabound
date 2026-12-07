@@ -1421,3 +1421,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 
 **Known issues:** none new. Baseline was green at the start.
 
+
+## 2026-12-07 Scheduled run 129
+
+**Done:** Ground plants sway in a travelling breeze and bend then spring back when walked through (`render/foliage.ts`; reduce-motion stops the breeze). Snare bloom, a second Overgrown Ruins native (`sim/snare.ts`, `render/snarefx.ts`): marks your spot with an amber ring for 0.8 s, then drags you toward it; leave the ring, hit it or break sight. 24 hostile kinds. 12 new unit tests (1447 total), 2 new e2e checks. No save change. Frame probes unchanged (median about 6 ms).
+
+**Next:** more biome natives (crystal, ash, frost second natives); trophy hunt hint and codex line; reduced-flash audit.
+
+**Known issues:** none new.

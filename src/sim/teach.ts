@@ -14,6 +14,7 @@ export const TEACH: Record<EnemyKind, string> = {
   snatcher: 'Scrap snatcher: crouches, then grabs. Jump it, or chase it to win scrap back.',
   siphon: 'Frost siphon: drains battery. Block or flee its thread, or kill it to refund.',
   lobber: 'Slag lobber: a ring marks where its glob lands. Step off it, or rush in close.',
+  snare: 'Snare bloom: leave the amber ring or it drags you in. Hit it to break free.',
   puffer: 'Spore puffer: swells, then breathes a cloud. Back off, or shoot it from outside.',
   nest: 'Scrap nest: swells, then spits gnats. Break the nest and the swarm drops.',
   gnat: 'Rust gnat: weak alone, bad in a swarm. Find the nest and break it.',

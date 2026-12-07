@@ -1,5 +1,12 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-07 run 129
+
+- Done: ground plants sway and brush aside; Snare bloom (a foe that moves you, not just your health bar).
+- Weakest graphics: the dim deep halls swallow small creatures (carried). Weakest feel: no multi-kill chime (carried). Weakest UI: robot talk lines are bare text.
+- Weakest progression: no preview of what an upgrade changes. Weakest controls: no touch quick block wheel. Weakest performance: world-generation hitch on death (carried).
+- Idea: leaf flecks and a soft rustle when brushing a bush, and enemies brushing plants too, so movement in tall grass warns you.
+
 ## 2026-12-03 run 122
 
 - Done: "Next: upgrade, N to go" chip at base (the run 118 idea).

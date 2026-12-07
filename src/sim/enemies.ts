@@ -15,7 +15,7 @@ import { hoverDir } from './siphon';
 import { pieceHarmless } from './split';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare';
 
 export interface EnemyDef {
   name: string;
@@ -63,6 +63,8 @@ export interface EnemyDef {
   rooted?: boolean;
   /** Breathes a lingering spore cloud when you come close (puffer.ts). */
   puffer?: boolean;
+  /** Marks your spot, lashes it and drags you in (snare.ts). */
+  snare?: boolean;
   /** Spits gnats (nest.ts). */
   nest?: boolean;
   /** Only ever born from a nest: never picked by the spawner. */
@@ -109,6 +111,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   gnat: { name: 'Rust gnat', hp: 5, speed: 3.4, contact: 4, halfW: 0.2, h: 0.35, flying: true, minDepth: 28, brood: true, loot: [] },
   leaper: { name: 'Piston leaper', hp: 22, speed: 1.8, contact: 13, halfW: 0.4, h: 0.65, flying: false, minDepth: 22, leap: true, drop: 'metal' },
   puffer: { name: 'Spore puffer', hp: 28, speed: 0, contact: 0, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.JUNGLE, rooted: true, puffer: true, rare: 0.5, loot: [['biomass', 3]] },
+  snare: { name: 'Snare bloom', hp: 24, speed: 0, contact: 0, halfW: 0.45, h: 0.8, flying: false, minDepth: 16, biome: B.JUNGLE, rooted: true, snare: true, rare: 0.4, loot: [['biomass', 2], ['crystal', 1]] },
   ram: { name: 'Shard ram', hp: 32, speed: 1.7, contact: 8, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.CRYSTAL, charge: true, loot: [['crystal', 2]] },
   lobber: { name: 'Slag lobber', hp: 30, speed: 1.4, contact: 8, halfW: 0.45, h: 0.75, flying: false, minDepth: 14, biome: B.ASH, lob: true, rare: 0.6, loot: [['copper_wire', 2], ['iron_scrap', 1]] },
   siphon: { name: 'Frost siphon', hp: 20, speed: 2.4, contact: 0, halfW: 0.35, h: 0.7, flying: true, deepOnly: true, minDepth: 18, biome: B.FROST, siphon: true, rare: 0.45, loot: [['crystal', 1], ['copper_wire', 1]] },
@@ -250,6 +253,14 @@ export interface Enemy {
   puffCd?: number;
   cloudSpent?: boolean;
   puffed?: boolean;
+  /** Snare bloom: wind-up seconds, marked spot, haul seconds, rest left, and the mark / lash frame flags. */
+  markT?: number;
+  markX?: number;
+  markY?: number;
+  haulT?: number;
+  snareCd?: number;
+  marked?: boolean;
+  lashed?: boolean;
   /** Bulwark: seconds the player has been behind it. */
   turnT?: number;
 }

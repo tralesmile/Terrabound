@@ -41,6 +41,7 @@ const CREATURE_NOTES: Record<EnemyKind, string> = {
   snatcher: 'Rust Wastes only. It steals a few materials, never tools. Destroy it to get them back.',
   siphon: 'Frozen Spires only. A wall or distance snaps its thread. Destroying it returns the charge it took.',
   lobber: 'Ash Dunes only. A roof catches its globs, and it cannot throw up close. Drops copper wire.',
+  snare: 'Overgrown Ruins only. Step out of its amber ring; if caught, hit the bloom or break sight.',
   puffer: 'Overgrown Ruins only. Its spore cloud stings once and then hangs. Drops biomass.',
   nest: 'A rust mound below 28 m that breeds gnats. Break it to drop them all.',
   gnat: 'Born only from scrap nests. One swing is enough. Leaves nothing behind.',

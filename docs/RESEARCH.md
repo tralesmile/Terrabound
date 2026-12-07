@@ -161,3 +161,6 @@ One extended search, titles only (wiki.supercraft.host core-keeper advanced base
 
 ## 2026-12-07 run 128 (topic 0, game feel: telegraphs and readability)
 Two pages read. A 2026 telegraph audit advises one shape per attack, shape matching the hazard (circle for radial, line for directional), stable colour meaning, and longer wind-ups (about 900 ms+) for heavy hits. A Hades II critique names effects that reach past their drawn area and previews that move differently from the attack. Done now: five Warden shapes, always amber, 0.9 s, damage area equal to the drawn area. Sources: https://gamineai.com/blog/enemy-telegraph-shape-language-top-down-boss-fights-fast-visual-consistency-audit-2026 https://nex-3.com/blog/hades-ii-has-a-legibility-problem/
+
+## 2026-12-07 run 129 (topic 1, code-drawn pixel art and lighting)
+One page read (https://www.slynyrd.com/blog/2018/10/12/pixelblog-10-water-in-motion): short seamless loops, slow low-amplitude motion that travels one way, and a splash synced to its fall. Applied to plants: a one-way travelling breeze of at most 1.5 art px, root pinned. Water and lava here already animate. A second search (lighting) returned titles only.

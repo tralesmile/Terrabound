@@ -20,6 +20,7 @@ import { chargeHarmless, RAM } from './charger';
 import { WARDEN_PULSE, stepWardenPulse, eliteEligible, eliteLoot, makeElite, rollElite, rollWarden, type EliteMod } from './elite';
 import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
+import { SNARE, dropVine, stepSnare } from './snare';
 import { SPORE_LINGER, WARDEN_FORMS, sanitizeWardens, wardenForm, wardenReaches, type WardenForm } from './wardenmove';
 import { LOB } from './lobber';
 import { siphonTake, snapLink, stepSiphon } from './siphon';
@@ -301,6 +302,8 @@ export type GameEvent =
   | { t: 'snatchgone'; x: number; y: number }
   | { t: 'snatchback'; x: number; y: number; item: ItemId; n: number }
   | { t: 'siphonlink'; x: number; y: number }
+  | { t: 'snaremark'; x: number; y: number }
+  | { t: 'snarelash'; x: number; y: number; caught: boolean }
   | { t: 'siphondrink'; x: number; y: number }
   | { t: 'siphonback'; x: number; y: number; n: number }
   | { t: 'lobstoke'; x: number; y: number }
@@ -2779,6 +2782,36 @@ export class Game {
     this.emit({ t: 'snatchback', x: e.x, y: e.y - ENEMIES[e.kind].h, item: sack.item, n: sack.n });
   }
 
+  /** Snare blooms (snare.ts): dodge the marked spot, or be hauled toward the flower. */
+  private stepVine(e: Enemy, dt: number): void {
+    const b = this.body;
+    const cy = e.y - SNARE.mouth;
+    const my = b.y - BODY_H / 2;
+    const hauling = e.haulT !== undefined;
+    const pulled = stepSnare(e, dt, b.x, my, Math.hypot(b.x - e.x, my - cy), clearSight(this.world, e.x, cy, b.x, my));
+    if (e.marked) {
+      e.marked = false;
+      this.emit({ t: 'snaremark', x: e.x, y: cy });
+    }
+    if (e.lashed) {
+      e.lashed = false;
+      this.emit({ t: 'snarelash', x: e.markX ?? b.x, y: e.markY ?? my, caught: pulled });
+    }
+    if (!pulled) return;
+    if (!hauling) {
+      if (e.teach) {
+        // A teacher's first catch lets go at once: no sting, no haul.
+        dropVine(e);
+        this.teachTouch(e);
+        return;
+      }
+      this.hurt(SNARE.dmg);
+      // A short hop lifts you off a one-tile lip so the haul is not stopped by a pebble.
+      b.vy = Math.min(b.vy, -6);
+    }
+    b.vx = Math.sign(e.x - b.x) * SNARE.pull;
+  }
+
   /** Frost siphons (siphon.ts): a thread you can see, then charge drains along it. */
   private stepThread(e: Enemy, dt: number): void {
     const b = this.body;
@@ -2866,6 +2899,10 @@ export class Game {
       }
       if (ENEMIES[e.kind].nest && !atBase) this.stepBrood(e, dt);
       if (ENEMIES[e.kind].puffer && !atBase) this.stepSpores(e, dt);
+      if (ENEMIES[e.kind].snare && !e.raid) {
+        if (!atBase) this.stepVine(e, dt);
+        else if (e.markT !== undefined || e.haulT !== undefined) dropVine(e);
+      }
       if (ENEMIES[e.kind].siphon && !e.raid) {
         if (!atBase) this.stepThread(e, dt);
         else if (e.linkT !== undefined || e.drinkT !== undefined) snapLink(e);

@@ -1,4 +1,5 @@
 import { PUFFER_ROWS } from './pufferart';
+import { SNARE_ROWS } from './snareart';
 import { LOBBER_ROWS } from './lobberart';
 import { SIPHON_ROWS } from './siphonart';
 import { SNATCHER_ROWS } from './snatcherart';
@@ -1237,7 +1238,7 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'heap' | 'bolt' | 'snatcher' | 'siphon' | 'lobber' | 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'ram';
+export type EnemySpriteKind = 'heap' | 'bolt' | 'snatcher' | 'siphon' | 'lobber' | 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'ram' | 'snare';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
@@ -1257,6 +1258,7 @@ export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: numb
   nest: { rows: NEST_ROWS, fps: 1 },
   gnat: { rows: GNAT_ROWS, fps: 18 },
   puffer: { rows: PUFFER_ROWS, fps: 3 },
+  snare: { rows: SNARE_ROWS, fps: 3 },
   lobber: { rows: LOBBER_ROWS, fps: 4 },
   siphon: { rows: SIPHON_ROWS, fps: 4 },
   snatcher: { rows: SNATCHER_ROWS, fps: 6 },
@@ -1572,6 +1574,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   heap: { sprite: 'heap', remap: { c: '#8e7a6a', C: '#52443c', d: '#c8b4a0', h: '#d98a4a', H: '#9fa8b8', v: '#ffd24a', e: '#ff6a3a', E: '#ffd0a0' }, size: 1.3, burst: '#d98a4a' },
   bolt: { sprite: 'bolt', remap: { c: '#a8b2c4', C: '#5c667a', d: '#e4ecfa', h: '#d98a4a', H: '#9fa8b8', e: '#ffd24a', E: '#fff2b0' }, size: 0.9, burst: '#c8d2e4' },
   siphon: { sprite: 'siphon', remap: { c: '#6fb8e8', C: '#356a9a', d: '#b8e4ff', v: '#e0fbff', V: '#ffffff', e: '#ff7ad0', E: '#ffd0f0', h: '#cfeeff', H: '#7fb0d8' }, size: 1.2, burst: '#9fe8ff' },
+  snare: { sprite: 'snare', remap: { c: '#d8486a', C: '#7a2244', d: '#ff8aa0', v: '#c8e06a', V: '#fff4c0', e: '#e9ff5a', E: '#fdffd0', h: '#5fae45', H: '#2a5e2b' }, size: 1.15, burst: '#ff8aa0' },
   puffer: { sprite: 'puffer', remap: { c: '#7a4a8a', C: '#46285a', d: '#c47ab0', v: '#c8e06a', V: '#f4ffb0', e: '#e9ff5a', E: '#fdffd0', h: '#4f9a3f', H: '#2a5e2b' }, size: 1.2, burst: '#c8e06a' },
   hulk: { sprite: 'hulk', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#d6ecfa', h: '#ffffff', e: '#36e0e8', E: '#c8ffff' }, size: 1.4, burst: '#cfe8ff' },
 };
@@ -1625,6 +1628,7 @@ export const GALLERY_SPOTS: Partial<Record<EnemyKind, [number, number]>> = {
   gnat: [1030, 470],
   leaper: [960, 570],
   puffer: [1040, 580],
+  snare: [1060, 520],
   lobber: [960, 400],
   siphon: [1050, 400],
   ram: [1020, 660],

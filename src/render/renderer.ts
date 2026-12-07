@@ -26,6 +26,8 @@ import { drawNestSwell, nestScale } from './nestfx';
 import { drawSporeCloud, pufferScale } from './pufferfx';
 import { drawGlob, drawLobMark, lobberScale } from './lobberfx';
 import { drawCoreGlow, drawThread } from './siphonfx';
+import { drawSnareMark, drawVine } from './snarefx';
+import { SNARE, snareShare } from '../sim/snare';
 import { drawPackMark, drawSack } from './snatcherfx';
 import { snatchWindup } from '../sim/snatcher';
 import { linkShare } from '../sim/siphon';
@@ -247,6 +249,8 @@ export class Renderer {
   private decor = buildDecor();
   /** Frost pine boughs painted into chunks so far (read by e2e). */
   boughsDrawn = 0;
+  /** Snare bloom tells and vines drawn last frame (e2e). */
+  snaresShown = 0;
   /** Blended sky palette for the camera position (updated each frame). */
   private sky: [string, string, string, string] = ['#0b1026', '#2a1f4d', '#e87f5b', '#1a1536'];
   /** Daylight 0..1 of the current frame. */
@@ -3659,6 +3663,7 @@ export class Renderer {
     let signs = 0;
     let rimmed = 0;
     let elites = 0;
+    this.snaresShown = 0;
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
       const x = this.sx(e.x, shakeX);
@@ -3749,6 +3754,16 @@ export class Renderer {
           const len = Math.hypot(glob.x - from.x, glob.y - from.y) || 1;
           drawGlob(ctx, this.sx(glob.x, shakeX), this.sy(glob.y, shakeY), (glob.x - from.x) / len, (glob.y - from.y) / len, u);
         }
+        signs++;
+      }
+      if (d.snare && e.markT !== undefined) {
+        drawSnareMark(ctx, x, y - SNARE.mouth * ts, this.sx(e.markX ?? e.x, shakeX), this.sy(e.markY ?? e.y, shakeY), SNARE.catch * ts, snareShare(e), u);
+        this.snaresShown++;
+        signs++;
+      }
+      if (d.snare && e.haulT !== undefined) {
+        drawVine(ctx, x, y - SNARE.mouth * ts, this.sx(game.body.x, shakeX), this.sy(game.body.y - BODY_H / 2, shakeY), u);
+        this.snaresShown++;
         signs++;
       }
       if (d.puffer && e.cloudT !== undefined) {

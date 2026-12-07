@@ -264,6 +264,17 @@ export class Sfx {
       case 'snatchback':
         if (this.ok('snatchback', 200)) [523, 784, 1046].forEach((f, i) => this.tone(f, 0.1, 'square', 0.05, undefined, i * 0.07));
         break;
+      case 'snaremark':
+        // A creaking stretch: the vine winding up.
+        if (this.ok('snaremark', 300)) [190, 240, 320].forEach((f, i) => this.tone(f, 0.18, 'sawtooth', 0.04, f * 1.25, i * 0.25));
+        break;
+      case 'snarelash':
+        // Whip crack; a wet snap when it catches.
+        if (this.ok('snarelash', 200)) {
+          this.noise(0.07, e.caught ? 0.22 : 0.1);
+          if (e.caught) this.tone(420, 0.2, 'square', 0.07, 110);
+        }
+        break;
       case 'siphonlink':
         // Thin glassy whine as the thread reaches out.
         if (this.ok('siphonlink', 300)) [880, 990, 1175].forEach((f, i) => this.tone(f, 0.2, 'sine', 0.045, f * 1.15, i * 0.24));
