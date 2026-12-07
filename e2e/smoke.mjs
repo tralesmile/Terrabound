@@ -1717,6 +1717,38 @@ try {
       const spires = await page.evaluate(() => window.__terrabound.renderer.spiresDrawn);
       check('Crystal Flats grows its own landmarks behind the ground', spires >= 1, `drawn=${spires}`);
     }
+    if (biomeNames[b] === 'jungle') {
+      // Meadow: plants are drawn per frame, and walking through them bends them aside.
+      const meadow = await page.evaluate(() => {
+        const g = window.__terrabound.game;
+        const w = g.world;
+        for (let x = 40; x < w.w - 40; x++) {
+          const y = w.surface[x];
+          let flat = w.biome[x] === 1;
+          for (let k = 0; flat && k < 10; k++) flat = w.surface[x + k] === y && [0, 21].includes(w.get(x + k, y - 1)) && w.get(x + k, y - 2) === 0;
+          if (!flat) continue;
+          for (let k = 1; k < 10; k++) w.set(x + k, y - 1, 21);
+          g.body.x = x + 0.5;
+          g.body.y = y - 0.01;
+          g.body.vx = 0;
+          g.body.vy = 0;
+          return true;
+        }
+        return false;
+      });
+      await page.waitForTimeout(300);
+      await page.keyboard.down('KeyD');
+      await page.waitForTimeout(450);
+      const grass = await page.evaluate(() => {
+        const r = window.__terrabound.renderer;
+        return { shown: r.plantsShown, bent: r.plantsBent };
+      });
+      await page.screenshot({ path: path.join(out, '11g-meadow-brush.png'), clip: { x: 340, y: 200, width: 600, height: 260 } });
+      await page.keyboard.up('KeyD');
+      await page.waitForTimeout(1900);
+      const settled = await page.evaluate(() => window.__terrabound.renderer.plantsBent);
+      check('walking through plants bends them and they settle again', meadow && grass.shown >= 5 && grass.bent >= 1 && settled === 0, JSON.stringify({ meadow, ...grass, settled }));
+    }
     if (biomeNames[b] === 'frost') {
       const boughs = await page.evaluate(() => window.__terrabound.renderer.boughsDrawn);
       check('Frost pines carry needles up their trunks', boughs > 0, `drawn=${boughs}`);

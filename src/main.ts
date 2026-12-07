@@ -112,6 +112,7 @@ function boot(): void {
     renderer.shakeMul = shakeMul(p, reduceMotion);
     renderer.setOreMarks(p.oreMarks === 1);
     renderer.reduceFlash = p.flashes === 1;
+    renderer.reduceMotion = reduceMotion;
     input.stickSide = p.stickSide;
     input.keymap = game.keys;
     ui.stickSide = p.stickSide;

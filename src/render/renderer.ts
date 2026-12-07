@@ -102,6 +102,7 @@ import { LURK } from '../sim/ambush';
 import { CELLS, TONES, detailAt, detailRects, hasTerrainVariety, toneAt } from './terrain';
 import { EDGE_N, MASKS, edgeMask, growsMoss, growsSnow, isBlock, isCeilingSlope, leafMask, nextSink, slopeSink, SLOPE_CR, SLOPE_R, slopeBottom, slopeShape, slopeTop } from './autotile';
 import { CAVE_ROW, LEAF_VARIANTS, NIGHT_SKY, PLANT_VARIANTS, NEAR_LAYER, SKYLINE_LAYERS, SNOW_H, blendSky, buildDecor, mixHex, nearPieces, towerShape, trunkKind, wearsBough } from './decor';
+import { BANDS, BRUSH_PX, SETTLE, WIND_PX, bandOffsets, breeze, brushes, pliancy, springBack } from './foliage';
 import { daylight, sunHeight, dayPhase } from '../sim/daynight';
 import { weatherLight } from '../sim/weather';
 import { B, BIOME_IDS } from '../sim/biomes';
@@ -212,6 +213,10 @@ export class Renderer {
   oreMarks = false;
   /** Settings: no strobing (hurt blink, enemy hit flash, boss blink) and a softer red vignette. */
   reduceFlash = false;
+  /** OS "reduce motion": no idle breeze in the plants. */
+  reduceMotion = false;
+  /** The player's body this frame (plants bend away from it). */
+  private walker: Game['body'] | null = null;
 
   setOreMarks(on: boolean): void {
     if (on === this.oreMarks) return;
@@ -480,6 +485,7 @@ export class Renderer {
     this.cropWet = (x, y) => game.cropWatered(x, y);
     this.apronGame = game;
     this.apronDocked = false;
+    this.walker = game.body;
     this.drawDynamic(ctx, world, x0, y0, x1, y1, shakeX, shakeY, time);
     this.drawLavafalls(ctx, world, x0, y0, x1, y1, shakeX, shakeY, time);
     this.drawBoings(ctx, game, shakeX, shakeY, Math.min(0.1, Math.max(0, time - this.boingClock)));
@@ -1530,8 +1536,7 @@ export class Renderer {
         const m = leafMask(get, tx, ty);
         ctx.drawImage(this.decor.leaves, (m * LEAF_VARIANTS + (v2 % LEAF_VARIANTS)) * TS, bio * TS, TS, TS, dx, dy, ts, ts);
       } else if (t === T.PLANT) {
-        const row = ty > world.surface[tx] + 1 ? CAVE_ROW : bio;
-        ctx.drawImage(this.decor.plants, (v2 % PLANT_VARIANTS) * TS, row * TS, TS, TS, dx, dy, ts, ts);
+        // Plants lean in the breeze and brush aside: drawn each frame by drawDynamic.
       }
       // Chests bob: drawn each frame by drawDynamic.
       return;
@@ -2253,6 +2258,8 @@ export class Renderer {
   private drawDynamic(ctx: CanvasRenderingContext2D, world: Game['world'], x0: number, y0: number, x1: number, y1: number, shakeX: number, shakeY: number, time: number): void {
     const ts = TS * this.scale;
     this.farmShown = 0;
+    this.plantsShown = 0;
+    this.plantsBent = 0;
     this.padLightsShown = 0;
     this.padLightsLit = 0;
     this.liquidShown = 0;
@@ -2265,7 +2272,8 @@ export class Renderer {
     for (let ty = Math.max(0, y0); ty <= Math.min(world.h - 1, y1); ty++) {
       for (let tx = Math.max(0, x0); tx <= Math.min(world.w - 1, x1); tx++) {
         const t = world.tiles[ty * world.w + tx];
-        if (t === T.GARAGE) this.drawApron(ctx, world, tx, ty, shakeX, shakeY, ts, time);
+        if (t === T.PLANT) this.drawPlant(ctx, world, tx, ty, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time);
+        else if (t === T.GARAGE) this.drawApron(ctx, world, tx, ty, shakeX, shakeY, ts, time);
         else if (t === T.TORCH) this.drawTorch(ctx, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time + tx);
         else if (t === T.PAD) this.drawPadLight(ctx, world, tx, ty, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time);
         else if (t === T.SPRINKLER || isCropTile(t)) this.drawFarmTile(ctx, world, t, tx, ty, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time);
@@ -2307,6 +2315,42 @@ export class Renderer {
       }
     }
     this.drawSplashes(ctx, ts, time);
+  }
+
+  /** Plants drawn last frame, and how many of them were still ringing from a brush (e2e). */
+  plantsShown = 0;
+  plantsBent = 0;
+  private brushed = new Map<number, { dir: number; at: number }>();
+
+  /** One ground plant, sliced into bands so the tip leans while the root stays put (foliage.ts). */
+  private drawPlant(ctx: CanvasRenderingContext2D, world: Game['world'], tx: number, ty: number, dx: number, dy: number, ts: number, time: number): void {
+    const row = ty > world.surface[tx] + 1 ? CAVE_ROW : world.biome[tx] ?? 0;
+    const v = Math.floor(hash2(tx, ty, 7) * 4) % PLANT_VARIANTS;
+    const give = pliancy(row, v);
+    const key = ty * world.w + tx;
+    let tip = 0;
+    if (give > 0) {
+      const b = this.walker;
+      if (b && brushes(b.x, b.y, b.vx, tx, ty)) this.brushed.set(key, { dir: Math.sign(b.vx), at: time });
+      const hit = this.brushed.get(key);
+      if (hit) {
+        const age = time - hit.at;
+        if (age >= SETTLE || age < 0) this.brushed.delete(key);
+        else {
+          tip = springBack(hit.dir, age) * BRUSH_PX;
+          this.plantsBent++;
+        }
+      }
+      if (!this.reduceMotion) tip += breeze(time, tx) * WIND_PX;
+      tip *= give;
+    }
+    const off = bandOffsets(tip);
+    const h = TS / BANDS;
+    const u = ts / TS;
+    for (let b = 0; b < BANDS; b++) {
+      ctx.drawImage(this.decor.plants, v * TS, row * TS + b * h, TS, h, dx + off[b] * u, dy + b * h * u, ts, h * u);
+    }
+    this.plantsShown++;
   }
 
   /** Crops (swaying in the wind, ripe ones twinkle) and sprinklers (spray arcs), per frame. */
