@@ -488,3 +488,9 @@ A fresh clone's local `main` was stale (older than `origin/main`), so a slice bu
 
 ## Run 123: editing during a background gate
 Edited source while `npm run check` ran in the background; the gate tested half-edited files and failed. Guard: wait for the gate to finish (or work in a separate worktree) before editing.
+
+## 2026-12-07 run 128
+- Draft in a worktree (`git worktree add ../tb-wt -b wt`, symlink node_modules) while the baseline gate runs: two slices were written and unit-tested in that time without touching the gated files.
+- `Game.save` is private: renderer and tests need a getter (`game.wardens`), and `tsc` catches it only on the whole project, so run it before e2e.
+- An e2e screenshot of something on the pad must first stand the player on the pad, or the HUD cards cover it.
+

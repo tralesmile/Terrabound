@@ -134,3 +134,10 @@
 
 ## 2026-12-07 run 127
 - Done: Wardens pulse (ring telegraph). Weakest part: Wardens still share one move; give ash a lingering fire ring, jungle a spore cloud, crystal a shard burst.
+
+## 2026-12-07 run 128
+- Done: five Warden attack shapes (ring, frost ring, spore haze, ash floor wave, crystal rays) and a trophy cup on the pad per Warden beaten.
+- Idea: a hunt hint on the pad sign for a missing trophy ("Ash Warden: dive under the dunes"), so the empty shelf slots pull the next dive.
+- Weakest progression: trophies are only visible at the pad; show 0-5 in the codex too.
+- Weakest graphics (carried): magma still reads as flat bars; animate liquid surfaces next art slice.
+- Weakest controls: no controller walk-through of every menu yet (P12-H).

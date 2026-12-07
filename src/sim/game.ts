@@ -20,6 +20,7 @@ import { chargeHarmless, RAM } from './charger';
 import { WARDEN_PULSE, stepWardenPulse, eliteEligible, eliteLoot, makeElite, rollElite, rollWarden, type EliteMod } from './elite';
 import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
+import { SPORE_LINGER, WARDEN_FORMS, sanitizeWardens, wardenForm, wardenReaches, type WardenForm } from './wardenmove';
 import { LOB } from './lobber';
 import { siphonTake, snapLink, stepSiphon } from './siphon';
 import { missSnatch, snatchPick, takeSack } from './snatcher';
@@ -292,7 +293,8 @@ export type GameEvent =
   | { t: 'rampaw'; x: number; y: number }
   | { t: 'ramcrash'; x: number; y: number; dir: number }
   | { t: 'mimicopen'; x: number; y: number }
-  | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; x: number; y: number }
+  | { t: 'trophy'; form: WardenForm; n: number }
+  | { t: 'elitespot'; kind: EnemyKind; mod: EliteMod; form?: WardenForm; x: number; y: number }
   | { t: 'heapsplit'; x: number; y: number }
   | { t: 'snatcheye'; x: number; y: number }
   | { t: 'snatch'; x: number; y: number; item: ItemId; n: number }
@@ -370,6 +372,9 @@ export const IFRAMES = 0.8;
 
 /** Wildlife by biome (everywhere else, and Crystal Flats, hares). */
 const WILD_BY_BIOME: Partial<Record<number, EnemyKind>> = { [B.JUNGLE]: 'hog', [B.FROST]: 'goat', [B.ASH]: 'lizard' };
+
+/** The ash wave rolls low: any block this high above the floor stops it. */
+const WAVE_EYE = 0.4;
 
 export class Game {
   world: World;
@@ -2869,6 +2874,7 @@ export class Game {
         const near = Math.hypot(b.x - e.x, b.y - e.y) <= WARDEN_PULSE.trigger;
         if (stepWardenPulse(e, dt, near)) e.vx = 0;
         if (e.pulsed) this.resolvePulse(e);
+        if (e.hazeT !== undefined) this.stepHaze(e, dt);
       }
       if (e.slammed) this.resolveSlam(e, atBase);
       if (e.stoked) {
@@ -2942,6 +2948,7 @@ export class Game {
         if (ENEMIES[e.kind].siphon) this.refundSiphon(e);
         if (e.sack) this.spillSack(e, e.sack);
         if (ENEMIES[e.kind].splits && breaksApart(e)) alive.push(...this.breakApart(e));
+        if (e.elite === 'warden') this.awardTrophy(e);
         const plain = ENEMIES[e.kind].loot ?? [[ENEMIES[e.kind].drop ?? 'iron_scrap', 1] as const];
         const loot = e.elite ? eliteLoot(plain, e.elite) : plain;
         loot.forEach(([item, n], i) => addDrop(this.drops, makeDrop(item, n, e.x, e.y - 0.4, (hash2(e.id, 3 + i, 77) - 0.5) * 4, -6)));
@@ -3134,15 +3141,55 @@ export class Game {
     }
   }
 
-  /** A Warden's ring lands: hurts a player inside it with a clear line; frost Wardens also drain battery. */
+  /** Warden trophies earned (the pad shelf). */
+  get wardens(): readonly WardenForm[] {
+    return this.save.wardens;
+  }
+
+  /** First Warden of a shape beaten: its trophy goes on the pad for good (cosmetic only). */
+  private awardTrophy(e: Enemy): void {
+    const form = e.form ?? 'ring';
+    if (this.save.wardens.includes(form)) return;
+    this.save.wardens = sanitizeWardens([...this.save.wardens, form]);
+    this.emit({ t: 'trophy', form, n: this.save.wardens.length });
+  }
+
+  /** A Warden's move lands: hurts a player inside its shape with a clear line (wardenmove.ts). */
   resolvePulse(e: Enemy): void {
     e.pulsed = false;
     const b = this.body;
-    const cy = e.y - ENEMIES[e.kind].h / 2;
-    const inReach = Math.hypot(b.x - e.x, b.y - BODY_H / 2 - cy) <= WARDEN_PULSE.radius && clearSight(this.world, e.x, cy, b.x, b.y - BODY_H / 2);
-    const hit = this.enemyStrike(e, inReach, WARDEN_PULSE.dmg, 7, -6);
-    if (hit && ENEMIES[e.kind].biome === B.FROST) this.battery = Math.max(0, this.battery - WARDEN_PULSE.drain);
-    this.emit({ t: 'enemyslam', x: e.x, y: e.y, radius: WARDEN_PULSE.radius, hit });
+    const form = e.form ?? 'ring';
+    const def = WARDEN_FORMS[form];
+    const h = ENEMIES[e.kind].h;
+    const from = e.y - (form === 'wave' ? WAVE_EYE : h / 2);
+    const to = b.y - (form === 'wave' ? WAVE_EYE : BODY_H / 2);
+    const inReach = wardenReaches(form, e.x, e.y, h, b.x, b.y) && clearSight(this.world, e.x, from, b.x, to);
+    const hit = this.enemyStrike(e, inReach, def.dmg, 7, -6);
+    if (hit && form === 'chill') this.battery = Math.max(0, this.battery - WARDEN_PULSE.drain);
+    if (form === 'spore') {
+      // The haze stays where it was breathed; one sting, whether now or on walking in.
+      e.hazeT = 0;
+      e.hazeX = e.x;
+      e.hazeY = e.y - h / 2;
+      e.hazeSpent = hit;
+    }
+    this.emit({ t: 'enemyslam', x: e.x, y: e.y, radius: def.reach, hit });
+  }
+
+  /** The Spore Warden's lingering haze: stings once if you walk into it. */
+  private stepHaze(e: Enemy, dt: number): void {
+    if (e.hazeT === undefined) return;
+    e.hazeT += dt;
+    if (e.hazeT >= SPORE_LINGER) {
+      e.hazeT = undefined;
+      return;
+    }
+    if (e.hazeSpent) return;
+    const b = this.body;
+    const x = e.hazeX ?? e.x;
+    const y = e.hazeY ?? e.y;
+    const inside = Math.hypot(b.x - x, b.y - BODY_H / 2 - y) <= WARDEN_FORMS.spore.reach && clearSight(this.world, x, y, b.x, b.y - BODY_H / 2);
+    if (this.enemyStrike(e, inside, WARDEN_FORMS.spore.dmg, 5, -4)) e.hazeSpent = true;
   }
 
   /** A telegraphed slam lands: hurts a grounded player in reach (a jump dodges it); a teacher's first one only shoves. */
@@ -3230,7 +3277,7 @@ export class Game {
     for (const e of this.enemies) {
       if (!e.elite || e.eliteSeen || Math.hypot(e.x - this.body.x, e.y - this.body.y) > TEACH_RANGE) continue;
       e.eliteSeen = true;
-      this.emit({ t: 'elitespot', kind: e.kind, mod: e.elite, x: e.x, y: e.y - ENEMIES[e.kind].h });
+      this.emit({ t: 'elitespot', kind: e.kind, mod: e.elite, form: e.form, x: e.x, y: e.y - ENEMIES[e.kind].h });
     }
   }
 
@@ -3333,6 +3380,7 @@ export class Game {
       if (eliteEligible(kind, this.save.met) && !this.enemies.some((o) => o.elite)) {
         const mod = rollElite(this.rng()) ?? rollWarden(this.rng());
         if (mod) makeElite(e, mod);
+        if (mod === 'warden') e.form = wardenForm(this.world.biome[Math.floor(e.x)]);
       }
       if (ENEMIES[kind].mimic) {
         e.disguised = true;

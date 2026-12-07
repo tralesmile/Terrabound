@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_DT, Game, NO_CONTROLS, type GameEvent } from '../src/sim/game';
 import { ENEMIES, makeEnemy, stepEnemy, type EnemyKind } from '../src/sim/enemies';
+import { parseSave, serializeSave } from '../src/sim/save';
+import { BIOME_IDS } from '../src/sim/biomes';
+import { BODY_H } from '../src/sim/physics';
+import { WARDEN_FORMS, wardenForm, wardenReaches, type WardenForm } from '../src/sim/wardenmove';
 import { ELITES, ELITE_MODS, ELITE_ODDS, eliteEligible, eliteLoot, eliteNotice, makeElite, rollElite, rollWarden, WARDEN_ODDS, WARDEN_PULSE, pulseShare, stepWardenPulse } from '../src/sim/elite';
 import { defaultSave } from '../src/sim/save';
 import { World } from '../src/sim/world';
@@ -171,5 +175,96 @@ describe('warden pulse', () => {
     expect(e.pulseCd).toBe(WARDEN_PULSE.cooldown);
     e.pulsed = false;
     expect(stepWardenPulse(e, 0.5, true)).toBe(false);
+  });
+});
+
+describe('warden shapes', () => {
+  const hits = (form: WardenForm, dx: number, dy = 0): boolean => wardenReaches(form, 100, 50, 0.7, 100 + dx, 50 + dy);
+
+  it('every surface biome has its own shape and a short, readable warning', () => {
+    const forms = BIOME_IDS.map(wardenForm);
+    expect(new Set(forms).size).toBe(BIOME_IDS.length);
+    for (const f of forms) {
+      expect(eliteNotice('snatcher', 'warden', f).length).toBeLessThanOrEqual(110);
+      expect(eliteNotice('crawler', 'warden', f)).toContain(WARDEN_FORMS[f].dodge);
+    }
+  });
+
+  it('rings hit inside their radius only', () => {
+    for (const f of ['ring', 'chill', 'spore'] as const) {
+      expect(hits(f, 2)).toBe(true);
+      expect(hits(f, WARDEN_FORMS[f].reach + 0.2)).toBe(false);
+    }
+  });
+
+  it('the ash wave runs far along the floor and a jump clears it', () => {
+    expect(hits('wave', 5.5)).toBe(true);
+    expect(hits('wave', -5.5)).toBe(true);
+    expect(hits('wave', 6.5)).toBe(false);
+    expect(hits('wave', 1, -1.2)).toBe(false);
+  });
+
+  it('crystal rays leave safe lanes between them', () => {
+    // Level and straight overhead are rays; the middle of a gap between two rays is safe.
+    expect(hits('shards', 4)).toBe(true);
+    expect(hits('shards', 0, -3)).toBe(true);
+    const a = Math.PI / 8;
+    expect(hits('shards', 3.5 * Math.cos(a), -3.5 * Math.sin(a) + (BODY_H - 0.7) / 2)).toBe(false);
+    // Below the floor line there are no rays.
+    expect(hits('shards', 0, 3)).toBe(false);
+  });
+
+  it('the game applies the shape: a jumping player clears the wave, frost drains, spores linger', () => {
+    const run = (form: WardenForm, lift: number) => {
+      const g = new Game(defaultSave());
+      const x = Math.floor(g.body.x) + 0.5;
+      const y = g.world.padY + 40;
+      for (let dx = -8; dx <= 8; dx++) for (let dy = 1; dy <= 6; dy++) g.world.set(Math.floor(x) + dx, y - dy, T.AIR);
+      const e = makeEnemy(1, 'crawler', x + 2, y - 0.01, 0);
+      makeElite(e, 'warden');
+      e.form = form;
+      g.body.x = x;
+      g.body.y = y - 0.01 - lift;
+      g.battery = 50;
+      const hp = g.hp;
+      g.resolvePulse(e);
+      return { hurt: g.hp < hp, battery: g.battery, haze: e.hazeT };
+    };
+    expect(run('wave', 0).hurt).toBe(true);
+    expect(run('wave', 2).hurt).toBe(false);
+    expect(run('chill', 0).battery).toBe(50 - WARDEN_PULSE.drain);
+    expect(run('ring', 0).battery).toBe(50);
+    expect(run('spore', 0).haze).toBe(0);
+  });
+});
+
+describe('warden trophies', () => {
+  it('v34 saves load with an empty shelf and junk is dropped', () => {
+    expect(parseSave(JSON.stringify({ v: 34 })).wardens).toEqual([]);
+    expect(parseSave(JSON.stringify({ v: 35, wardens: ['wave', 'dragon', 'ring', 'wave', 7] })).wardens).toEqual(['ring', 'wave']);
+    expect(parseSave(JSON.stringify({ v: 35, wardens: 'all' })).wardens).toEqual([]);
+    const s = defaultSave();
+    s.wardens = ['chill'];
+    expect(parseSave(serializeSave(s)).wardens).toEqual(['chill']);
+  });
+
+  it('the first Warden of a shape beaten earns its cup, once', () => {
+    const g = new Game(defaultSave());
+    const kill = (id: number, form: WardenForm): void => {
+      const e = makeEnemy(id, 'crawler', g.body.x + 6, g.body.y - 0.01, 0);
+      makeElite(e, 'warden');
+      e.form = form;
+      e.hp = 0;
+      g.enemies = [e];
+      g.hitStop = 0;
+      g.step(FIXED_DT, NO_CONTROLS);
+    };
+    // Away from the pad, where enemies live.
+    g.body.x = g.world.padX + 40.5;
+    kill(1, 'wave');
+    kill(2, 'wave');
+    expect(g.wardens).toEqual(['wave']);
+    kill(3, 'ring');
+    expect(g.wardens).toEqual(['ring', 'wave']);
   });
 });

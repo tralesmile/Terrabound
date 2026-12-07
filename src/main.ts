@@ -1,4 +1,5 @@
 import { ELITES, eliteNotice } from './sim/elite';
+import { WARDEN_FORMS, WARDEN_FORM_IDS } from './sim/wardenmove';
 import { capLabel, loadLayout } from './ui/keylayout';
 import { TEACH } from './sim/teach';
 import { Haptics, padRumble } from './platform/haptics';
@@ -928,8 +929,12 @@ function boot(): void {
         saveNow();
         break;
       }
+      case 'trophy':
+        ui.toast(`${WARDEN_FORMS[e.form].title} trophy set on your pad (${e.n}/${WARDEN_FORM_IDS.length}).`, '#ffd36a', 6, 'award');
+        saveNow();
+        break;
       case 'elitespot':
-        ui.toast(eliteNotice(e.kind, e.mod), ELITES[e.mod].color, 5, 'teach');
+        ui.toast(eliteNotice(e.kind, e.mod, e.form), ELITES[e.mod].color, 5, 'teach');
         fx.ring(e.x, e.y, 1.6, ELITES[e.mod].color);
         break;
       case 'teach':

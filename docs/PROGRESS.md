@@ -1412,3 +1412,12 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** distinct pulse shapes per biome; trophy shelf (save bump); reduced-flash audit; forecast chip for world events.
 
 **Known issues:** no e2e screenshot of the ring (needs a forced Warden); gate run in background.
+
+## 2026-12-07 Scheduled run 128
+
+**Done:** Each biome's Warden now attacks in its own shape (`sim/wardenmove.ts`, `render/wardenfx.ts`): rust ring, frost ring that drains battery, spore ring that leaves a 2 s haze, ash floor wave (jump it), crystal rays (stand between them). Telegraph area equals damage area. First kill of each shape stands a trophy cup on the landing pad (`render/trophyfx.ts`, save v35 `wardens`). Mini-boss backlog item ticked. Research topic 0 done with two pages read. 7 new unit tests, 3 new e2e checks. Bundle: about 234 KB gzip JS.
+
+**Next:** more biome natives (roster 23 toward 30); trophy hunt hint and codex line; reduced-flash audit; animated liquid surfaces.
+
+**Known issues:** none new. Baseline was green at the start.
+

@@ -158,3 +158,6 @@ One extended search, titles only (wiki.supercraft.host core-keeper advanced base
 ## 2026-12-03 run 120 (topic 0: game feel, titles only again)
 - Sources (titles only): https://gmtk.substack.com/p/how-to-make-a-good-2d-camera, https://freegamesprites.com/en/news/game-feel-2d-combat-juice-tricks, https://www.tekminewe.com/cheatsheets/game-feel
 - Nothing new versus runs 83 (hit-stop, trauma shake, look-ahead already shipped). Survivor: show state at the moment of decision (raid plate now shows turret charge).
+
+## 2026-12-07 run 128 (topic 0, game feel: telegraphs and readability)
+Two pages read. A 2026 telegraph audit advises one shape per attack, shape matching the hazard (circle for radial, line for directional), stable colour meaning, and longer wind-ups (about 900 ms+) for heavy hits. A Hades II critique names effects that reach past their drawn area and previews that move differently from the attack. Done now: five Warden shapes, always amber, 0.9 s, damage area equal to the drawn area. Sources: https://gamineai.com/blog/enemy-telegraph-shape-language-top-down-boss-fights-fast-visual-consistency-audit-2026 https://nex-3.com/blog/hades-ii-has-a-legibility-problem/

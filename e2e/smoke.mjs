@@ -487,6 +487,27 @@ try {
     return { yellow, shown: renderer.padLightsShown, lit, varies: new Set(lit).size > 1 };
   });
   check('the landing pad has hazard chevrons at both ends and chasing runway lights', padArt.yellow > 30 && padArt.shown >= 9 && padArt.varies, JSON.stringify(padArt));
+  // Warden trophies: one cup per biome Warden beaten stands on the pad, from its left end.
+  {
+    const shelf = await page.evaluate(async () => {
+      const { game: g, renderer } = window.__terrabound;
+      window.__keepWardens = g.save.wardens;
+      window.__keepSpot = { x: g.body.x, y: g.body.y };
+      g.save.wardens = ['ring', 'chill', 'spore', 'wave', 'shards'];
+      g.body.x = g.world.padX + 2.5;
+      g.body.y = g.world.padY;
+      g.body.vy = 0;
+      await new Promise((r) => setTimeout(r, 900));
+      const p = renderer.worldToScreen(g.world.padX, g.world.padY);
+      return { shown: renderer.trophiesShown, x: p.x, y: p.y };
+    });
+    await page.screenshot({ path: path.join(out, '02t-trophy-shelf.png'), clip: { x: Math.max(0, shelf.x - 220), y: Math.max(0, shelf.y - 100), width: 440, height: 140 } });
+    check('beaten Wardens leave trophies standing on the landing pad', shelf.shown === 5, JSON.stringify(shelf));
+    await page.evaluate(() => {
+      window.__terrabound.game.save.wardens = window.__keepWardens;
+      Object.assign(window.__terrabound.game.body, window.__keepSpot, { vx: 0, vy: 0 });
+    });
+  }
   // Guided goals: a fresh game shows GOAL 1 (drill down) under the HUD, clear of the buttons; finishing it moves on.
   const goal1 = await page.evaluate(() => {
     const { ui, game } = window.__terrabound;
@@ -1179,6 +1200,45 @@ try {
     await page.evaluate(() => {
       const { game: g } = window.__terrabound;
       const k = window.__nestKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vy = 0;
+      g.hp = k.hp;
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+  }
+  // Warden shapes: the amber area on screen is the area that will hit (ash floor wave, crystal rays).
+  for (const [form, file] of [['wave', '05n-warden-wave.png'], ['shards', '05o-warden-shards.png']]) {
+    const warden = await page.evaluate(async (shape) => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 6; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.hitStop = 30;
+      g.enemies = [{ id: 97, kind: 'crawler', x: bx + 3.5, y: by - 0.01, vx: 0, vy: 0, hp: 100, maxHp: 120, dir: -1, iframes: 0, age: 0.2, phase: 0, elite: 'warden', eliteSeen: true, form: shape, pulseT: 0.65 }];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 350));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      window.__wardenKeep = keep;
+      return { ...renderer.foeSigns };
+    }, form);
+    await page.screenshot({ path: path.join(out, file), clip: { x: 340, y: 160, width: 680, height: 320 } });
+    check(`a winding-up ${form} Warden marks the area it will hit`, warden.signs >= 1, JSON.stringify(warden));
+    await page.evaluate(() => {
+      const { game: g } = window.__terrabound;
+      const k = window.__wardenKeep;
       for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
       g.body.x = k.x;
       g.body.y = k.y;

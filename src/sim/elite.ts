@@ -5,6 +5,7 @@
  * Pure and deterministic.
  */
 import { ENEMIES, type Enemy, type EnemyKind } from './enemies';
+import { WARDEN_FORMS, type WardenForm } from './wardenmove';
 
 export type EliteMod = 'plated' | 'swift' | 'hoarder' | 'warden';
 
@@ -69,18 +70,18 @@ export function eliteLoot<T extends string>(base: readonly (readonly [T, number]
 }
 
 /** The warning shown the first time an elite comes into view. */
-export function eliteNotice(kind: EnemyKind, mod: EliteMod): string {
+export function eliteNotice(kind: EnemyKind, mod: EliteMod, form: WardenForm = 'ring'): string {
   const m = ELITES[mod];
-  if (mod === 'warden') return `Warden ${ENEMIES[kind].name}: ${m.line}. Double loot, 12 crystals. 1 in ${WARDEN_ODDS}.`;
+  if (mod === 'warden') return `${WARDEN_FORMS[form].title} (${ENEMIES[kind].name}): ${WARDEN_FORMS[form].dodge}. ${m.crystal} crystals. 1 in ${WARDEN_ODDS}.`;
   return `Elite ${ENEMIES[kind].name} (${m.name}): ${m.line}. Double loot. 1 in ${ELITE_ODDS}.`;
 }
 
 /**
- * The Warden's signature move (P12-B): it plants itself, a ring marks its reach for `windup` seconds,
- * then the pulse hits everyone inside that has line of sight. Step out of the ring (or behind a block)
- * and it does nothing. Frost Wardens also drain battery. Pure and deterministic.
+ * The Warden's signature move (P12-B): it plants itself, its shape (wardenmove.ts) is marked for
+ * `windup` seconds, then it lands on everyone inside that has line of sight. Frost Wardens also drain
+ * battery. Pure and deterministic.
  */
-export const WARDEN_PULSE = { radius: 3.6, windup: 0.9, cooldown: 6, dmg: 10, trigger: 5, drain: 12 } as const;
+export const WARDEN_PULSE = { windup: 0.9, cooldown: 6, trigger: 5, drain: 12 } as const;
 
 /** Ring wind-up 0..1 for the render (0 when idle). */
 export function pulseShare(e: Enemy): number {

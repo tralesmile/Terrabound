@@ -32,7 +32,10 @@ import { linkShare } from '../sim/siphon';
 import { LOB, arcPoint, globAt, lobArc, stokeShare } from '../sim/lobber';
 import { PUFF, cloudRadius, puffSwell } from '../sim/puffer';
 import { drawEliteAura } from './elitefx';
-import { ELITES, WARDEN_PULSE, pulseShare } from '../sim/elite';
+import { ELITES, pulseShare } from '../sim/elite';
+import { SPORE_LINGER, WARDEN_FORMS, type WardenForm } from '../sim/wardenmove';
+import { drawWardenMove } from './wardenfx';
+import { drawTrophy } from './trophyfx';
 import { nestSpent, nestSwell } from '../sim/nest';
 import { MIMIC, mimicTwitch } from '../sim/mimic';
 import { easeLead, leadTarget, type Lead } from './camlead';
@@ -469,6 +472,8 @@ export class Renderer {
     this.dronesOn = game.power.drones > 0 && game.power.ratio > 0;
     this.machinesSun = game.power.supply > 0;
     this.turretsOn = game.power.ratio > 0;
+    this.trophies = game.wardens;
+    this.trophiesShown = 0;
     this.turretAim.clear();
     for (const tu of game.turrets) this.turretAim.set(tu.y * world.w + tu.x, tu.aim);
     this.batteryFill = game.power.cap > 0 ? game.power.charge / game.power.cap : 0;
@@ -2696,11 +2701,20 @@ export class Renderer {
   padLightsShown = 0;
   padLightsLit = 0;
 
+  /** Warden trophies to stand on the pad, and how many were drawn this frame (e2e). */
+  private trophies: readonly WardenForm[] = [];
+  trophiesShown = 0;
+
   /** One runway light on the pad lip: a pulse chases from both ends toward the centre. */
   private drawPadLight(ctx: CanvasRenderingContext2D, world: Game['world'], tx: number, ty: number, dx: number, dy: number, ts: number, time: number): void {
     const run = padRun((k) => world.get(tx + k, ty) === T.PAD);
     const b = padLight(time, run.i, run.n);
     const u = ts / 16;
+    // The shelf: one cup per tile from the pad's left end.
+    if (run.i < this.trophies.length) {
+      drawTrophy(ctx, dx + ts / 2, dy, u, this.trophies[run.i]);
+      this.trophiesShown++;
+    }
     const x = dx + 7 * u;
     const y = dy;
     this.padLightsShown++;
@@ -3648,22 +3662,13 @@ export class Renderer {
         signs++;
       }
       if (e.pulseT !== undefined) {
-        // Warden pulse telegraph: an amber ring marks the reach and fills as the pulse nears.
-        const k = pulseShare(e);
-        const px = this.sx(e.x, shakeX);
-        const py = this.sy(e.y - d.h / 2, shakeY);
-        ctx.save();
-        ctx.strokeStyle = `rgba(255,190,60,${0.35 + 0.5 * k})`;
-        ctx.fillStyle = `rgba(255,190,60,${0.1 * k})`;
-        ctx.lineWidth = Math.max(2, u * 0.3);
-        ctx.beginPath();
-        ctx.arc(px, py, WARDEN_PULSE.radius * ts, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(px, py, WARDEN_PULSE.radius * ts * k, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
+        // Warden telegraph (wardenfx.ts): amber, in the exact shape that will hit.
+        drawWardenMove(ctx, e.form ?? 'ring', this.sx(e.x, shakeX), this.sy(e.y, shakeY), d.h * ts, ts, u, pulseShare(e));
+        signs++;
+      }
+      if (e.hazeT !== undefined) {
+        const fade = Math.min(1, (SPORE_LINGER - e.hazeT) / 0.4) * (e.hazeSpent ? 0.6 : 1);
+        drawSporeCloud(ctx, this.sx(e.hazeX ?? e.x, shakeX), this.sy(e.hazeY ?? e.y, shakeY), WARDEN_FORMS.spore.reach * ts, u, time, fade, e.id);
         signs++;
       }
       if (e.elite) {

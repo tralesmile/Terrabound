@@ -8,6 +8,7 @@ import { stepMimic } from './mimic';
 import { daze } from './opening';
 import { stepCharger, endRush, RAM } from './charger';
 import { ELITES, type EliteMod } from './elite';
+import type { WardenForm } from './wardenmove';
 import { stepLobber } from './lobber';
 import { missSnatch, stepSnatcher } from './snatcher';
 import { hoverDir } from './siphon';
@@ -227,6 +228,12 @@ export interface Enemy {
   pulseT?: number;
   pulseCd?: number;
   pulsed?: boolean;
+  /** Warden shape (wardenmove.ts); spore haze: age, where it was breathed, whether it has stung. */
+  form?: WardenForm;
+  hazeT?: number;
+  hazeX?: number;
+  hazeY?: number;
+  hazeSpent?: boolean;
   eliteSeen?: boolean;
   maxHp?: number;
   /** Heap: finished by a blast (no pieces). Bolt: seconds left tumbling from the break-up. */
