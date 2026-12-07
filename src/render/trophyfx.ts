@@ -2,7 +2,7 @@
 import type { WardenForm } from '../sim/wardenmove';
 
 /** Gem colour of each cup, by the biome it came from. */
-export const TROPHY_GEM: Record<WardenForm, string> = { ring: '#e8552f', chill: '#8ad8ff', spore: '#7ddc5a', wave: '#ff9a2a', shards: '#d79aff' };
+export const TROPHY_GEM: Record<WardenForm, string> = { ring: '#c8e0f0', chill: '#3a8cff', spore: '#7ddc5a', wave: '#e0203a', shards: '#d79aff' };
 
 /** 10 rows of 8: o outline, g gold, l gold light, x gem, b base. */
 export const TROPHY_ROWS: readonly string[] = [
