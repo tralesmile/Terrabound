@@ -12,12 +12,13 @@ import type { WardenForm } from './wardenmove';
 import { stepLobber } from './lobber';
 import { missSnatch, stepSnatcher } from './snatcher';
 import { hoverDir } from './siphon';
+import { stepHowler } from './howler';
 import { tenderGoal } from './tender';
 import { stepSkitter, type Ember } from './skitter';
 import { pieceHarmless } from './split';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare' | 'tender' | 'skitter';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare' | 'tender' | 'skitter' | 'howler';
 
 export interface EnemyDef {
   name: string;
@@ -67,6 +68,8 @@ export interface EnemyDef {
   puffer?: boolean;
   /** Marks your spot, lashes it and drags you in (snare.ts). */
   snare?: boolean;
+  /** Breathes a chilling cone of frost (howler.ts). */
+  howl?: boolean;
   /** Dashes past you, laying burning embers (skitter.ts). */
   skitter?: boolean;
   /** Beams a damage ward onto a friend (tender.ts). */
@@ -120,6 +123,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   snare: { name: 'Snare bloom', hp: 24, speed: 0, contact: 0, halfW: 0.45, h: 0.8, flying: false, minDepth: 16, biome: B.JUNGLE, rooted: true, snare: true, rare: 0.4, loot: [['biomass', 2], ['crystal', 1]] },
   tender: { name: 'Prism tender', hp: 16, speed: 2.6, contact: 0, halfW: 0.35, h: 0.7, flying: true, deepOnly: true, minDepth: 16, biome: B.CRYSTAL, tender: true, rare: 0.45, loot: [['crystal', 2], ['copper_wire', 1]] },
   ram: { name: 'Shard ram', hp: 32, speed: 1.7, contact: 8, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.CRYSTAL, charge: true, loot: [['crystal', 2]] },
+  howler: { name: 'Rime howler', hp: 34, speed: 1.5, contact: 8, halfW: 0.5, h: 0.7, flying: false, minDepth: 14, biome: B.FROST, howl: true, rare: 0.45, loot: [['crystal', 1], ['iron_scrap', 2]] },
   skitter: { name: 'Cinder skitter', hp: 20, speed: 1.8, contact: 7, halfW: 0.4, h: 0.5, flying: false, minDepth: 10, biome: B.ASH, skitter: true, rare: 0.5, loot: [['iron_scrap', 2], ['copper_wire', 1]] },
   lobber: { name: 'Slag lobber', hp: 30, speed: 1.4, contact: 8, halfW: 0.45, h: 0.75, flying: false, minDepth: 14, biome: B.ASH, lob: true, rare: 0.6, loot: [['copper_wire', 2], ['iron_scrap', 1]] },
   siphon: { name: 'Frost siphon', hp: 20, speed: 2.4, contact: 0, halfW: 0.35, h: 0.7, flying: true, deepOnly: true, minDepth: 18, biome: B.FROST, siphon: true, rare: 0.45, loot: [['crystal', 1], ['copper_wire', 1]] },
@@ -280,6 +284,12 @@ export interface Enemy {
   trail?: Ember[];
   burnCd?: number;
   reared?: boolean;
+  /** Rime howler: breath seconds (wind-up then blow), rest left, whether this breath already caught you, and the sound flags. */
+  howlT?: number;
+  howlCd?: number;
+  breathSpent?: boolean;
+  inhaled?: boolean;
+  exhaled?: boolean;
   /** Prism tender: its friend's id, beam seconds, where the friend was last, and the new-beam frame flag. */
   wardId?: number;
   wardT?: number;
@@ -505,6 +515,16 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
           e.boltT = 1.2;
         } else e.vy = -11;
       }
+      return;
+    }
+  }
+  if (d.howl && !e.raid) {
+    const grounded = world.isSolid(Math.floor(e.x), Math.floor(e.y + 0.05));
+    if (stepHowler(e, dt, px, py, grounded)) {
+      e.vx = 0;
+      e.vy = Math.min(28, e.vy + G * dt);
+      if (e.lift) e.lift = Math.max(0, e.lift - dt * ENEMY_STEP_EASE);
+      if (moveAxis(world, e, 0, e.vy * dt).hitY) e.vy = 0;
       return;
     }
   }

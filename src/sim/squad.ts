@@ -18,6 +18,7 @@ export const SQUADS: readonly SquadDef[] = [
   { kinds: ['hulk', 'siphon'], tip: 'drop the siphon before it drains you' },
   { kinds: ['lobber', 'bulwark'], tip: 'dig a roof, then flank the shield' },
   { kinds: ['snare', 'vine'], tip: 'cut the bloom before it drags you in' },
+  { kinds: ['hulk', 'howler'], tip: 'jump the frost before the hulk reaches you' },
   { kinds: ['heap', 'snatcher'], tip: 'guard your haul; a blast stops the bolts' },
 ];
 

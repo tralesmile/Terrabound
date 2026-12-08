@@ -23,6 +23,7 @@ import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
 import { SNARE, dropVine, stepSnare } from './snare';
 import { SKITTER, emberBurns } from './skitter';
+import { HOWLER, blowing, inBreath } from './howler';
 import { SPORE_LINGER, WARDEN_FORMS, sanitizeWardens, wardenForm, wardenReaches, type WardenForm } from './wardenmove';
 import { LOB } from './lobber';
 import { TENDER, stepTender, wardHolds } from './tender';
@@ -312,6 +313,9 @@ export type GameEvent =
   | { t: 'wardclank'; x: number; y: number }
   | { t: 'snaremark'; x: number; y: number }
   | { t: 'skitterrear'; x: number; y: number }
+  | { t: 'howlin'; x: number; y: number }
+  | { t: 'howlout'; x: number; y: number }
+  | { t: 'chilled' }
   | { t: 'snarelash'; x: number; y: number; caught: boolean }
   | { t: 'siphondrink'; x: number; y: number }
   | { t: 'siphonback'; x: number; y: number; n: number }
@@ -522,6 +526,8 @@ export class Game {
   private fallBurn = 0;
   /** Seconds of charred suit left after a lava burn (render tints the player, read by e2e). */
   scorch = 0;
+  /** Seconds a rime howler's frost still slows your walk. */
+  chill = 0;
   /** Render-only ease after an auto-step: tiles the drawn body still sits below the real one (decays to 0). */
   stepLift = 0;
   /** Base power grid snapshot (solar vs smelters), refreshed twice a second. */
@@ -1870,7 +1876,10 @@ export class Game {
     const veh = this.vehicle;
     const g = this.gear;
     const vst = this.vstats;
-    const speed = d.speed * (vst ? vst.speed : 1) * (this.buffs.swift && !veh ? SWIFT_SPEED : 1);
+    this.chill = Math.max(0, this.chill - dt);
+    // A vehicle keeps the cold out; the pad thaws you at once.
+    if (this.isAtBase()) this.chill = 0;
+    const speed = d.speed * (vst ? vst.speed : 1) * (this.buffs.swift && !veh ? SWIFT_SPEED : 1) * (this.chill > 0 && !veh ? HOWLER.slow : 1);
     if (this.hook) b.vx += mx * 22 * dt;
     else if (this.dashT <= 0) b.vx = stepVx(b.vx, mx, speed, probeGround(this.world, b, false), dt);
     if (Math.abs(mx) > 0.1) this.facing = mx > 0 ? 1 : -1;
@@ -2385,6 +2394,7 @@ export class Game {
     this.zip = { ...o, s: 0, check: 0 };
     this.hook = null;
     this.dashT = 0;
+    this.chill = 0;
     this.jumpBuf = 0;
     this.emit({ t: 'hook', x: o.from.x + 0.5, y: o.from.y + 0.5 });
     return true;
@@ -2861,6 +2871,27 @@ export class Game {
     else this.hurt(SKITTER.dmg);
   }
 
+  /** Rime howlers (howler.ts): the frost chills whoever is in the cone, once per breath. */
+  private stepFrost(e: Enemy, atBase: boolean): void {
+    const my = e.y - HOWLER.mouth;
+    if (e.inhaled) {
+      e.inhaled = false;
+      this.emit({ t: 'howlin', x: e.x, y: my });
+    }
+    if (e.exhaled) {
+      e.exhaled = false;
+      this.emit({ t: 'howlout', x: e.x, y: my });
+    }
+    const b = this.body;
+    if (atBase || !blowing(e) || e.breathSpent || !inBreath(e, b.x, b.y, HALF_W, BODY_H)) return;
+    // Any block between the jaw and your chest or boots shields you.
+    if (!clearSight(this.world, e.x, my, b.x, b.y - BODY_H / 2) && !clearSight(this.world, e.x, my, b.x, b.y - 0.2)) return;
+    if (!this.enemyStrike(e, true, HOWLER.dmg, 3, -2)) return;
+    e.breathSpent = true;
+    this.chill = HOWLER.chill;
+    this.emit({ t: 'chilled' });
+  }
+
   /** Frost siphons (siphon.ts): a thread you can see, then charge drains along it. */
   private stepThread(e: Enemy, dt: number): void {
     const b = this.body;
@@ -2953,6 +2984,7 @@ export class Game {
         else if (e.markT !== undefined || e.haulT !== undefined) dropVine(e);
       }
       if (ENEMIES[e.kind].skitter && !e.raid) this.stepEmbers(e, atBase);
+      if (ENEMIES[e.kind].howl && !e.raid) this.stepFrost(e, atBase);
       if (ENEMIES[e.kind].tender && !e.raid) this.stepWard(e, dt);
       if (ENEMIES[e.kind].siphon && !e.raid) {
         if (!atBase) this.stepThread(e, dt);

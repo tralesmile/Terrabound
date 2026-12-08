@@ -12,4 +12,14 @@ describe('sprite gallery', () => {
       expect(y, k).toBeLessThanOrEqual(GALLERY_H);
     }
   });
+
+  // Run 132 put the skitter on top of the loose bolt.
+  it('no two placed enemies share a spot', () => {
+    const spots = Object.entries(GALLERY_SPOTS) as [EnemyKind, [number, number]][];
+    for (const [k, [x, y]] of spots) {
+      for (const [other, [ox, oy]] of spots) {
+        if (k !== other) expect(Math.abs(x - ox) >= 56 || Math.abs(y - oy) >= 40, `${k} over ${other}`).toBe(true);
+      }
+    }
+  });
 });

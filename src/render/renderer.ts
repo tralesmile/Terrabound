@@ -31,6 +31,8 @@ import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
 import { drawEmber, drawRear, drawShellGlow } from './skitterfx';
 import { SKITTER, rearShare } from '../sim/skitter';
+import { drawBreath, drawChill, drawInhale, drawMane } from './howlerfx';
+import { HOWLER, blowing, inhaleShare } from '../sim/howler';
 import { SNARE, snareShare } from '../sim/snare';
 import { drawPackMark, drawSack } from './snatcherfx';
 import { snatchWindup } from '../sim/snatcher';
@@ -109,6 +111,7 @@ import { drawLock } from './lockfx';
 import { LURK } from '../sim/ambush';
 import { CELLS, TONES, detailAt, detailRects, hasTerrainVariety, toneAt } from './terrain';
 import { EDGE_N, MASKS, edgeMask, growsMoss, growsSnow, isBlock, isCeilingSlope, leafMask, nextSink, slopeSink, SLOPE_CR, SLOPE_R, slopeBottom, slopeShape, slopeTop } from './autotile';
+import { drawTowerDetail, towerDetail } from './skylinefx';
 import { CAVE_ROW, LEAF_VARIANTS, NIGHT_SKY, PLANT_VARIANTS, NEAR_LAYER, SKYLINE_LAYERS, SNOW_H, blendSky, buildDecor, mixHex, nearPieces, towerShape, trunkKind, wearsBough } from './decor';
 import { BANDS, BRUSH_PX, SETTLE, WIND_PX, bandOffsets, breeze, brushes, pliancy, springBack } from './foliage';
 import { daylight, sunHeight, dayPhase } from '../sim/daynight';
@@ -259,6 +262,8 @@ export class Renderer {
   snaresShown = 0;
   /** Skitter embers and rear rings drawn last frame (e2e). */
   embersShown = 0;
+  /** Howler wedges (warning or frost) and chill crystals drawn last frame (e2e). */
+  howlsShown = 0;
   /** Blended sky palette for the camera position (updated each frame). */
   private sky: [string, string, string, string] = ['#0b1026', '#2a1f4d', '#e87f5b', '#1a1536'];
   /** Daylight 0..1 of the current frame. */
@@ -3313,8 +3318,20 @@ export class Renderer {
       if (sy < horizon - ts * 4) ctx.fillRect(sx, sy, this.scale, this.scale);
     }
     // Parallax skyline in two depth layers: a pale far haze, then the near silhouettes.
-    this.drawSkyline(ctx, horizon, time, world, 1, mixHex(this.sky[3], this.sky[1], 0.45));
-    this.drawSkyline(ctx, horizon, time, world, 0, this.sky[3]);
+    // The sun's (or moon's) screen x, so the near ruins are lit from the right side.
+    const lightX = arc(sh > -0.2 ? ph : ph - 0.5);
+    this.towersDetailed = 0;
+    this.drawSkyline(ctx, horizon, time, world, 1, mixHex(this.sky[3], this.sky[1], 0.45), lightX);
+    // A band of haze between the layers, so the far ruins sit further back.
+    const haze = ctx.createLinearGradient(0, horizon - ts * 5, 0, horizon + ts);
+    haze.addColorStop(0, 'rgba(0,0,0,0)');
+    haze.addColorStop(1, this.sky[2]);
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, horizon - ts * 5, this.w, ts * 7);
+    ctx.restore();
+    this.drawSkyline(ctx, horizon, time, world, 0, this.sky[3], lightX);
     this.drawNearLayer(ctx, horizon, world, mixHex(this.sky[3], '#000000', 0.4));
   }
 
@@ -3362,6 +3379,9 @@ export class Renderer {
     }
   }
 
+  /** Ruined towers given floors and a lit edge last frame (e2e probe). */
+  towersDetailed = 0;
+
   /** Crystal growths drawn last frame (e2e probe). */
   spiresDrawn = 0;
 
@@ -3385,9 +3405,10 @@ export class Renderer {
   }
 
   /** One skyline layer; each silhouette takes the shape of the biome it stands over. */
-  private drawSkyline(ctx: CanvasRenderingContext2D, horizon: number, time: number, world: Game['world'], layer: number, color: string): void {
+  private drawSkyline(ctx: CanvasRenderingContext2D, horizon: number, time: number, world: Game['world'], layer: number, color: string, lightX: number): void {
     const ts = TS * this.scale;
     const L = SKYLINE_LAYERS[layer];
+    const ink = { floor: mixHex(color, '#000000', 0.35), lit: mixHex(color, this.sky[2], 0.42), hole: mixHex(color, this.sky[2], 0.5) };
     const par = L.par;
     const sp = L.spacing;
     const left = Math.floor(this.camX * par - this.w / 2 / ts) - 3;
@@ -3441,6 +3462,8 @@ export class Renderer {
           ctx.fillRect(Math.round(x + r.x * ts), Math.round(base - (r.y + r.h) * ts), Math.max(1, Math.round(r.w * ts)), Math.ceil(r.h * ts));
         }
         if (!far) {
+          drawTowerDetail(ctx, shape, towerDetail(i, shape), x, base, ts, this.scale, ink, color, lightX < x);
+          this.towersDetailed++;
           const warm = hash2(i, 6, 5) > 0.5;
           ctx.fillStyle = warm ? 'rgba(232,127,91,0.75)' : 'rgba(54,224,232,0.65)';
           shape.windows.forEach((wn, n) => {
@@ -3674,6 +3697,7 @@ export class Renderer {
     let paired = 0;
     this.snaresShown = 0;
     this.embersShown = 0;
+    this.howlsShown = 0;
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
       const x = this.sx(e.x, shakeX);
@@ -3796,6 +3820,19 @@ export class Renderer {
           signs++;
         }
       }
+      if (d.howl) {
+        drawMane(ctx, x, y, ts, e.dir, u);
+        const my = y - HOWLER.mouth * ts;
+        const share = inhaleShare(e);
+        if (share > 0) {
+          drawInhale(ctx, x, my, ts, e.dir, share, u);
+          this.howlsShown++;
+          signs++;
+        } else if (blowing(e)) {
+          drawBreath(ctx, x, my, ts, e.dir, u, this.reduceFlash ? 0 : time);
+          this.howlsShown++;
+        }
+      }
       if (d.snare && e.markT !== undefined) {
         drawSnareMark(ctx, x, y - SNARE.mouth * ts, this.sx(e.markX ?? e.x, shakeX), this.sy(e.markY ?? e.y, shakeY), SNARE.catch * ts, snareShare(e), u);
         this.snaresShown++;
@@ -3826,6 +3863,11 @@ export class Renderer {
         drawFuseRing(ctx, x, y - 0.3 * ts, d.fuse.radius * ts, Math.min(1, e.fuseT / d.fuse.fuse), u);
         signs++;
       }
+    }
+    // Your own frost, over the darkness with the rest of the warnings.
+    if (game.chill > 0) {
+      drawChill(ctx, this.sx(game.body.x, shakeX), this.sy(game.body.y, shakeY), ts, u, game.chill);
+      this.howlsShown++;
     }
     this.foeSigns = { eyes, signs, rimmed };
     this.elitesShown = elites;

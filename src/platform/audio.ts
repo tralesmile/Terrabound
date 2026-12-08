@@ -264,6 +264,19 @@ export class Sfx {
       case 'snatchback':
         if (this.ok('snatchback', 200)) [523, 784, 1046].forEach((f, i) => this.tone(f, 0.1, 'square', 0.05, undefined, i * 0.07));
         break;
+      case 'howlin':
+        // A long indrawn breath, rising.
+        if (this.ok('howlin', 300)) this.tone(130, 0.75, 'triangle', 0.07, 420);
+        break;
+      case 'howlout':
+        if (this.ok('howlout', 300)) {
+          this.noise(0.5, 0.16);
+          this.tone(620, 0.45, 'sine', 0.05, 260);
+        }
+        break;
+      case 'chilled':
+        [1320, 1050, 880].forEach((f, i) => this.tone(f, 0.09, 'sine', 0.06, undefined, i * 0.08));
+        break;
       case 'skitterrear':
         // Dry crackle rising: the shell heating up.
         if (this.ok('skitterrear', 300)) [320, 430, 600].forEach((f, i) => this.tone(f, 0.08, 'sawtooth', 0.045, f * 1.4, i * 0.15));

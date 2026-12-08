@@ -1055,6 +1055,51 @@ try {
       g.hitStop = 0;
     });
   }
+  // The rime howler: the amber wedge, the frost itself and the chill on the suit must all read.
+  {
+    const frost = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [], met: [...g.save.met] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vx = g.body.vy = 0;
+      g.hitStop = 30;
+      g.save.met.push('howler');
+      const mk = (id, x, dir, howlT) => ({ id, kind: 'howler', x, y: by, vx: 0, vy: 0, hp: 34, dir, iframes: 0, age: 0.1, phase: 0, howlT });
+      g.enemies = [mk(93, bx + 5.5, -1, 1), mk(94, bx - 5, 1, 0.6)];
+      g.chill = 2;
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 350));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      window.__howlerKeep = keep;
+      return { shown: renderer.howlsShown };
+    });
+    await page.screenshot({ path: path.join(out, '05x-rime-howler.png'), clip: { x: 300, y: 180, width: 680, height: 280 } });
+    check('a rime howler shows its amber wedge, its frost and the chill on you', frost.shown === 3, JSON.stringify(frost));
+    await page.evaluate(() => {
+      const g = window.__terrabound.game;
+      const k = window.__howlerKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vx = g.body.vy = 0;
+      g.hp = k.hp;
+      g.save.met.length = 0;
+      g.save.met.push(...k.met);
+      g.enemies = [];
+      g.chill = 0;
+      g.hitStop = 0;
+    });
+  }
   // The snare bloom: the amber ring on your spot and the vine hauling must both read in the dark.
   {
     const vine = await page.evaluate(async () => {
@@ -1863,6 +1908,10 @@ try {
     if (biomeNames[b] === 'crystal') {
       const spires = await page.evaluate(() => window.__terrabound.renderer.spiresDrawn);
       check('Crystal Flats grows its own landmarks behind the ground', spires >= 1, `drawn=${spires}`);
+    }
+    if (biomeNames[b] === 'wastes') {
+      const towers = await page.evaluate(() => window.__terrabound.renderer.towersDetailed);
+      check('the ruined skyline gets floors and a lit edge', towers >= 3, `towers=${towers}`);
     }
     if (biomeNames[b] === 'jungle') {
       // Meadow: plants are drawn per frame, and walking through them bends them aside.
