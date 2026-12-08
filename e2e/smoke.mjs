@@ -294,6 +294,14 @@ try {
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyA', key: 'a' }));
   });
   const english = await hintAt(5);
+  await hintAt(playedWas);
+  check('movement keycaps name what the player keyboard prints', french.bar?.move === 'Q D' && english.bar?.move === 'A D', JSON.stringify({ french: french.bar?.move, english: english.bar?.move }));
+  check(
+    'the first-minute controls show as keycaps inside the screen, then go away',
+    !!early.bar && early.bar.n >= 6 && early.bar.x >= 0 && early.bar.x + early.bar.w <= early.w && early.bar.y + early.bar.h <= early.h && late.bar === null,
+    JSON.stringify({ early, late }),
+  );
+  await page.mouse.up();
   // Chips leave one by one as their controls get used.
   await hintAt(5);
   await page.evaluate(() => {
@@ -307,13 +315,6 @@ try {
   check('controls you have used leave the hint strip', !!fewer.bar && !fewer.bar.ids.includes('move') && !fewer.bar.ids.includes('dig') && fewer.bar.ids.includes('pack'), JSON.stringify(fewer.bar?.ids));
   await page.evaluate(() => { const u = window.__terrabound.ui; u.learned.age = {}; u.learned.uses = {}; });
   await hintAt(playedWas);
-  check('movement keycaps name what the player keyboard prints', french.bar?.move === 'Q D' && english.bar?.move === 'A D', JSON.stringify({ french: french.bar?.move, english: english.bar?.move }));
-  check(
-    'the first-minute controls show as keycaps inside the screen, then go away',
-    !!early.bar && early.bar.n >= 6 && early.bar.x >= 0 && early.bar.x + early.bar.w <= early.w && early.bar.y + early.bar.h <= early.h && late.bar === null,
-    JSON.stringify({ early, late }),
-  );
-  await page.mouse.up();
   const after = await page.evaluate(([tx, ty]) => window.__terrabound.game.world.get(tx, ty), [target.tx, target.ty]);
   const carried = await page.evaluate(() => Object.values(window.__terrabound.game.carried).reduce((a, b) => a + (b ?? 0), 0));
   check('mouse digging removes the block', before !== 0 && after === 0, `tile ${before} -> ${after}`);
