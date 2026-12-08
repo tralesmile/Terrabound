@@ -1,0 +1,31 @@
+/** Prism tender: a floating faceted prism with an eye, two splinters circling it. 16x12. */
+export const TENDER_ROWS: string[][] = [
+  [
+    '       oo',
+    '      oddo',
+    '     oddcco',
+    ' oo oddccco  oo',
+    'ohhoddccccco hho',
+    'ohHoddcvVcco hHo',
+    'ohoodccVVeeoooho',
+    ' o oCccvvcCCo o',
+    '    oCccccCo',
+    '     oCCCCo',
+    '      oCCo',
+    '       oo',
+  ],
+  [
+    '       oo',
+    '  oo  oddo',
+    ' ohho oddcco',
+    ' ohHooddccco',
+    '  ooddccccco',
+    '    oddcvVcco',
+    '    odccVVeeo',
+    '    oCccvvcCCooo',
+    '    oCccccCo hho',
+    '     oCCCCo  hHo',
+    '      oCCo    oo',
+    '       oo',
+  ],
+];

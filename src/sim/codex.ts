@@ -39,6 +39,7 @@ const CREATURE_NOTES: Record<EnemyKind, string> = {
   heap: 'Rust Wastes only. Falls into two quick bolts; a bomb or charge leaves none.',
   bolt: 'Born only from a broken scrap heap. Drops nothing.',
   snatcher: 'Rust Wastes only. It steals a few materials, never tools. Destroy it to get them back.',
+  tender: 'Crystal Flats only. Its beam armours a friend: break the tender, block the beam, or use a blast.',
   siphon: 'Frozen Spires only. A wall or distance snaps its thread. Destroying it returns the charge it took.',
   lobber: 'Ash Dunes only. A roof catches its globs, and it cannot throw up close. Drops copper wire.',
   snare: 'Overgrown Ruins only. Step out of its amber ring; if caught, hit the bloom or break sight.',

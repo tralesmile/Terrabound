@@ -23,6 +23,7 @@ import { PUFF, cloudRadius, stepPuffer } from './puffer';
 import { SNARE, dropVine, stepSnare } from './snare';
 import { SPORE_LINGER, WARDEN_FORMS, sanitizeWardens, wardenForm, wardenReaches, type WardenForm } from './wardenmove';
 import { LOB } from './lobber';
+import { TENDER, stepTender, wardHolds } from './tender';
 import { siphonTake, snapLink, stepSiphon } from './siphon';
 import { missSnatch, snatchPick, takeSack } from './snatcher';
 import { SPLIT, breaksApart, flingPiece, pieceHarmless } from './split';
@@ -302,6 +303,8 @@ export type GameEvent =
   | { t: 'snatchgone'; x: number; y: number }
   | { t: 'snatchback'; x: number; y: number; item: ItemId; n: number }
   | { t: 'siphonlink'; x: number; y: number }
+  | { t: 'wardlink'; x: number; y: number }
+  | { t: 'wardclank'; x: number; y: number }
   | { t: 'snaremark'; x: number; y: number }
   | { t: 'snarelash'; x: number; y: number; caught: boolean }
   | { t: 'siphondrink'; x: number; y: number }
@@ -2456,6 +2459,12 @@ export class Game {
       e.openSpent = true;
       dmg = openingDamage(dmg);
     }
+    // A tender's ward soaks most of it; blasts and base defences go straight through.
+    const warded = c !== 'blast' && c !== 'defence' && this.isWarded(e);
+    if (warded) {
+      dmg = Math.max(1, Math.round(dmg * TENDER.leak));
+      this.emit({ t: 'wardclank', x: e.x, y: e.y - ENEMIES[e.kind].h / 2 });
+    }
     e.hp -= dmg;
     if (e.hp <= 0 && c === 'blast') e.smashed = true;
     e.iframes = ENEMY_HIT_IFRAMES;
@@ -2812,6 +2821,20 @@ export class Game {
     b.vx = Math.sign(e.x - b.x) * SNARE.pull;
   }
 
+  /** True while a prism tender's ward holds on this creature. */
+  isWarded(e: Enemy): boolean {
+    return this.enemies.some((t) => t.wardId === e.id && wardHolds(t));
+  }
+
+  /** Prism tenders (tender.ts): keep or pick a friend. */
+  private stepWard(t: Enemy, dt: number): void {
+    const cy = t.y - ENEMIES[t.kind].h / 2;
+    stepTender(t, dt, this.enemies, (o) => clearSight(this.world, t.x, cy, o.x, o.y - ENEMIES[o.kind].h / 2));
+    if (!t.tethered) return;
+    t.tethered = false;
+    this.emit({ t: 'wardlink', x: t.x, y: cy });
+  }
+
   /** Frost siphons (siphon.ts): a thread you can see, then charge drains along it. */
   private stepThread(e: Enemy, dt: number): void {
     const b = this.body;
@@ -2903,6 +2926,7 @@ export class Game {
         if (!atBase) this.stepVine(e, dt);
         else if (e.markT !== undefined || e.haulT !== undefined) dropVine(e);
       }
+      if (ENEMIES[e.kind].tender && !e.raid) this.stepWard(e, dt);
       if (ENEMIES[e.kind].siphon && !e.raid) {
         if (!atBase) this.stepThread(e, dt);
         else if (e.linkT !== undefined || e.drinkT !== undefined) snapLink(e);

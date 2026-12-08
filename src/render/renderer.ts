@@ -26,6 +26,8 @@ import { drawNestSwell, nestScale } from './nestfx';
 import { drawSporeCloud, pufferScale } from './pufferfx';
 import { drawGlob, drawLobMark, lobberScale } from './lobberfx';
 import { drawCoreGlow, drawThread } from './siphonfx';
+import { drawPrismGem, drawWardBeam, drawWardShell } from './tenderfx';
+import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
 import { SNARE, snareShare } from '../sim/snare';
 import { drawPackMark, drawSack } from './snatcherfx';
@@ -3738,6 +3740,18 @@ export class Renderer {
           signs++;
         }
       }
+      if (d.tender && e.wardId !== undefined) {
+        const friend = game.enemies.find((o) => o.id === e.wardId);
+        if (friend) {
+          const fd = ENEMIES[friend.kind];
+          const fx = this.sx(friend.x, shakeX);
+          const fy = this.sy(friend.y - fd.h / 2, shakeY);
+          drawWardBeam(ctx, x, y - (d.h * ts) / 2, fx, fy, u, wardShare(e));
+          if (wardShare(e) >= 1) drawWardShell(ctx, fx, fy, fd.halfW * 2 * ts, fd.h * ts, u, this.reduceFlash ? 0 : time);
+          signs++;
+        }
+      }
+      if (d.tender) drawPrismGem(ctx, x, y - (d.h * ts) / 2, u, this.reduceFlash ? 0 : time, e.id);
       if (d.siphon) drawCoreGlow(ctx, x, y - (d.h * ts) / 2, u, this.reduceFlash ? 0 : time, e.id);
       if (d.siphon && (e.linkT !== undefined || e.drinkT !== undefined)) {
         const flow = this.reduceFlash ? 0 : time;

@@ -1082,6 +1082,49 @@ try {
       g.hitStop = 0;
     });
   }
+  // The prism tender: its beam and the crystal shell on its friend must read in the dark.
+  {
+    const ward = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, battery: g.battery, tiles: [], met: [...g.save.met] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vy = 0;
+      g.hitStop = 30;
+      g.save.met.push('tender', 'ram');
+      const mk = (id, kind, x, up, extra) => ({ id, kind, x, y: by - up, vx: 0, vy: 0, hp: 20, dir: -1, iframes: 0, age: 0.1, phase: 0, ...extra });
+      g.enemies = [mk(71, 'ram', bx + 3.5, 0, {}), mk(72, 'tender', bx + 6, 2.2, { wardId: 71, wardT: 1 })];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 350));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      window.__tenderKeep = keep;
+      return { signs: renderer.foeSigns.signs, warded: g.isWarded(g.enemies[0]) };
+    });
+    await page.screenshot({ path: path.join(out, '05v-prism-tender.png'), clip: { x: 360, y: 180, width: 600, height: 280 } });
+    check('a prism tender shows its ward beam and the shell on its friend in the dark', ward.signs >= 1 && ward.warded, JSON.stringify(ward));
+    await page.evaluate(() => {
+      const { game: g } = window.__terrabound;
+      const k = window.__tenderKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vy = 0;
+      g.hp = k.hp;
+      g.battery = k.battery;
+      g.save.met = k.met;
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+  }
   // The shard ram: it paws with its amber lane showing, charges, and a one-block step stops it dazed.
   {
     const posed = await page.evaluate(async () => {

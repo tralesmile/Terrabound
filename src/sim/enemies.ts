@@ -12,10 +12,11 @@ import type { WardenForm } from './wardenmove';
 import { stepLobber } from './lobber';
 import { missSnatch, stepSnatcher } from './snatcher';
 import { hoverDir } from './siphon';
+import { tenderGoal } from './tender';
 import { pieceHarmless } from './split';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare' | 'tender';
 
 export interface EnemyDef {
   name: string;
@@ -65,6 +66,8 @@ export interface EnemyDef {
   puffer?: boolean;
   /** Marks your spot, lashes it and drags you in (snare.ts). */
   snare?: boolean;
+  /** Beams a damage ward onto a friend (tender.ts). */
+  tender?: boolean;
   /** Spits gnats (nest.ts). */
   nest?: boolean;
   /** Only ever born from a nest: never picked by the spawner. */
@@ -112,6 +115,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   leaper: { name: 'Piston leaper', hp: 22, speed: 1.8, contact: 13, halfW: 0.4, h: 0.65, flying: false, minDepth: 22, leap: true, drop: 'metal' },
   puffer: { name: 'Spore puffer', hp: 28, speed: 0, contact: 0, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.JUNGLE, rooted: true, puffer: true, rare: 0.5, loot: [['biomass', 3]] },
   snare: { name: 'Snare bloom', hp: 24, speed: 0, contact: 0, halfW: 0.45, h: 0.8, flying: false, minDepth: 16, biome: B.JUNGLE, rooted: true, snare: true, rare: 0.4, loot: [['biomass', 2], ['crystal', 1]] },
+  tender: { name: 'Prism tender', hp: 16, speed: 2.6, contact: 0, halfW: 0.35, h: 0.7, flying: true, deepOnly: true, minDepth: 16, biome: B.CRYSTAL, tender: true, rare: 0.45, loot: [['crystal', 2], ['copper_wire', 1]] },
   ram: { name: 'Shard ram', hp: 32, speed: 1.7, contact: 8, halfW: 0.45, h: 0.7, flying: false, minDepth: 12, biome: B.CRYSTAL, charge: true, loot: [['crystal', 2]] },
   lobber: { name: 'Slag lobber', hp: 30, speed: 1.4, contact: 8, halfW: 0.45, h: 0.75, flying: false, minDepth: 14, biome: B.ASH, lob: true, rare: 0.6, loot: [['copper_wire', 2], ['iron_scrap', 1]] },
   siphon: { name: 'Frost siphon', hp: 20, speed: 2.4, contact: 0, halfW: 0.35, h: 0.7, flying: true, deepOnly: true, minDepth: 18, biome: B.FROST, siphon: true, rare: 0.45, loot: [['crystal', 1], ['copper_wire', 1]] },
@@ -261,6 +265,12 @@ export interface Enemy {
   snareCd?: number;
   marked?: boolean;
   lashed?: boolean;
+  /** Prism tender: its friend's id, beam seconds, where the friend was last, and the new-beam frame flag. */
+  wardId?: number;
+  wardT?: number;
+  wardX?: number;
+  wardY?: number;
+  tethered?: boolean;
   /** Bulwark: seconds the player has been behind it. */
   turnT?: number;
 }
@@ -376,12 +386,15 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
   e.age += dt;
   e.iframes = Math.max(0, e.iframes - dt);
   if (d.flying) {
-    const dx = px - e.x;
-    const dy = py - 0.9 + Math.sin(e.age * 3 + e.phase) * 0.8 - e.y;
+    // A tender flies to its post behind a friend, not at you (tender.ts).
+    const goal = d.tender && !e.raid ? tenderGoal(e, e.wardId !== undefined ? { x: e.wardX ?? e.x, y: e.wardY ?? e.y } : null, px, py) : null;
+    const dx = (goal ? goal.x : px) - e.x;
+    const dy = (goal ? goal.y : py - 0.9) + Math.sin(e.age * 3 + e.phase) * (goal ? 0.25 : 0.8) - e.y;
     const dist = Math.hypot(dx, dy);
     const chase = (e.raid || dist < 12) && dist > 0.01;
     // A siphon holds its distance instead of ramming: toward, away or hanging still.
-    const toward = d.siphon ? hoverDir(dist) : 1;
+    // Close to its post a tender eases off instead of overshooting it.
+    const toward = d.siphon ? hoverDir(dist) : goal ? Math.min(1, dist) : 1;
     const tvx = chase ? toward * (dx / dist) * d.speed : Math.sin(e.age + e.phase) * d.speed * 0.4;
     // Backing off it still drifts level with you, so the thread stays easy to see.
     const tvy = chase ? (d.siphon ? Math.max(-1, Math.min(1, dy)) : dy / dist) * d.speed : Math.cos(e.age * 1.3 + e.phase) * d.speed * 0.3;

@@ -999,6 +999,9 @@ function boot(): void {
         fx.burst(e.x, e.y, '#c49a62', 14, 4);
         ui.toast('The snatcher dug away with the sack', '#c9a37a', 2.4, 'snatch');
         break;
+      case 'wardclank':
+        fx.burst(e.x, e.y, '#d8bcff', 6, 3);
+        break;
       case 'siphonback':
         fx.text(e.x, e.y - 0.3, `+${e.n} BAT`, '#7ff4ff');
         fx.burst(e.x, e.y, '#7ff4ff', 14, 5);

@@ -275,6 +275,14 @@ export class Sfx {
           if (e.caught) this.tone(420, 0.2, 'square', 0.07, 110);
         }
         break;
+      case 'wardlink':
+        // Two glassy notes a fifth apart: something is being armoured.
+        if (this.ok('wardlink', 300)) [988, 1480].forEach((f, i) => this.tone(f, 0.25, 'sine', 0.05, undefined, i * 0.12));
+        break;
+      case 'wardclank':
+        // A dull crystal tink: that hit mostly bounced.
+        if (this.ok('wardclank', 90)) this.tone(2100, 0.05, 'triangle', 0.07, 1600);
+        break;
       case 'siphonlink':
         // Thin glassy whine as the thread reaches out.
         if (this.ok('siphonlink', 300)) [880, 990, 1175].forEach((f, i) => this.tone(f, 0.2, 'sine', 0.045, f * 1.15, i * 0.24));
