@@ -5,6 +5,7 @@ import { baseGauge, turretReadiness } from '../sim/defences';
 import { BREATH, breathLabel } from '../sim/breath';
 import { PREFIXES, RARITY, REFORGE_COST, oddsText, prefixedName, type PrefixId, type WeaponSlot } from '../sim/rarity';
 import { diveTitle, reportRows, tripChips, type DiveReport, type TripReport } from '../sim/divereport';
+import type { UnlockBar } from '../sim/unlockbar';
 import { STORY_LIFE, storyAlpha, storyLayout } from './storycard';
 import type { StoryCard } from '../sim/story';
 import { BANK_CARD_LIFE, bankCardAge, bankCardFade, bankCardLayout } from './bankcard';
@@ -661,6 +662,7 @@ export class UI {
       return;
     }
     if (this.dive) {
+      this.unlockStash = game.stash;
       this.drawDiveReport(ctx, this.dive, w, h, u, time);
       return;
     }
@@ -979,6 +981,7 @@ export class UI {
 
   /** The dive report card shown after the signal is lost (null when closed). */
   dive: DiveReport | null = null;
+  private unlockStash: Inventory = {};
 
   private drawDiveReport(ctx: CanvasRenderingContext2D, r: DiveReport, w: number, h: number, u: number, time: number): void {
     ctx.fillStyle = 'rgba(6,4,14,0.86)';
@@ -986,7 +989,8 @@ export class UI {
     const pw = Math.min(w - u * 2, u * 26);
     const rows = reportRows(r);
     const rowH = u * 1.45;
-    const ph = u * 9.6 + Math.ceil(rows.length / 2) * rowH;
+    const barH = r.next ? u * 3.4 : 0;
+    const ph = u * 9.6 + barH + Math.ceil(rows.length / 2) * rowH;
     const px = (w - pw) / 2;
     const py = Math.max(u * 0.5, (h - ph) / 2);
     ctx.fillStyle = '#121a30';
@@ -1007,11 +1011,39 @@ export class UI {
       this.text(ctx, k, cx, cy, Math.round(u * 0.75), '#8a90a2', 'left', colW * 0.62);
       this.text(ctx, v, cx + colW - u * 0.6, cy, Math.round(u * 0.85), k === 'Items lost' ? '#ff9a7a' : '#ffffff', 'right', colW * 0.4);
     });
-    const by = top + Math.ceil(rows.length / 2) * rowH + u * 0.2;
+    let by = top + Math.ceil(rows.length / 2) * rowH + u * 0.2;
+    this.unlockRect = null;
+    if (r.next) {
+      this.drawUnlockBar(ctx, r.next, px + u, by, pw - u * 2, u);
+      by += barH;
+    }
     this.text(ctx, 'Your base, stash and gear are safe. A new world awaits.', w / 2, by, Math.round(u * 0.7), '#c9d0e4', 'center', pw - u);
     const bw = (pw - u * 3) / 2;
     this.button(ctx, px + u, by + u * 0.9, bw, u * 2.2, 'NEW DIVE', { k: 'diveclose' }, u * 0.85);
     this.button(ctx, px + u * 2 + bw, by + u * 0.9, bw, u * 2.2, 'SHARE', { k: 'share' }, u * 0.85, { color: '#7a5a1f' });
+  }
+
+  /** The next-upgrade bar as last drawn on the dive report (for tests). */
+  unlockRect: { x: number; y: number; w: number; h: number; fill: number; gain: number; title: string; note: string } | null = null;
+
+  /** Gold is what you already had, green is what this dive added. */
+  private drawUnlockBar(ctx: CanvasRenderingContext2D, b: UnlockBar, x: number, y: number, bw: number, u: number): void {
+    const title = `Next: ${b.name} (${b.desc})`;
+    const left = shortText(this.unlockStash, b.cost);
+    const note = (b.gained > 0 ? `+${b.gained} this dive, ` : '') + (left || 'ready to buy!');
+    this.text(ctx, title, x + bw / 2, y, Math.round(u * 0.8), '#ffffff', 'center', bw);
+    const h = u * 0.6;
+    const top = y + u * 0.8;
+    const fill = (bw * b.have) / b.need;
+    const gain = (bw * b.gained) / b.need;
+    ctx.fillStyle = '#2a3354';
+    ctx.fillRect(x, top, bw, h);
+    ctx.fillStyle = '#ffcf4a';
+    ctx.fillRect(x, top, fill - gain, h);
+    ctx.fillStyle = '#7fff9a';
+    ctx.fillRect(x + fill - gain, top, gain, h);
+    this.text(ctx, note, x + bw / 2, top + h + u * 0.85, Math.round(u * 0.72), left ? '#c9d0e4' : '#7fff9a', 'center', bw);
+    this.unlockRect = { x, y: top, w: bw, h, fill, gain, title, note };
   }
 
   /** Shown once after beating the Hollow AI. */

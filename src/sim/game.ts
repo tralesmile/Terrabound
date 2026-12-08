@@ -4,6 +4,7 @@ import { activePaint, nextPaint, type PaintDef, type PaintSlot } from './paints'
 import { CREW_KINDS, codexRows, loreKey, noteCodexEvent, trinketCount, type CodexRow } from './codex';
 import { chainGoal, chainIndex, GOAL_STEPS } from './ftue';
 import { foldDive, newDive, tripSince, type DiveReport, type TripReport } from './divereport';
+import { unlockBar } from './unlockbar';
 import { awardGift, checkAwards, countEvent, newAwards, noteMax, sanitizeAwards, type Awards, type Tier } from './achievements';
 import { stepPref, type PrefKey, type Prefs } from './settings';
 import { DEFAULT_KEYS, rebind, type BindId, type KeyMap } from './keys';
@@ -432,6 +433,8 @@ export class Game {
   runDeepest = 0;
   /** This dive's tally (in memory; reset with each new world). */
   dive: DiveReport = newDive();
+  /** The stash when this dive began, so the report can show what the dive added. */
+  diveStash: Inventory = {};
   /** The dive tally at the last bank (the trip card shows the difference). */
   tripStart: DiveReport = newDive();
   /** Deepest point (m) since the last bank. */
@@ -1285,6 +1288,7 @@ export class Game {
     this.save.runs += 1;
     this.save.worldSeed = worldSeed;
     this.dive = newDive();
+    this.diveStash = { ...this.stash };
     this.tripStart = newDive();
     this.tripDeep = 0;
     // A new world gets the current (larger) size, whatever size the last one was.
@@ -1443,6 +1447,7 @@ export class Game {
     this.save.stats.deaths += 1;
     const report: DiveReport = { ...this.dive, depth: Math.max(this.dive.depth, this.runDeepest), lost, best: Math.floor(this.runDeepest) > this.save.stats.deepest };
     this.save.stats.deepest = Math.max(this.save.stats.deepest, Math.floor(this.runDeepest));
+    report.next = unlockBar(this.diveStash, this.stash, this.upgrades, this.stats.raids);
     this.emit({ t: 'death', lost, medic, report });
     this.newWorld();
   }

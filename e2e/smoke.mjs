@@ -636,6 +636,8 @@ try {
     return d ? { lost: d.lost, time: d.time, btn, share: !!share } : null;
   });
   await page.screenshot({ path: path.join(out, '04b-dive-report.png') });
+  const unlock = await page.evaluate(() => window.__terrabound.ui.unlockRect);
+  check('the dive report shows a bar toward the next upgrade, with what this dive added', !!unlock && unlock.fill > 0 && unlock.gain > 0 && unlock.gain <= unlock.fill && /^Next: /.test(unlock.title) && /this dive/.test(unlock.note), JSON.stringify(unlock));
   check('signal lost shows a dive report card with time, items lost, NEW DIVE and SHARE', !!diveCard && diveCard.lost > 0 && diveCard.time > 0 && !!diveCard.btn && diveCard.share, JSON.stringify(diveCard));
   if (diveCard?.btn) await page.mouse.click(diveCard.btn.x + diveCard.btn.w / 2, diveCard.btn.y + diveCard.btn.h / 2);
   await page.waitForTimeout(100);

@@ -5,6 +5,7 @@
  */
 import type { GameEvent } from './game';
 import { layerAt } from './layers';
+import type { UnlockBar } from './unlockbar';
 
 export interface DiveReport {
   /** Seconds played in this world. */
@@ -22,6 +23,8 @@ export interface DiveReport {
   lost: number;
   /** Deeper than any earlier dive (filled in at death). */
   best: boolean;
+  /** Progress toward the next upgrade (filled in at death; null once everything is bought). */
+  next?: UnlockBar | null;
 }
 
 export function newDive(): DiveReport {
