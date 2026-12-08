@@ -177,8 +177,15 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   let page = await openPage(ctx, errors);
   check('game boots and exposes debug hook', true);
+  await page.waitForTimeout(300);
+  const firstVisit = await page.evaluate(() => ({ screen: window.__terrabound.ui.screen, hello: window.__terrabound.ui.toasts.some((t) => t.text.startsWith('TERRABOUND')) }));
+  await page.screenshot({ path: path.join(out, '01-first-visit.png') });
+  check('a first-ever visit drops straight into play with one line of welcome', firstVisit.screen === 'play' && firstVisit.hello, JSON.stringify(firstVisit));
+  // From the second visit the title screen greets you.
+  await page.reload();
+  await page.waitForFunction(() => window.__terrabound, null, { timeout: 10000 });
   await page.screenshot({ path: path.join(out, '01-title.png') });
-  check('starts on the title screen', (await page.evaluate(() => window.__terrabound.ui.screen)) === 'title');
+  check('a returning visit starts on the title screen', (await page.evaluate(() => window.__terrabound.ui.screen)) === 'title');
 
   await page.keyboard.press('Space');
   await page.waitForTimeout(300);
@@ -287,6 +294,18 @@ try {
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyA', key: 'a' }));
   });
   const english = await hintAt(5);
+  // Chips leave one by one as their controls get used.
+  await hintAt(5);
+  await page.evaluate(() => {
+    const learned = window.__terrabound.ui.learned;
+    for (let i = 0; i < 3; i++) learned.use('move');
+    for (let i = 0; i < 3; i++) learned.use('dig');
+  });
+  await page.waitForTimeout(1000);
+  const fewer = await hintAt(5);
+  await page.screenshot({ path: path.join(out, '02h3-hint-bar-learned.png') });
+  check('controls you have used leave the hint strip', !!fewer.bar && !fewer.bar.ids.includes('move') && !fewer.bar.ids.includes('dig') && fewer.bar.ids.includes('pack'), JSON.stringify(fewer.bar?.ids));
+  await page.evaluate(() => { const u = window.__terrabound.ui; u.learned.age = {}; u.learned.uses = {}; });
   await hintAt(playedWas);
   check('movement keycaps name what the player keyboard prints', french.bar?.move === 'Q D' && english.bar?.move === 'A D', JSON.stringify({ french: french.bar?.move, english: english.bar?.move }));
   check(
@@ -6029,6 +6048,10 @@ try {
   const merrors = [];
   const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   page = await openPage(mctx, merrors);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(out, '05-mobile-first-visit.png') });
+  await page.reload();
+  await page.waitForFunction(() => window.__terrabound, null, { timeout: 10000 });
   await page.screenshot({ path: path.join(out, '05-mobile-title.png') });
   await page.touchscreen.tap(195, 470);
   await page.waitForTimeout(400);

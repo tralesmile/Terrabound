@@ -19,6 +19,7 @@ import { dropAt } from './sim/drops';
 import { itemTip } from './ui/itemtip';
 import { TileDwell, tileTip } from './ui/tiletip';
 import { promptKeys } from './ui/keynames';
+import type { HintId } from './ui/hintbar';
 import { GOAL_STEPS } from './sim/ftue';
 import { RAID_THEMES } from './sim/raidtheme';
 import { raidCard } from './sim/raidreport';
@@ -60,6 +61,8 @@ import { NPC_INFO } from './sim/npcs';
 
 const TOOL_NAMES: Record<Tool, string> = { drill: 'Mining drill', blade: 'Energy blade', pistol: 'Pulse pistol', rod: 'Fishing rod: click water to cast', hook: 'Grappling hook: click a ceiling, swing, jump to let go' };
 
+const FIRST_WORDS = 'TERRABOUND: Drill for loot and bank it at the pad before your battery dies';
+
 function fatal(err: unknown): void {
   console.error('Terrabound fatal error', err);
   const el = document.getElementById('fatal');
@@ -88,8 +91,14 @@ function boot(): void {
   }
 
   let dpr = 1;
-  const game = new Game(parseSave(loadRaw()));
+  const raw = loadRaw();
+  const game = new Game(parseSave(raw));
   const ui = new UI();
+  // First ever visit: straight into play, no title to click past. The title greets returning players.
+  if (raw === null) {
+    ui.screen = 'play';
+    ui.toast(FIRST_WORDS, '#36e0e8', 7);
+  }
   const away = game.applyOffline(Date.now());
   if (away) {
     const h = Math.floor(away.seconds / 3600);
@@ -186,8 +195,12 @@ function boot(): void {
     saveRaw(serializeSave(game.toSave(Date.now())));
   };
 
+  /** UI actions that show the player knows a control (hintbar.ts). */
+  const LEARNS: Partial<Record<UiAction['k'], HintId>> = { settool: 'tools', tool: 'tools', barslot: 'blocks', barnext: 'blocks', sel: 'blocks', wheelpick: 'blocks', inv: 'pack', interact: 'use', settings: 'menu' };
   const act = (a: UiAction): void => {
     sfx.unlock();
+    const learns = ui.screen === 'play' ? LEARNS[a.k] : undefined;
+    if (learns) ui.learned.use(learns);
     switch (a.k) {
       case 'start':
         ui.screen = 'play';
@@ -1155,7 +1168,14 @@ function boot(): void {
         let steps = 0;
         while (acc >= FIXED_DT && steps < 6) {
           // The map pauses the dive (single player, no reason to punish looking).
-          if (!ui.mapOpen && !ui.settingsOpen) game.step(FIXED_DT, ui.shopOpen || ui.invOpen || ui.dronesOpen ? NO_CONTROLS : input.read());
+          if (!ui.mapOpen && !ui.settingsOpen) {
+            const c = ui.shopOpen || ui.invOpen || ui.dronesOpen ? NO_CONTROLS : input.read();
+            ui.learned.held('move', c.moveX !== 0);
+            ui.learned.held('jump', c.jump);
+            ui.learned.held('dig', c.dig);
+            ui.learned.held('build', c.place);
+            game.step(FIXED_DT, c);
+          }
           acc -= FIXED_DT;
           steps++;
         }
@@ -1184,6 +1204,7 @@ function boot(): void {
       } else prevLiquid = game.inLiquid;
       fx.update(dt);
       ui.update(dt);
+      ui.learned.tick(dt);
       renderer.follow(game, dt);
       if (ui.screen === 'play') {
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));

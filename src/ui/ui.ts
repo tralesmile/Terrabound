@@ -1,4 +1,4 @@
-import { deskHints, padHints, hintAlpha, layoutHints } from './hintbar';
+import { deskHints, padHints, hintAlpha, layoutHints, HintLearn } from './hintbar';
 import { sliceAngle, wheelEntries } from '../platform/radial';
 import { wardenHunt } from '../sim/wardenmove';
 import { baseGauge, turretReadiness } from '../sim/defences';
@@ -2102,7 +2102,7 @@ export class UI {
     if (hintA > 0) {
       ctx.globalAlpha = hintA;
       if (this.touch) this.text(ctx, touchHint(this.stickSide), w / 2, h - u * 0.7, Math.round(u * 0.75), '#c9d0e4', 'center', w - u * 2);
-      else this.drawHintBar(ctx, game, w, h, u);
+      else this.drawHintBar(ctx, game, w, h, u, hintA);
       ctx.globalAlpha = 1;
     }
     this.drawWheel(ctx, game, w, h, u);
@@ -2163,7 +2163,9 @@ export class UI {
   }
 
   /** Keycap strip drawn this frame (e2e), or null. */
-  hintBar: { x: number; y: number; w: number; h: number; n: number; move: string } | null = null;
+  hintBar: { x: number; y: number; w: number; h: number; n: number; move: string; ids: string[] } | null = null;
+  /** Controls used so far: learned chips leave the strip (main.ts feeds it). */
+  readonly learned = new HintLearn();
 
   /** The base speech plate this frame (layout checks). */
   speechRect: { x: number; y: number; w: number; h: number; who: string; rows: number } | null = null;
@@ -2195,17 +2197,20 @@ export class UI {
     this.speechRect = { x, y, w: bw, h: bh, who: sp.who, rows: rows.length };
   }
 
-  private drawHintBar(ctx: CanvasRenderingContext2D, game: Game, w: number, h: number, u: number): void {
+  private drawHintBar(ctx: CanvasRenderingContext2D, game: Game, w: number, h: number, u: number, fade: number): void {
     const k = game.keys;
     const hints = this.padMode ? padHints() : deskHints({ left: capLabel(k.left), right: capLabel(k.right), jump: capLabel(k.jump), inventory: capLabel(k.inventory), interact: capLabel(k.interact) });
     const fs = Math.round(u * 0.7);
     ctx.font = `bold ${fs}px ${FONT}`;
-    const L = layoutHints(hints, (t) => ctx.measureText(t).width, w / 2, w - u, u);
+    const left = this.learned.left(hints);
+    if (!left.length) return;
+    const L = layoutHints(left, (t) => ctx.measureText(t).width, w / 2, w - u, u);
     const bh = u * 1.3;
     const y = h - bh - u * 0.1;
     ctx.fillStyle = 'rgba(10,12,20,0.78)';
     ctx.fillRect(L.x, y, L.w, bh);
     for (const c of L.chips) {
+      ctx.globalAlpha = fade * this.learned.alpha(c.id);
       // A raised keycap: light face with a darker lip underneath.
       ctx.fillStyle = '#4a5270';
       ctx.fillRect(c.x, y + u * 0.2, c.keyW, u * 0.95);
@@ -2217,7 +2222,7 @@ export class UI {
       ctx.fillText(c.key, c.x + c.keyW / 2, y + u * 0.62);
       this.text(ctx, c.label, c.x + c.keyW + u * 0.35, y + u * 0.65, fs, '#c9d0e4');
     }
-    this.hintBar = { x: L.x, y, w: L.w, h: bh, n: L.chips.length, move: L.chips[0]?.key ?? '' };
+    this.hintBar = { x: L.x, y, w: L.w, h: bh, n: L.chips.length, move: L.chips[0]?.key ?? '', ids: L.chips.map((c) => c.id) };
   }
 
   /** HP and battery bars this frame (e2e). */
