@@ -37,6 +37,7 @@ import { COLLAPSE, isCollapseDepth, pickCollapse, stepCollapse, type CollapseWar
 import { FALL, FALLS, disturb, stepFalling, type FallBody, type FallWarn } from './falling';
 import { TEACH_RANGE, TEACH_SHOVE, firstMeet, sanitizeMet, shouldTeach } from './teach';
 import { EYE_UP, beamLine, borerHarmless, clearSight, hitsShield, segmentHitsBox } from './enemyai';
+import { SQUAD, SQUADS, squadMate, squadsFor } from './squad';
 import { ENEMIES, ENEMY_HIT_IFRAMES, type Enemy, type EnemyKind, enemyBoxHits, enemyOverlapsBox, makeEnemy, spawnableKinds, stepEnemy } from './enemies';
 import { type Body, moveX, moveY, onLadder, probeGround, stepUp, unstick, cornerNudge, dropIn, ledgePop, BODY_H, HALF_W } from './physics';
 import { defaultSave, type SaveData } from './save';
@@ -183,6 +184,8 @@ export type GameEvent =
   | { t: 'fallbreak'; x: number; y: number; tile: number; player: boolean }
   /** A slammer (Frost hulk) landed its telegraphed ground slam at its feet (x, y), reaching `radius` tiles. */
   | { t: 'enemyslam'; x: number; y: number; radius: number; hit: boolean }
+  /** A hunting pair (squad.ts) came into view: the HUD names it and how to break it. */
+  | { t: 'squadspot'; kinds: readonly [EnemyKind, EnemyKind]; tip: string; x: number; y: number }
   /** A teacher's first touch: a harmless shove instead of damage. */
   | { t: 'teachtouch'; kind: EnemyKind; x: number; y: number }
   | { t: 'recallstart' }
@@ -374,6 +377,8 @@ export const BLADE_DMG = 12;
 export const BLADE_RANGE = 2.1;
 export const BLADE_CD = 0.32;
 export const MAX_ENEMIES = 8;
+/** A pair's partner never appears closer than this to the player (tiles, sideways). */
+const SQUAD_MIN_GAP = 7;
 export const IFRAMES = 0.8;
 
 /** Wildlife by biome (everywhere else, and Crystal Flats, hares). */
@@ -3028,6 +3033,7 @@ export class Game {
       this.enemies = this.enemies.filter((e) => e.raid);
       return;
     }
+    this.squadRest = Math.max(0, this.squadRest - dt);
     this.spawnCd -= dt;
     if (this.spawnCd <= 0) {
       this.spawnCd = (4 + this.rng() * 4) * weatherSpawn(this.weather);
@@ -3326,6 +3332,7 @@ export class Game {
   /** First sight of an unmet kind: remember it and name its pattern once (teach.ts). */
   private meetEnemies(): void {
     this.spotElites();
+    this.spotSquad();
     // A disguised mimic is not "seen" yet: naming it would give it away.
     const e = firstMeet(this.save.met, this.enemies.filter((o) => !mimicHidden(o)), this.body.x, this.body.y);
     if (!e) return;
@@ -3339,6 +3346,18 @@ export class Game {
       if (!e.elite || e.eliteSeen || Math.hypot(e.x - this.body.x, e.y - this.body.y) > TEACH_RANGE) continue;
       e.eliteSeen = true;
       this.emit({ t: 'elitespot', kind: e.kind, mod: e.elite, form: e.form, x: e.x, y: e.y - ENEMIES[e.kind].h });
+    }
+  }
+
+  /** Name a hunting pair the first time either partner comes into view. */
+  private spotSquad(): void {
+    for (const e of this.enemies) {
+      if (e.squad === undefined || e.squadSeen || Math.hypot(e.x - this.body.x, e.y - this.body.y) > TEACH_RANGE) continue;
+      const mate = squadMate(e, this.enemies);
+      if (!mate) continue;
+      const def = SQUADS.find((d) => d.kinds.includes(e.kind) && d.kinds.includes(mate.kind));
+      e.squadSeen = mate.squadSeen = true;
+      if (def) this.emit({ t: 'squadspot', kinds: def.kinds, tip: def.tip, x: e.x, y: e.y - ENEMIES[e.kind].h });
     }
   }
 
@@ -3377,6 +3396,8 @@ export class Game {
   /** Drill heat 0..1 (drillheat.ts): not saved. */
   heat = 0;
   private wildCd = 5;
+  /** Seconds until another hunting pair may form (squad.ts): not saved. */
+  private squadRest = 0;
 
 
   /** Daytime surface wildlife: up to 3 critters (a hare by default, a hog, goat or skink in their own biome) graze on open ground away from the pad. Never hurts, drops meat. */
@@ -3425,13 +3446,7 @@ export class Game {
         e.y = perch + ENEMIES[kind].h;
         e.hang = true;
       }
-      if ((!nightSurface && e.y < this.world.padY + 6) || e.y < 2 || e.y >= this.world.h - 1 || e.x < 2 || e.x >= this.world.w - 2) continue;
-      if (nightSurface && Math.abs(e.x - this.world.padX) <= NIGHT_SAFE) continue;
-      if (enemyBoxHits(this.world, e)) continue;
-      if (this.world.lightAt(e.x, e.y - 0.5) > SPAWN_LIGHT_MAX) continue;
-      // Player-built back walls make a room safe: nothing spawns in front of them.
-      if (isBuiltWall(this.world.wall(Math.floor(e.x), Math.floor(e.y - 0.05)))) continue;
-      if (!ENEMIES[kind].flying && !e.hang && !this.world.isSolid(Math.floor(e.x), Math.floor(e.y + 0.05))) continue;
+      if (!this.spawnFits(e, nightSurface)) continue;
       // Deeper layers breed tougher enemies.
       e.hp *= LAYERS[layerAt(e.y - this.world.padY)].enemyHp * weatherEnemy(this.weather).hp;
       // The first wild one of a kind this save never met teaches its pattern before it can hurt.
@@ -3450,9 +3465,44 @@ export class Game {
       }
       this.nextEnemyId++;
       this.enemies.push(e);
+      if (!nightSurface && !e.elite) this.formSquad(e, kinds);
       return e;
     }
     return null;
+  }
+
+  /** Maybe give a fresh spawn its partner (squad.ts): only both-met kinds, one pair alive, with a rest between. */
+  private formSquad(lead: Enemy, allowed: readonly EnemyKind[]): void {
+    if (this.squadRest > 0 || this.enemies.some((o) => o.squad !== undefined)) return;
+    if (this.enemies.filter((o) => !ENEMIES[o.kind].passive).length >= MAX_ENEMIES) return;
+    const pairs = squadsFor(lead.kind, allowed, this.save.met);
+    if (pairs.length === 0 || this.rng() >= SQUAD.chance) return;
+    const { partner } = pairs[Math.floor(this.rng() * pairs.length)];
+    for (const dx of SQUAD.dx) {
+      for (const dy of SQUAD.dy) {
+        const e = makeEnemy(this.nextEnemyId, partner, Math.floor(lead.x + dx) + 0.5, Math.floor(lead.y) + dy, this.rng() * 6.28);
+        if (!this.spawnFits(e, false) || Math.abs(e.x - this.body.x) < SQUAD_MIN_GAP) continue;
+        e.hp *= LAYERS[layerAt(e.y - this.world.padY)].enemyHp * weatherEnemy(this.weather).hp;
+        e.maxHp = e.hp;
+        e.squad = lead.id;
+        lead.squad = lead.id;
+        this.nextEnemyId++;
+        this.enemies.push(e);
+        this.squadRest = SQUAD.rest;
+        return;
+      }
+    }
+  }
+
+  /** Would a wild creature be allowed to appear exactly here? */
+  private spawnFits(e: Enemy, nightSurface: boolean): boolean {
+    if ((!nightSurface && e.y < this.world.padY + 6) || e.y < 2 || e.y >= this.world.h - 1 || e.x < 2 || e.x >= this.world.w - 2) return false;
+    if (nightSurface && Math.abs(e.x - this.world.padX) <= NIGHT_SAFE) return false;
+    if (enemyBoxHits(this.world, e)) return false;
+    if (this.world.lightAt(e.x, e.y - 0.5) > SPAWN_LIGHT_MAX) return false;
+    // Player-built back walls make a room safe: nothing spawns in front of them.
+    if (isBuiltWall(this.world.wall(Math.floor(e.x), Math.floor(e.y - 0.05)))) return false;
+    return !!ENEMIES[e.kind].flying || !!e.hang || this.world.isSolid(Math.floor(e.x), Math.floor(e.y + 0.05));
   }
 
   /** Contents of the chest at (tx, ty): world chests roll seeded loot the first time they are opened. */

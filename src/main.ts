@@ -1,4 +1,6 @@
 import { ELITES, eliteNotice } from './sim/elite';
+import { ENEMIES } from './sim/enemies';
+import { SQUAD_COLOR } from './render/squadfx';
 import { WARDEN_FORMS, WARDEN_FORM_IDS } from './sim/wardenmove';
 import { capLabel, loadLayout } from './ui/keylayout';
 import { TEACH } from './sim/teach';
@@ -937,6 +939,10 @@ function boot(): void {
       case 'elitespot':
         ui.toast(eliteNotice(e.kind, e.mod, e.form), ELITES[e.mod].color, 5, 'teach');
         fx.ring(e.x, e.y, 1.6, ELITES[e.mod].color);
+        break;
+      case 'squadspot':
+        ui.toast(`${ENEMIES[e.kinds[0]].name} + ${ENEMIES[e.kinds[1]].name}: ${e.tip}`, SQUAD_COLOR, 5, 'teach');
+        fx.ring(e.x, e.y, 1.6, SQUAD_COLOR);
         break;
       case 'teach':
         // First sight of a new enemy kind: name its pattern once, ring it so the eye finds it.

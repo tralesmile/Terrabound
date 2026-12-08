@@ -40,6 +40,7 @@ import { LAYERS } from '../sim/layers';
 import { MAX_PART, PART_IDS, VEHICLES, VEHICLE_IDS, partCost, vehicleStats, type PartId, type VehicleId } from '../sim/garage';
 import { WEATHER } from '../sim/weather';
 import { RAID_THEMES } from '../sim/raidtheme';
+import { parseSpeech } from './speech';
 import { parseSeen, serializeSeen } from './seengear';
 import { loadSeenRaw, saveSeenRaw } from '../platform/storage';
 import { CODEX, LORE, RECALL_TIME } from '../sim/explore';
@@ -2052,13 +2053,14 @@ export class UI {
       this.text(ctx, this.alertLine, w / 2, h * 0.2, Math.round(u * 1.2), '#ff9a3c', 'center', w - u * 2);
     }
     const auto = game.stats.playTime >= 40 ? game.hintAutomation(this.touch, promptKeys(game.keys, this.padMode).use) : null;
-    if (auto) this.text(ctx, auto, w / 2, h - u * 0.7, Math.round(u * 0.75), '#7dffb0', 'center', w - u * 2);
+    this.speechRect = null;
+    if (auto) this.drawSpeech(ctx, auto, w, h, u);
     this.hintBar = null;
     const hintA = hintAlpha(game.stats.playTime);
     if (hintA > 0) {
       ctx.globalAlpha = hintA;
       if (this.touch) this.text(ctx, touchHint(this.stickSide), w / 2, h - u * 0.7, Math.round(u * 0.75), '#c9d0e4', 'center', w - u * 2);
-      else this.drawHintBar(ctx, game, w, h, u, auto ? u * 1.4 : 0);
+      else this.drawHintBar(ctx, game, w, h, u);
       ctx.globalAlpha = 1;
     }
     this.drawWheel(ctx, game, w, h, u);
@@ -2121,14 +2123,44 @@ export class UI {
   /** Keycap strip drawn this frame (e2e), or null. */
   hintBar: { x: number; y: number; w: number; h: number; n: number; move: string } | null = null;
 
-  private drawHintBar(ctx: CanvasRenderingContext2D, game: Game, w: number, h: number, u: number, lift: number): void {
+  /** The base speech plate this frame (layout checks). */
+  speechRect: { x: number; y: number; w: number; h: number; who: string; rows: number } | null = null;
+
+  /** Robot talk and base tips on a plate above the hotbar (speech.ts). */
+  private drawSpeech(ctx: CanvasRenderingContext2D, line: string, w: number, h: number, u: number): void {
+    const sp = parseSpeech(line);
+    const fs = Math.round(u * 0.75);
+    const pad = u * 0.5;
+    const rowH = u * 0.95;
+    const maxW = Math.min(w - u, u * 34);
+    const body = this.wrapLines(ctx, sp.said, maxW - pad * 2, fs, 3);
+    const rows = [
+      ...(sp.who ? [{ t: sp.who.toUpperCase(), c: '#7dffb0' }] : []),
+      ...body.map((t) => ({ t, c: sp.who ? '#eef2ff' : '#bfffd6' })),
+      ...(sp.act ? [{ t: sp.act, c: '#ffd23a' }] : []),
+    ];
+    ctx.font = `bold ${fs}px ${FONT}`;
+    const bw = Math.min(maxW, Math.max(...rows.map((r) => ctx.measureText(r.t).width)) + pad * 2);
+    const bh = rows.length * rowH + pad * 0.6;
+    const x = Math.round((w - bw) / 2);
+    // Above the hotbar and the held tool's name: a taller plate would sit on the slots at the bottom edge.
+    const y = Math.round(h - u * 7.2 - bh);
+    ctx.fillStyle = 'rgba(10,12,20,0.82)';
+    ctx.fillRect(x, y, bw, bh);
+    ctx.fillStyle = '#3f8a6a';
+    ctx.fillRect(x, y, bw, Math.max(2, Math.round(u * 0.12)));
+    rows.forEach((r, i) => this.text(ctx, r.t, w / 2, y + pad * 0.4 + rowH * (i + 0.5), fs, r.c, 'center', bw - pad));
+    this.speechRect = { x, y, w: bw, h: bh, who: sp.who, rows: rows.length };
+  }
+
+  private drawHintBar(ctx: CanvasRenderingContext2D, game: Game, w: number, h: number, u: number): void {
     const k = game.keys;
     const hints = this.padMode ? padHints() : deskHints({ left: capLabel(k.left), right: capLabel(k.right), jump: capLabel(k.jump), inventory: capLabel(k.inventory), interact: capLabel(k.interact) });
     const fs = Math.round(u * 0.7);
     ctx.font = `bold ${fs}px ${FONT}`;
     const L = layoutHints(hints, (t) => ctx.measureText(t).width, w / 2, w - u, u);
     const bh = u * 1.3;
-    const y = h - bh - u * 0.1 - lift;
+    const y = h - bh - u * 0.1;
     ctx.fillStyle = 'rgba(10,12,20,0.78)';
     ctx.fillRect(L.x, y, L.w, bh);
     for (const c of L.chips) {

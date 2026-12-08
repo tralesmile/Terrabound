@@ -36,6 +36,8 @@ import { linkShare } from '../sim/siphon';
 import { LOB, arcPoint, globAt, lobArc, stokeShare } from '../sim/lobber';
 import { PUFF, cloudRadius, puffSwell } from '../sim/puffer';
 import { drawEliteAura } from './elitefx';
+import { drawSquadTag } from './squadfx';
+import { squadMate } from '../sim/squad';
 import { ELITES, pulseShare } from '../sim/elite';
 import { SPORE_LINGER, WARDEN_FORMS, type WardenForm } from '../sim/wardenmove';
 import { drawWardenMove } from './wardenfx';
@@ -3665,6 +3667,7 @@ export class Renderer {
     let signs = 0;
     let rimmed = 0;
     let elites = 0;
+    let paired = 0;
     this.snaresShown = 0;
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
@@ -3726,6 +3729,10 @@ export class Renderer {
         // Elites glow in their modifier's colour, dark cave or not.
         drawEliteAura(ctx, x, this.sy(e.y + stepEase(e.lift ?? 0), shakeY), d.halfW * 2 * ts, d.h * ts, u, time, ELITES[e.elite].color);
         elites++;
+      }
+      if (squadMate(e, game.enemies)) {
+        drawSquadTag(ctx, x, y - d.h * ts, u, time);
+        paired++;
       }
       // Its cold core shows in any dark: you can find the thing that is after your battery.
       if (d.snatch) {
@@ -3803,7 +3810,11 @@ export class Renderer {
     }
     this.foeSigns = { eyes, signs, rimmed };
     this.elitesShown = elites;
+    this.pairedShown = paired;
   }
+
+  /** Hunting-pair tags drawn last frame (e2e). */
+  pairedShown = 0;
 
   /** Elite auras drawn last frame (e2e). */
   elitesShown = 0;

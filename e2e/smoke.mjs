@@ -1115,16 +1115,17 @@ try {
       g.hitStop = 30;
       g.save.met.push('tender', 'ram');
       const mk = (id, kind, x, up, extra) => ({ id, kind, x, y: by - up, vx: 0, vy: 0, hp: 20, dir: -1, iframes: 0, age: 0.1, phase: 0, ...extra });
-      g.enemies = [mk(71, 'ram', bx + 3.5, 0, {}), mk(72, 'tender', bx + 6, 2.2, { wardId: 71, wardT: 1 })];
+      g.enemies = [mk(71, 'ram', bx + 3.5, 0, { squad: 71 }), mk(72, 'tender', bx + 6, 2.2, { wardId: 71, wardT: 1, squad: 71 })];
       ui.toasts = [];
       await new Promise((r) => setTimeout(r, 350));
       ui.toasts = [];
       await new Promise((r) => setTimeout(r, 60));
       window.__tenderKeep = keep;
-      return { signs: renderer.foeSigns.signs, warded: g.isWarded(g.enemies[0]) };
+      return { signs: renderer.foeSigns.signs, warded: g.isWarded(g.enemies[0]), paired: renderer.pairedShown };
     });
     await page.screenshot({ path: path.join(out, '05v-prism-tender.png'), clip: { x: 360, y: 180, width: 600, height: 280 } });
     check('a prism tender shows its ward beam and the shell on its friend in the dark', ward.signs >= 1 && ward.warded, JSON.stringify(ward));
+    check('a hunting pair wears linked-ring tags on both partners', ward.paired === 2, JSON.stringify(ward));
     await page.evaluate(() => {
       const { game: g } = window.__terrabound;
       const k = window.__tenderKeep;
@@ -5102,6 +5103,11 @@ try {
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(out, '35e-scientist.png') });
   const sciHint = await page.evaluate(() => window.__terrabound.game.hintAutomation(false));
+  const speech = await page.evaluate(() => {
+    const { ui } = window.__terrabound;
+    return { r: ui.speechRect, bar: ui.barBox, h: innerHeight, w: innerWidth };
+  });
+  check('a robot speaks from a plate that names it and stays on screen', !!speech.r && /Nova/.test(speech.r.who) && speech.r.rows >= 3 && speech.r.x >= 0 && speech.r.x + speech.r.w <= speech.w && speech.r.y + speech.r.h <= speech.h && !!speech.bar && speech.r.y + speech.r.h <= speech.bar.y, JSON.stringify(speech));
   check('Nova the Scientist moves into a fourth home and offers research', sciState.valid >= 4 && sciNear.scientist && /Nova the Scientist/.test(sciHint || '') && /research/.test(sciHint || ''), JSON.stringify({ sciState, sciNear, sciHint }));
   await page.keyboard.down('KeyE');
   await page.waitForTimeout(80);

@@ -151,6 +151,10 @@ export interface Enemy {
   age: number;
   /** Phase offset for the flyer hover. */
   phase: number;
+  /** Hunting pair (squad.ts): both partners share this number. */
+  squad?: number;
+  /** The pair has been named on the HUD. */
+  squadSeen?: boolean;
   /** Night raider (raids.ts): marches on its target instead of patrolling, climbs walls by hopping. */
   raid?: boolean;
   /** Seconds spent chewing the base block in front of it. */
