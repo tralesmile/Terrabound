@@ -48,8 +48,9 @@ import { GEAR } from './sim/gear';
 import { isNight } from './sim/daynight';
 import { WEATHER } from './sim/weather';
 import { shareCard } from './ui/share';
-import { BOSSES, SLAM_RADIUS } from './sim/bosses';
+import { BOSSES, GATE_BOSSES, SLAM_RADIUS } from './sim/bosses';
 import { introCard, outroCard } from './sim/story';
+import { hailCard } from './sim/hail';
 import { ROLE_INFO, nextAct, nextCond } from './sim/drones';
 import { UI, entryNpc, tradeEntries, type UiAction } from './ui/ui';
 import { RESEARCH } from './sim/research';
@@ -764,6 +765,10 @@ function boot(): void {
         ui.showStory(introCard(e.id, BOSSES[e.id].name), BOSSES[e.id].accent);
         fx.addShake(0.8);
         ui.invOpen = false;
+        break;
+      case 'hail':
+        // A boss or recovery card already on screen is not talked over.
+        if (!ui.storyCard) ui.showStory(hailCard(e.why, e.layer, GATE_BOSSES.filter((b) => game.beatenBosses().includes(b)).length, game.runs), '#ff55ee');
         break;
       case 'bossslam':
         fx.slamImpact(e.x, e.y, e.halfW, SLAM_RADIUS, TILE_COLORS[game.world.get(Math.floor(e.x), Math.floor(e.y + 0.05))] ?? '#c9a35a', e.accent, game.boss ? slamShards(game.boss.id) : null);

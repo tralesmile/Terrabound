@@ -264,6 +264,11 @@ export class Sfx {
       case 'snatchback':
         if (this.ok('snatchback', 200)) [523, 784, 1046].forEach((f, i) => this.tone(f, 0.1, 'square', 0.05, undefined, i * 0.07));
         break;
+      case 'hail':
+        // Radio static, then two soft call tones.
+        this.noise(0.18, 0.08);
+        [392, 330].forEach((f, i) => this.tone(f, 0.22, 'square', 0.035, f * 0.97, 0.2 + i * 0.24));
+        break;
       case 'howlin':
         // A long indrawn breath, rising.
         if (this.ok('howlin', 300)) this.tone(130, 0.75, 'triangle', 0.07, 420);

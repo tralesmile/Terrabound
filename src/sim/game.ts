@@ -72,6 +72,7 @@ import { GRID_DMG, gridBarHits, gridColumns, gridFiring, gridFloorY, gridHits } 
 import { BIOME_BOSSES, BOSS_IDS, GATE_BOSSES, FINAL_BOSS, ARENA_HALF, ATTACK_TIME, BOLT_DMG, BOSSES, SLAM_DMG, SLAM_RADIUS, bossContact, bossForBeacon, bossHits, makeBoss, stepBoss, type AttackKind, type Boss, type BossBolt, type BossId } from './bosses';
 import { B, BIOMES, type BiomeId } from './biomes';
 import { LAYERS, layerAt, openGates } from './layers';
+import { HAIL, type HailWhy } from './hail';
 import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, weatherSolar, weatherSpawn, type WeatherKind } from './weather';
 import { MAX_PART, VEHICLES, bayAt, bayCharge, cargoLoad, cargoOf, defaultGarage, isVehicle, parkOffset, partCost, partsOf, vehicleStats, type PartId, type PartLevels, type VehicleId } from './garage';
 import { activeTierKeys, setStates, type SetId, type SetState } from './sets';
@@ -316,6 +317,7 @@ export type GameEvent =
   | { t: 'howlin'; x: number; y: number }
   | { t: 'howlout'; x: number; y: number }
   | { t: 'chilled' }
+  | { t: 'hail'; why: HailWhy; layer: number }
   | { t: 'snarelash'; x: number; y: number; caught: boolean }
   | { t: 'siphondrink'; x: number; y: number }
   | { t: 'siphonback'; x: number; y: number; n: number }
@@ -528,6 +530,8 @@ export class Game {
   scorch = 0;
   /** Seconds a rime howler's frost still slows your walk. */
   chill = 0;
+  /** The Hollow has already radioed this dive (hail.ts). */
+  hailed = false;
   /** Render-only ease after an auto-step: tiles the drawn body still sits below the real one (decays to 0). */
   stepLift = 0;
   /** Base power grid snapshot (solar vs smelters), refreshed twice a second. */
@@ -1286,6 +1290,7 @@ export class Game {
     this.rumble = null;
     this.eruptCd = 12;
     this.runDeepest = 0;
+    this.hailed = false;
     this.lowWarned = false;
     this.wasGround = true;
   }
@@ -2254,9 +2259,18 @@ export class Game {
         this.emit({ t: 'lowbattery' });
       }
       if (this.battery === 0) this.hp -= 8 * dt;
+      if (this.depth >= HAIL.depth && this.battery < d.maxBattery * HAIL.battery) this.hail('low');
     }
+    if (layerAt(this.depth) > layerAt(this.save.stats.deepest)) this.hail('layer');
     this.stepBay(dt, d.maxBattery);
     if (this.hp <= 0) this.die();
+  }
+
+  /** One radio line from the Hollow per dive, never over a boss fight. */
+  private hail(why: HailWhy): void {
+    if (this.hailed || this.boss) return;
+    this.hailed = true;
+    this.emit({ t: 'hail', why, layer: layerAt(this.depth) });
   }
 
   /** True when the point is below the liquid surface of its cell. */

@@ -3383,6 +3383,46 @@ try {
   await page.mouse.up({ button: 'right' });
   check('resting the mouse on a block names it with its dig time; quiet at first and while a button is held', blockEarly === '' && blockTip.length > 0 && blockHeld === '', JSON.stringify({ blockEarly, blockTip, blockHeld, blockPos }));
   // The same resting mouse stays quiet under a boss story card (the tip used to draw over it).
+  // The Hollow radios once when the battery runs low far below the pad.
+  {
+    const radio = await page.evaluate(async () => {
+      const { game: g, ui } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, battery: g.battery, hailed: g.hailed, tiles: [] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -4; dx <= 4; dx++) {
+        for (let dy = -1; dy <= 4; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      ui.storyCard = null;
+      g.hailed = false;
+      g.enemies = [];
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vx = g.body.vy = 0;
+      g.battery = g.derived.maxBattery * 0.2;
+      await new Promise((r) => setTimeout(r, 600));
+      const title = ui.storyCard?.card.title ?? null;
+      window.__hailKeep = keep;
+      return { title, shown: !!ui.storyRect };
+    });
+    await page.screenshot({ path: path.join(out, '26m-hollow-radio.png') });
+    check('the Hollow radios when the battery runs low far down', radio.title === 'HOLLOW RADIO' && radio.shown, JSON.stringify(radio));
+    await page.evaluate(() => {
+      const { game: g, ui } = window.__terrabound;
+      const k = window.__hailKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vx = g.body.vy = 0;
+      g.hp = k.hp;
+      g.battery = k.battery;
+      g.hailed = true;
+      ui.storyCard = null;
+    });
+  }
   await page.evaluate(() => window.__terrabound.ui.showStory({ title: 'SUBSYSTEM RECOVERED', lines: ['The yard falls quiet.', 'HOLLOW: "Fault noted."'] }, '#ffcf4a'));
   await page.waitForTimeout(200);
   const underCard = await page.evaluate(() => window.__terrabound.ui.tipShown);
