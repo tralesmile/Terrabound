@@ -1055,6 +1055,57 @@ try {
       g.hitStop = 0;
     });
   }
+  // The lodestone crab: its field must read in the dark, and a real bolt fired at it must go nowhere.
+  {
+    const mag = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [], met: [...g.save.met] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx - 3.5;
+      g.body.y = by;
+      g.body.vx = g.body.vy = 0;
+      g.save.met.push('lodestone');
+      g.enemies = [{ id: 95, kind: 'lodestone', x: bx + 2.5, y: by, vx: 0, vy: 0, hp: 30, dir: -1, iframes: 0, age: 0.1, phase: 0, magT: 0.6 }];
+      g.shots = [{ x: bx - 1.5, y: by - 1.6, vx: 6, vy: 0, life: 2, dmg: 8 }];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 250));
+      ui.toasts = [];
+      g.hitStop = 30;
+      await new Promise((r) => setTimeout(r, 60));
+      const shown = renderer.fieldsShown;
+      window.__lodeKeep = keep;
+      return { shown };
+    });
+    await page.screenshot({ path: path.join(out, '05y-lodestone.png'), clip: { x: 340, y: 160, width: 640, height: 320 } });
+    const after = await page.evaluate(async () => {
+      const g = window.__terrabound.game;
+      g.hitStop = 0;
+      await new Promise((r) => setTimeout(r, 700));
+      return { shots: g.shots.length, hp: g.enemies[0]?.hp };
+    });
+    check('a lodestone crab shows its field and swallows a bolt', mag.shown === 1 && after.shots === 0 && after.hp === 30, JSON.stringify({ mag, after }));
+    await page.evaluate(() => {
+      const g = window.__terrabound.game;
+      const k = window.__lodeKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vx = g.body.vy = 0;
+      g.hp = k.hp;
+      g.save.met.length = 0;
+      g.save.met.push(...k.met);
+      g.enemies = [];
+      g.shots = [];
+      g.hitStop = 0;
+    });
+  }
   // The rime howler: the amber wedge, the frost itself and the chill on the suit must all read.
   {
     const frost = await page.evaluate(async () => {

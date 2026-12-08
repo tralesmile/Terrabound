@@ -18,7 +18,7 @@ import { stepSkitter, type Ember } from './skitter';
 import { pieceHarmless } from './split';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare' | 'tender' | 'skitter' | 'howler';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare' | 'tender' | 'skitter' | 'howler' | 'lodestone';
 
 export interface EnemyDef {
   name: string;
@@ -70,6 +70,8 @@ export interface EnemyDef {
   snare?: boolean;
   /** Breathes a chilling cone of frost (howler.ts). */
   howl?: boolean;
+  /** Raises a field that swallows pistol bolts (lodestone.ts). */
+  magnet?: boolean;
   /** Dashes past you, laying burning embers (skitter.ts). */
   skitter?: boolean;
   /** Beams a damage ward onto a friend (tender.ts). */
@@ -129,6 +131,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   siphon: { name: 'Frost siphon', hp: 20, speed: 2.4, contact: 0, halfW: 0.35, h: 0.7, flying: true, deepOnly: true, minDepth: 18, biome: B.FROST, siphon: true, rare: 0.45, loot: [['crystal', 1], ['copper_wire', 1]] },
   snatcher: { name: 'Scrap snatcher', hp: 18, speed: 2.4, contact: 0, halfW: 0.4, h: 0.65, flying: false, minDepth: 14, biome: B.WASTES, snatch: true, rare: 0.4, loot: [['iron_scrap', 1], ['copper_wire', 1]] },
   heap: { name: 'Scrap heap', hp: 30, speed: 1.2, contact: 11, halfW: 0.5, h: 0.85, flying: false, minDepth: 18, biome: B.WASTES, splits: true, rare: 0.5, loot: [['iron_scrap', 3], ['copper_wire', 1]] },
+  lodestone: { name: 'Lodestone crab', hp: 30, speed: 1.3, contact: 10, halfW: 0.5, h: 0.7, flying: false, minDepth: 14, biome: B.WASTES, magnet: true, rare: 0.45, loot: [['iron_scrap', 3], ['copper_wire', 2]] },
   bolt: { name: 'Loose bolt', hp: 7, speed: 3.2, contact: 6, halfW: 0.25, h: 0.4, flying: false, minDepth: 18, brood: true, loot: [] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
@@ -290,6 +293,10 @@ export interface Enemy {
   breathSpent?: boolean;
   inhaled?: boolean;
   exhaled?: boolean;
+  /** Lodestone crab: field cycle seconds, recharge left and the field-up frame flag. */
+  magT?: number;
+  magCd?: number;
+  hummed?: boolean;
   /** Prism tender: its friend's id, beam seconds, where the friend was last, and the new-beam frame flag. */
   wardId?: number;
   wardT?: number;

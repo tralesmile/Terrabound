@@ -269,6 +269,14 @@ export class Sfx {
         this.noise(0.18, 0.08);
         [392, 330].forEach((f, i) => this.tone(f, 0.22, 'square', 0.035, f * 0.97, 0.2 + i * 0.24));
         break;
+      case 'maghum':
+        // A rising two-tone drone: the field is live.
+        if (this.ok('maghum', 300)) [90, 135].forEach((f) => this.tone(f, 0.5, 'sawtooth', 0.04, f * 1.5));
+        break;
+      case 'magcatch':
+        // A flat metal clank: the bolt went nowhere.
+        if (this.ok('magcatch', 90)) this.tone(620, 0.07, 'square', 0.05, 210);
+        break;
       case 'howlin':
         // A long indrawn breath, rising.
         if (this.ok('howlin', 300)) this.tone(130, 0.75, 'triangle', 0.07, 420);

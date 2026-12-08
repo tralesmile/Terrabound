@@ -43,6 +43,7 @@ const CREATURE_NOTES: Record<EnemyKind, string> = {
   tender: 'Crystal Flats only. Its beam armours a friend: break the tender, block the beam, or use a blast.',
   siphon: 'Frozen Spires only. A wall or distance snaps its thread. Destroying it returns the charge it took.',
   lobber: 'Ash Dunes only. A roof catches its globs, and it cannot throw up close. Drops copper wire.',
+  lodestone: 'Rust Wastes only. Its ring swallows pistol bolts. Blade it, bomb it or wait.',
   howler: 'Frozen Spires only. Jump its frost or get behind it. A block in the way stops it.',
   skitter: 'Ash Dunes only. Hit it while it rears to stop the dash. Its embers die with it.',
   snare: 'Overgrown Ruins only. Step out of its amber ring; if caught, hit the bloom or break sight.',

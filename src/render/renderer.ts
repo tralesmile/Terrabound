@@ -32,6 +32,8 @@ import { drawSnareMark, drawVine } from './snarefx';
 import { drawEmber, drawRear, drawShellGlow } from './skitterfx';
 import { SKITTER, rearShare } from '../sim/skitter';
 import { drawBreath, drawChill, drawInhale, drawMane } from './howlerfx';
+import { drawField, drawPoles } from './lodestonefx';
+import { LODE, fieldUp, spinShare } from '../sim/lodestone';
 import { HOWLER, blowing, inhaleShare } from '../sim/howler';
 import { SNARE, snareShare } from '../sim/snare';
 import { drawPackMark, drawSack } from './snatcherfx';
@@ -264,6 +266,8 @@ export class Renderer {
   embersShown = 0;
   /** Howler wedges (warning or frost) and chill crystals drawn last frame (e2e). */
   howlsShown = 0;
+  /** Lodestone fields drawn last frame (e2e). */
+  fieldsShown = 0;
   /** Blended sky palette for the camera position (updated each frame). */
   private sky: [string, string, string, string] = ['#0b1026', '#2a1f4d', '#e87f5b', '#1a1536'];
   /** Daylight 0..1 of the current frame. */
@@ -3735,6 +3739,7 @@ export class Renderer {
     this.snaresShown = 0;
     this.embersShown = 0;
     this.howlsShown = 0;
+    this.fieldsShown = 0;
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
       const x = this.sx(e.x, shakeX);
@@ -3854,6 +3859,15 @@ export class Renderer {
         if (share > 0) {
           drawRear(ctx, x, y - (d.h * ts) / 2, ts, share, u);
           this.embersShown++;
+          signs++;
+        }
+      }
+      if (d.magnet) {
+        drawPoles(ctx, x, this.sy(e.y + stepEase(e.lift ?? 0), shakeY), u * ENEMY_SCALE * ENEMY_LOOKS[e.kind].size, e.dir);
+        const spin = fieldUp(e) ? 1 : spinShare(e);
+        if (spin > 0) {
+          drawField(ctx, x, y - LODE.core * ts, ts, spin, u, this.reduceFlash ? 0 : time);
+          this.fieldsShown++;
           signs++;
         }
       }

@@ -12,6 +12,7 @@ export const TEACH: Record<EnemyKind, string> = {
   heap: 'Scrap heap: falls into two loose bolts. Finish it with a blast instead.',
   bolt: 'Loose bolt: tumbles out harmless, then scurries. One hit ends it.',
   snatcher: 'Scrap snatcher: crouches, then grabs. Jump it, or chase it to win scrap back.',
+  lodestone: 'Lodestone crab: its ring eats your bolts. Use the blade, a bomb, or wait it out.',
   howler: 'Rime howler: jump the frost wedge, or step behind it while it blows.',
   skitter: 'Cinder skitter: hit it as it rears, or jump the embers it leaves.',
   tender: 'Prism tender: its beam armours a friend. Break the tender first.',

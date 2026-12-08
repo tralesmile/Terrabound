@@ -22,4 +22,11 @@ describe('sprite gallery', () => {
       }
     }
   });
+
+  // Run 134 put the lodestone crab behind the final boss, which is drawn by hand at the bottom.
+  it('nothing on the bottom row hides under the boss art', () => {
+    for (const [k, [x, y]] of Object.entries(GALLERY_SPOTS) as [EnemyKind, [number, number]][]) {
+      if (y > 940) expect(x < 590 || x > 970, k).toBe(true);
+    }
+  });
 });
