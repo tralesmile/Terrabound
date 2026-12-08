@@ -1011,6 +1011,50 @@ try {
       g.hitStop = 0;
     });
   }
+  // The cinder skitter: its embers and the amber rear ring must read in the dark.
+  {
+    const fire = await page.evaluate(async () => {
+      const { game: g, ui, renderer } = window.__terrabound;
+      const keep = { x: g.body.x, y: g.body.y, hp: g.hp, tiles: [], met: [...g.save.met] };
+      const bx = Math.floor(g.body.x);
+      const by = Math.floor(g.world.padY) + 52;
+      for (let dx = -9; dx <= 9; dx++) {
+        for (let dy = -2; dy <= 5; dy++) {
+          keep.tiles.push([bx + dx, by - dy, g.world.get(bx + dx, by - dy)]);
+          g.world.set(bx + dx, by - dy, dy <= 0 ? 2 : 0);
+        }
+      }
+      g.body.x = bx + 0.5;
+      g.body.y = by;
+      g.body.vx = g.body.vy = 0;
+      g.hitStop = 30;
+      g.save.met.push('skitter');
+      const mk = (id, x, extra) => ({ id, kind: 'skitter', x, y: by, vx: 0, vy: 0, hp: 20, dir: 1, iframes: 0, age: 0.1, phase: 0, ...extra });
+      const trail = [0, 1, 2, 3, 4, 5].map((i) => ({ x: bx + 1.6 + i * 0.65, y: by, t: 1.6 - i * 0.3 }));
+      g.enemies = [mk(91, bx + 6, { sprintT: 1.2, trail }), mk(92, bx - 4.5, { sprintT: 0.4 })];
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 350));
+      ui.toasts = [];
+      await new Promise((r) => setTimeout(r, 60));
+      window.__skitterKeep = keep;
+      return { shown: renderer.embersShown };
+    });
+    await page.screenshot({ path: path.join(out, '05w-cinder-skitter.png'), clip: { x: 360, y: 180, width: 600, height: 280 } });
+    check('a cinder skitter shows its embers and its amber rear ring in the dark', fire.shown === 7, JSON.stringify(fire));
+    await page.evaluate(() => {
+      const g = window.__terrabound.game;
+      const k = window.__skitterKeep;
+      for (const [x, y, t] of k.tiles) g.world.set(x, y, t);
+      g.body.x = k.x;
+      g.body.y = k.y;
+      g.body.vx = g.body.vy = 0;
+      g.hp = k.hp;
+      g.save.met.length = 0;
+      g.save.met.push(...k.met);
+      g.enemies = [];
+      g.hitStop = 0;
+    });
+  }
   // The snare bloom: the amber ring on your spot and the vine hauling must both read in the dark.
   {
     const vine = await page.evaluate(async () => {

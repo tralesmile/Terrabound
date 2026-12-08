@@ -29,6 +29,8 @@ import { drawCoreGlow, drawThread } from './siphonfx';
 import { drawPrismGem, drawWardBeam, drawWardShell } from './tenderfx';
 import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
+import { drawEmber, drawRear } from './skitterfx';
+import { SKITTER, rearShare } from '../sim/skitter';
 import { SNARE, snareShare } from '../sim/snare';
 import { drawPackMark, drawSack } from './snatcherfx';
 import { snatchWindup } from '../sim/snatcher';
@@ -255,6 +257,8 @@ export class Renderer {
   boughsDrawn = 0;
   /** Snare bloom tells and vines drawn last frame (e2e). */
   snaresShown = 0;
+  /** Skitter embers and rear rings drawn last frame (e2e). */
+  embersShown = 0;
   /** Blended sky palette for the camera position (updated each frame). */
   private sky: [string, string, string, string] = ['#0b1026', '#2a1f4d', '#e87f5b', '#1a1536'];
   /** Daylight 0..1 of the current frame. */
@@ -3669,6 +3673,7 @@ export class Renderer {
     let elites = 0;
     let paired = 0;
     this.snaresShown = 0;
+    this.embersShown = 0;
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
       const x = this.sx(e.x, shakeX);
@@ -3776,6 +3781,19 @@ export class Renderer {
           drawGlob(ctx, this.sx(glob.x, shakeX), this.sy(glob.y, shakeY), (glob.x - from.x) / len, (glob.y - from.y) / len, u);
         }
         signs++;
+      }
+      if (d.skitter) {
+        // Embers draw over the darkness at the width that stings.
+        for (const m of e.trail ?? []) {
+          drawEmber(ctx, this.sx(m.x, shakeX), this.sy(m.y, shakeY), m, SKITTER.radius * ts, u, this.reduceFlash ? 0 : time);
+          this.embersShown++;
+        }
+        const share = rearShare(e);
+        if (share > 0) {
+          drawRear(ctx, x, y - (d.h * ts) / 2, ts, share, u);
+          this.embersShown++;
+          signs++;
+        }
       }
       if (d.snare && e.markT !== undefined) {
         drawSnareMark(ctx, x, y - SNARE.mouth * ts, this.sx(e.markX ?? e.x, shakeX), this.sy(e.markY ?? e.y, shakeY), SNARE.catch * ts, snareShare(e), u);

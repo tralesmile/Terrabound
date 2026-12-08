@@ -22,6 +22,7 @@ import { WARDEN_PULSE, stepWardenPulse, eliteEligible, eliteLoot, makeElite, rol
 import { NEST, stepNest } from './nest';
 import { PUFF, cloudRadius, stepPuffer } from './puffer';
 import { SNARE, dropVine, stepSnare } from './snare';
+import { SKITTER, emberBurns } from './skitter';
 import { SPORE_LINGER, WARDEN_FORMS, sanitizeWardens, wardenForm, wardenReaches, type WardenForm } from './wardenmove';
 import { LOB } from './lobber';
 import { TENDER, stepTender, wardHolds } from './tender';
@@ -310,6 +311,7 @@ export type GameEvent =
   | { t: 'wardlink'; x: number; y: number }
   | { t: 'wardclank'; x: number; y: number }
   | { t: 'snaremark'; x: number; y: number }
+  | { t: 'skitterrear'; x: number; y: number }
   | { t: 'snarelash'; x: number; y: number; caught: boolean }
   | { t: 'siphondrink'; x: number; y: number }
   | { t: 'siphonback'; x: number; y: number; n: number }
@@ -2845,6 +2847,20 @@ export class Game {
     this.emit({ t: 'wardlink', x: t.x, y: cy });
   }
 
+  /** Cinder skitter embers (skitter.ts): they sting whoever stands in them, once per beat. */
+  private stepEmbers(e: Enemy, atBase: boolean): void {
+    if (e.reared) {
+      e.reared = false;
+      this.emit({ t: 'skitterrear', x: e.x, y: e.y - ENEMIES[e.kind].h });
+    }
+    const b = this.body;
+    if (atBase || e.burnCd || this.iframes > 0 || !emberBurns(e, b.x, b.y, HALF_W)) return;
+    e.burnCd = SKITTER.again;
+    // A teacher's first ember shows the trick without the damage.
+    if (e.teach) this.teachTouch(e);
+    else this.hurt(SKITTER.dmg);
+  }
+
   /** Frost siphons (siphon.ts): a thread you can see, then charge drains along it. */
   private stepThread(e: Enemy, dt: number): void {
     const b = this.body;
@@ -2936,6 +2952,7 @@ export class Game {
         if (!atBase) this.stepVine(e, dt);
         else if (e.markT !== undefined || e.haulT !== undefined) dropVine(e);
       }
+      if (ENEMIES[e.kind].skitter && !e.raid) this.stepEmbers(e, atBase);
       if (ENEMIES[e.kind].tender && !e.raid) this.stepWard(e, dt);
       if (ENEMIES[e.kind].siphon && !e.raid) {
         if (!atBase) this.stepThread(e, dt);
