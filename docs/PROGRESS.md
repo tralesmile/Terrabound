@@ -1453,3 +1453,12 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Frost and Rust Wastes second natives; first-visit straight into play; reduced-flash audit; blade audit; new biomes.
 
 **Known issues:** none new.
+
+## 2026-12-08 Scheduled run 133
+
+**Done:** Rime howler, a second Frozen Spires native (`sim/howler.ts`, `render/howlerfx.ts`): amber wedge for 0.8 s, then frost that stings and slows your walk for 2.5 s; jump it, block it or get behind it; pairs with the Frost hulk; 27 hostile kinds. Ruined skyline detail (`render/skylinefx.ts`): floor bands, sun-side lit edge, girder frames, blast holes, haze between depth layers. Hollow radio notices you (`sim/hail.ts`): battery low far down, or a first new layer, once per dive. Skitter and loose bolt no longer overlap in the sprite gallery (test added). 13 new unit tests (1489 total), 3 new e2e checks, screenshots 05x, 10, 26m reviewed. Bundle: 238.6 KB gzip JS. No save change. Research topic 5, two pages read.
+
+**Next:** Rust Wastes second native; robot barks about the last dive; first-visit straight into play; reduced-flash audit; blade audit; new biomes.
+
+**Known issues:** the lava frame-time check failed once at baseline (13.7 ms vs a 12.2 limit) and passed on three later gates (9.1 ms on the rerun): noisy on this 2-core container, test left as it is.
+

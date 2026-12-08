@@ -168,3 +168,10 @@
 - Weakest graphics: Crystal Flats background spikes are flat near-black cutouts; give them a lit facet edge like the front spires.
 - Weakest UI: the base-side HUD text lines have no panel and fade into bright skies; one shared dark plate behind them.
 - Weakest progression: gear has no Mk II tier; weakest controls: no controller walk-through of every menu; performance: new-world generation hitch on phones (all in BACKLOG).
+
+## 2026-12-08 run 133
+- Done: ruined skyline detail (the first view of the game was flat cut-outs), Rime howler, Hollow radio on risky moments.
+- Weakest graphics: water pools are flat blue slabs next to the richer lava; add depth shading, a moving surface glint and faint reflections of the bank.
+- Weakest feel: being chilled only shows as crystals; a colder walk-step sound would let you hear it.
+- Weakest UI: portrait play still stacks goal card and toasts over a third of the sky. Weakest controls: no controller walk-through of every menu. Weakest progression: no Mk II gear. Performance: world-generation hitch on phones.
+

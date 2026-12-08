@@ -180,3 +180,7 @@ One page read (https://www.slynyrd.com/blog/2018/10/12/pixelblog-10-water-in-mot
 
 ## 2026-12-08 run 130 (topic 2, enemy and weapon design)
 Two pages read. A Death of a Wish design write-up advises one clear job per enemy, pairs that cover each other's weaknesses, and readable, punishable threats. A turret devlog advises making a still target interesting through timing and defence. Applied: Prism tender, a support foe that changes target priority; next, spawn such pairs together. Sources: https://www.gamedeveloper.com/design/enemy-design-in-death-of-a-wish https://akela-morse.itch.io/seed-of-life/devlog/303588/making-enemies-that-are-engaging-and-fun-to-fight
+
+## 2026-12-08 run 133 (topic 5, story and quests)
+Two pages read. A Game Developer piece on Hades: lines are picked by what is happening in the run (such as low health), with weighting, and story takes the sting out of dying. A Core Keeper review summary: players report early confusion and progression going stale mid-game. Applied: the Hollow radios on low battery deep down and on a first new layer; next, robots that react to the last dive. Sources: https://gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death https://vaporlens.app/app/1621690/core_keeper
+

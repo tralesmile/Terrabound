@@ -8,6 +8,8 @@ You are a repair technician in a worn suit on a dead machine-planet. The Hollow 
 ## Cast
 - You: silent technician. Dex: your drone-companion, dry humour, gives hints. The 4 base robots: each remembers one thing about the old world (a quest line each). The Hollow AI: calm, polite, increasingly unsure as it is weakened.
 
+- The Hollow also radios you once a dive when you push your luck (battery low deep down, a first new layer); it sounds less sure once three subsystems are down (`hail.ts`).
+
 ## Acts (mapped to layers and bosses)
 1. Act I Scrap: Junk Colossus. Mystery: why does everything rebuild itself?
 2. Act II Subsystems: Vine Queen, Crystal Golem, Ash Wyrm, Frost Titan (one per biome). Each drop restores a piece of the world (a light, a river, a signal).

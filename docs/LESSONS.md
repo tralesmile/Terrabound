@@ -511,3 +511,9 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-08 run 132
 - `Enemy` is one flat bag of per-kind fields: a new field name can collide (`dashT` was the snatcher's). Grep `enemies.ts` for the name first; `tsc` catches it, vitest does not.
 - A sim module is quick to draft in a worktree during a gate, but run `tsc` and the whole vitest suite after applying it, before starting ship.
+
+## 2026-12-08 run 133
+- The gallery table had two creatures on one spot (skitter on bolt) and the screenshot looked plausible. Guard: `gallery.test.ts` now rejects shared spots.
+- For an art check before shipping, cut `smoke.mjs` to its server header plus the one new block and run that against a worktree build: seconds instead of a 10-minute gate.
+- `npm run ship` takes about 11 minutes here; one `sleep 560` then a short second wait avoids a pile of polls.
+
