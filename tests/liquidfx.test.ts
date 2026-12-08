@@ -160,3 +160,34 @@ describe('stream splash', () => {
     expect(streamLanding(w, 5, 7, T.WATER)).toBeNull();
   });
 });
+
+describe('pool depth', () => {
+  it('shafts live in every fourth column, lean with depth and fade out by three tiles', async () => {
+    const { lightShaft } = await import('../src/render/liquidfx');
+    expect(lightShaft(0, 2, 0)).toBeNull();
+    expect(lightShaft(0, 1, 48)).toBeNull();
+    const top = lightShaft(0, 5, 0)!;
+    const low = lightShaft(0, 5, 40)!;
+    expect(low.x).toBeGreaterThan(top.x);
+    expect(low.a).toBeLessThan(top.a);
+    for (let d = 0; d < 48; d++) expect(lightShaft(3, 5, d)!.x + 4).toBeLessThanOrEqual(16);
+  });
+
+  it('weeds are fixed per column, stay inside the tile and sway only above the root', async () => {
+    const { poolWeeds, weedSway } = await import('../src/render/liquidfx');
+    let planted = 0;
+    for (let tx = 0; tx < 200; tx++) {
+      const w = poolWeeds(tx);
+      expect(poolWeeds(tx)).toEqual(w);
+      if (w.length) planted++;
+      for (const b of w) {
+        expect(b.x - 2).toBeGreaterThanOrEqual(0);
+        expect(b.x + 4).toBeLessThanOrEqual(16);
+        expect(b.h).toBeLessThanOrEqual(12);
+      }
+    }
+    expect(planted).toBeGreaterThan(40);
+    expect(planted).toBeLessThan(160);
+    for (let t = 0; t < 10; t += 0.7) expect(Math.abs(weedSway(t, 4, 0))).toBe(0);
+  });
+});

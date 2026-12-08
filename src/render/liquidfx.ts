@@ -75,6 +75,31 @@ export function causticDapples(time: number, tx: number, ty: number): { x: numbe
 }
 
 /**
+ * A slanting shaft of daylight through a pool: `depthPx` art px under the surface, in tile column `tx`.
+ * Every fourth column has one; it leans right with depth, breathes slowly and fades out by three tiles.
+ */
+export function lightShaft(time: number, tx: number, depthPx: number): { x: number; w: number; a: number } | null {
+  if (((tx % 4) + 4) % 4 !== 1 || depthPx < 0 || depthPx >= 48) return null;
+  const breathe = 0.5 + 0.5 * Math.sin(time * 0.8 + tx * 1.9);
+  const a = (0.1 + 0.09 * breathe) * (1 - depthPx / 48);
+  return { x: 2 + Math.floor(depthPx / 6), w: 4, a: Number(a.toFixed(3)) };
+}
+
+/** Weeds on a pool floor: blades (art px column and height) for about half the floor cells, fixed by column. */
+export function poolWeeds(tx: number): { x: number; h: number }[] {
+  const k = ((tx * 7919) >>> 3) % 8;
+  if (k > 3) return [];
+  const blades = [{ x: 3 + k, h: 8 + (((tx * 5) % 5) + 5) % 5 }];
+  if (k < 2) blades.push({ x: 9 + k * 2, h: 6 + (((tx * 3) % 3) + 3) % 3 });
+  return blades;
+}
+
+/** Sideways bend (art px) of a weed blade `up` of the way to its tip: the root never moves. */
+export function weedSway(time: number, tx: number, up: number): number {
+  return Math.round(Math.sin(time * 1.4 + tx * 0.8) * 1.6 * up);
+}
+
+/**
  * Air cells (0-3) between a falling cell and the next liquid of its kind below: a pour moves in packets,
  * so the stream is drawn across the gap and reads as one rope instead of dashes.
  */

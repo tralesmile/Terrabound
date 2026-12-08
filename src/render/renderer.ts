@@ -11,7 +11,7 @@ import { apronLights, bayArc, chargeMotes, dockCable } from './bayfx';
 import { APRON_FROM, APRON_TO, VEHICLES as GARAGE_VEHICLES, bayAt } from '../sim/garage';
 import { magnetTint, pullBeads, pulledDrops } from './magnetfx';
 import { FALL_W, LAVA_BLOCK, crustRim, SHIMMER_ROW, SHIMMER_ROWS, fallShade, lavaDepthShade, lavaShade, shimmerRuns, shimmerShift, narrowEdges } from './lavafx';
-import { acidBubble, causticDapples, depthRamp, liquidFalling, splashDrops, streamGap, streamLanding, streamWidth, surfaceGlint, waveOffsets, underwaterLook } from './liquidfx';
+import { acidBubble, causticDapples, depthRamp, liquidFalling, splashDrops, streamGap, streamLanding, streamWidth, surfaceGlint, waveOffsets, underwaterLook, lightShaft, poolWeeds, weedSway } from './liquidfx';
 import { cropAt, isCropTile, isWatered } from '../sim/farming';
 import { cropSway, drawCropTile, ripeSparkle, sprinklerDrops } from './crops';
 import { NPC_INFO, type Mood, type Npc } from '../sim/npcs';
@@ -2280,6 +2280,7 @@ export class Renderer {
     this.padLightsShown = 0;
     this.padLightsLit = 0;
     this.liquidShown = 0;
+    this.weedsShown = 0;
     this.splashes.length = 0;
     this.lavaShown = 0;
     this.lavaRims = 0;
@@ -2724,6 +2725,21 @@ export class Renderer {
       ctx.fillStyle = pal[Math.min(pal.length - 1, Math.floor((depth0 + y - topPx) / 8))];
       ctx.fillRect(dx, dy + y * u, ts, h * u);
     }
+    // Daylight shafts, weeds on the floor and a shaded lip against the banks give a pool its depth.
+    if (!acid) {
+      for (let y = topPx; y < 16; y += 2) {
+        const sh = lightShaft(time, tx, depth0 + y - topPx);
+        if (!sh) continue;
+        ctx.fillStyle = `rgba(200,240,255,${sh.a})`;
+        ctx.fillRect(dx + sh.x * u, dy + y * u, sh.w * u, Math.min(2, 16 - y) * u);
+      }
+      if (lvl >= 12 && world.isSolid(tx, ty + 1)) this.drawPoolWeeds(ctx, tx, dx, dy, u, time);
+    }
+    const left = world.isSolid(tx - 1, ty);
+    const right = world.isSolid(tx + 1, ty);
+    ctx.fillStyle = 'rgba(2,8,28,0.3)';
+    if (left) ctx.fillRect(dx, dy + topPx * u, 2 * u, (16 - topPx) * u);
+    if (right) ctx.fillRect(dx + 14 * u, dy + topPx * u, 2 * u, (16 - topPx) * u);
     if (acid) {
       const b = acidBubble(time, tx, ty);
       if (b && b.y >= topPx + 2) {
@@ -2755,6 +2771,27 @@ export class Renderer {
     if (g && lvl >= 4) {
       ctx.fillStyle = `rgba(255,255,255,${0.9 * g.a})`;
       ctx.fillRect(dx + g.x * u, dy + topPx * u, 2 * u, u);
+    }
+    // A lick of foam where the surface meets a bank, lapping out and back.
+    if (lvl >= 4 && (left || right)) {
+      const lap = (2 + Math.round(1 + Math.sin(time * 2.4 + tx * 1.7))) * u;
+      ctx.fillStyle = acid ? 'rgba(230,255,180,0.85)' : 'rgba(240,252,255,0.85)';
+      if (left) ctx.fillRect(dx, dy + topPx * u, lap, 2 * u);
+      if (right) ctx.fillRect(dx + ts - lap, dy + topPx * u, lap, 2 * u);
+    }
+  }
+
+  /** Pool weeds drawn last frame (e2e). */
+  weedsShown = 0;
+
+  private drawPoolWeeds(ctx: CanvasRenderingContext2D, tx: number, dx: number, dy: number, u: number, time: number): void {
+    for (const b of poolWeeds(tx)) {
+      this.weedsShown++;
+      for (let y = 0; y < b.h; y += 2) {
+        const bend = weedSway(time, tx, y / b.h);
+        ctx.fillStyle = y + 2 >= b.h ? '#7ee8b4' : '#2f9a7c';
+        ctx.fillRect(dx + (b.x + bend) * u, dy + (14 - y) * u, 2 * u, 2 * u);
+      }
     }
   }
 

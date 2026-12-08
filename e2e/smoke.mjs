@@ -2201,6 +2201,10 @@ try {
     return { shown: r.liquidShown, top, changed: new Set(frames).size > 1, parked: g.parkedVehicle(), x, px, py, owned: g.save.gear.owned };
   }, tank) : null;
   check('water surface crest rolls over time and liquid cells draw per frame', !!waves && waves.changed && waves.shown > 0, JSON.stringify(waves));
+  // Pool depth: floor weeds in the tank, and a shot of the shafts and foam for the art review.
+  const weeds = tank ? await page.evaluate(() => window.__terrabound.renderer.weedsShown) : 0;
+  if (waves) await page.screenshot({ path: path.join(out, '17f-pool-depth.png'), clip: { x: 340, y: 160, width: 600, height: 400 } });
+  check('a pool grows weeds on its floor', weeds > 0, JSON.stringify({ weeds }));
   const bubbled = tank ? await page.evaluate(async ({ x, top }) => {
     const t = window.__terrabound;
     const g = t.game;
