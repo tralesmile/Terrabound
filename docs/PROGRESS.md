@@ -1465,7 +1465,7 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 
 ## 2026-12-08 Scheduled run 134
 
-**Done:** Water pools got depth (light shafts, swaying floor weeds, shaded foamy banks). Lodestone crab, a second Rust Wastes native (`sim/lodestone.ts`, `render/lodestonefx.ts`): its ring swallows pistol bolts, bombs and the blade still work; pairs with the Lens sentry; 28 hostile kinds. A BASE HELD card after a cleared raid credits turrets and spikes (`sim/raidreport.ts`). Fixed the base power line printing over the upgrade hint. 10 new unit tests (about 1500 total), 4 new e2e checks, screenshots 17f, 05y, 34h reviewed. No save change. Research topic 6, two pages read.
+**Done:** Water pools got depth (light shafts, swaying floor weeds, shaded foamy banks). Lodestone crab, a second Rust Wastes native (`sim/lodestone.ts`, `render/lodestonefx.ts`): its ring swallows pistol bolts, bombs and the blade still work; pairs with the Lens sentry; 28 hostile kinds. A BASE HELD card after a cleared raid credits turrets and spikes (`sim/raidreport.ts`). Fixed the base power line printing over the upgrade hint. 9 new unit tests (1498 total), 4 new e2e checks, base tips now wait while a story, report or bank card is up. Bundle: 243.6 KB gzip JS, screenshots 17f, 05y, 34h reviewed. No save change. Research topic 6, two pages read.
 
 **Next:** hint bar fading; base robots react to the last dive; first-visit straight into play; reduced-flash audit; blade audit; new biomes.
 

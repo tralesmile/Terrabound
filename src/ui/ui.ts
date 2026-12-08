@@ -2095,7 +2095,8 @@ export class UI {
     }
     const auto = game.stats.playTime >= 40 ? game.hintAutomation(this.touch, promptKeys(game.keys, this.padMode).use) : null;
     this.speechRect = null;
-    if (auto) this.drawSpeech(ctx, auto, w, h, u);
+    // The tip waits while a story, raid report or bank card is up: they share the space above the hotbar.
+    if (auto && !this.storyRect && !this.bankCardRect) this.drawSpeech(ctx, auto, w, h, u);
     this.hintBar = null;
     const hintA = hintAlpha(game.stats.playTime);
     if (hintA > 0) {
