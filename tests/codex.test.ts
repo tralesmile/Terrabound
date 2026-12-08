@@ -1,3 +1,4 @@
+import { WARDEN_FORM_IDS, WARDEN_HOME, wardenHunt } from '../src/sim/wardenmove';
 import { describe, expect, it } from 'vitest';
 import { newAwards } from '../src/sim/achievements';
 import { BOSSES, BOSS_IDS } from '../src/sim/bosses';
@@ -34,7 +35,7 @@ describe('codex field notes', () => {
 describe('codex screen data', () => {
   it('lists every place, creature, boss and log once, all unknown on a fresh save', () => {
     const rows = codexRows(blank());
-    expect(rows).toHaveLength(CODEX.length + CREW_KINDS.length + ENEMY_KINDS.length + BOSS_IDS.length + LORE.length);
+    expect(rows).toHaveLength(CODEX.length + CREW_KINDS.length + ENEMY_KINDS.length + BOSS_IDS.length + WARDEN_FORM_IDS.length + LORE.length);
     expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
     expect(codexCounts(rows)).toEqual({ found: 0, total: rows.length });
     for (const r of rows) {
@@ -158,5 +159,20 @@ describe('boss trinket collection', () => {
     const two = BOSS_IDS.slice(0, 2).map((id) => BOSSES[id].trinket);
     expect(trinketCount([...two, 'magnet_ring', 'jetpack'])).toEqual({ found: 2, total: BOSS_IDS.length });
     expect(trinketCount(BOSS_IDS.map((id) => BOSSES[id].trinket)).found).toBe(BOSS_IDS.length);
+  });
+});
+
+describe('warden trophies in the codex', () => {
+  it('lists all five Wardens with where to hunt the missing ones', () => {
+    const rows = codexRows({ codex: [], bosses: [], awards: newAwards(), wardens: ['ring'] }).filter((r) => r.id.startsWith('warden:'));
+    expect(rows).toHaveLength(WARDEN_FORM_IDS.length);
+    expect(rows.filter((r) => r.found).map((r) => r.id)).toEqual(['warden:ring']);
+    expect(rows.find((r) => r.id === 'warden:wave')?.detail).toContain('Ash Dunes');
+  });
+
+  it('hints the next empty shelf slot only between the first and the last cup', () => {
+    expect(wardenHunt([])).toBeNull();
+    expect(wardenHunt(['ring'])).toBe(`Trophies 1/5: hunt under ${WARDEN_HOME[WARDEN_FORM_IDS[1]]}`);
+    expect(wardenHunt(WARDEN_FORM_IDS)).toBeNull();
   });
 });

@@ -501,6 +501,20 @@ try {
       const p = renderer.worldToScreen(g.world.padX, g.world.padY);
       return { shown: renderer.trophiesShown, x: p.x, y: p.y };
     });
+    const hunt = await page.evaluate(async () => {
+      const { game: g, ui } = window.__terrabound;
+      g.save.wardens = ['ring'];
+      await new Promise((r) => setTimeout(r, 200));
+      const line = ui.huntShown;
+      await new Promise((r) => setTimeout(r, 50));
+      return { line };
+    });
+    await page.screenshot({ path: path.join(out, '02u-trophy-hunt.png'), clip: { x: 0, y: 0, width: 560, height: 260 } });
+    check('with one cup on the pad the HUD names the next Warden to hunt', /^Trophies 1\/5: hunt under /.test(hunt.line ?? ''), JSON.stringify(hunt));
+    await page.evaluate(async () => {
+      window.__terrabound.game.save.wardens = ['ring', 'chill', 'spore', 'wave', 'shards'];
+      await new Promise((r) => setTimeout(r, 300));
+    });
     await page.screenshot({ path: path.join(out, '02t-trophy-shelf.png'), clip: { x: Math.max(0, shelf.x - 220), y: Math.max(0, shelf.y - 100), width: 440, height: 140 } });
     check('beaten Wardens leave trophies standing on the landing pad', shelf.shown === 5, JSON.stringify(shelf));
     await page.evaluate(() => {

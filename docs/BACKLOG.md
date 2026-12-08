@@ -106,7 +106,9 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
 
-- [ ] 2026-12-07 (run 128): missing-trophy hunt hint at the pad and a 0-5 Warden line in the codex, so empty shelf slots give the next dive a goal.
+- [ ] 2026-12-08 (run 130): small mixed spawn "squads" (a tender with a ram, a bulwark with a sentry) so roles that cover each other actually meet, instead of relying on random single spawns.
+
+- [x] (run 130: pink hunt line at base once a cup stands, five Warden rows in the codex) 2026-12-07 (run 128): missing-trophy hunt hint at the pad and a 0-5 Warden line in the codex, so empty shelf slots give the next dive a goal.
 
 - [ ] 2026-12-01 (run 113): give jungle and crystal growth the same whole-tree silhouette pass the frost pines got (judge the outline of the whole tree, not each tile; from the run 113 screenshot review).
 

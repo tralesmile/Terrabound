@@ -1216,7 +1216,7 @@ export class Game {
   }
 
   get codexRows(): CodexRow[] {
-    return codexRows({ codex: this.save.codex, bosses: this.save.bosses, awards: this.save.awards, present: CREW_KINDS.filter((k) => this.hasNpc(k)), owned: this.save.gear.owned });
+    return codexRows({ codex: this.save.codex, bosses: this.save.bosses, awards: this.save.awards, present: CREW_KINDS.filter((k) => this.hasNpc(k)), owned: this.save.gear.owned, wardens: this.save.wardens });
   }
 
   /** Award progress (read-only view for the AWARDS page). */

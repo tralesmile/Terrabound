@@ -1429,3 +1429,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more biome natives (crystal, ash, frost second natives); trophy hunt hint and codex line; reduced-flash audit.
 
 **Known issues:** none new.
+
+## 2026-12-08 Scheduled run 130
+
+**Done:** Prism tender, a second Crystal Flats native (`sim/tender.ts`, `render/tenderfx.ts`): never attacks, beams a ward on a friend that cuts blade, shot and drone damage to 25% (blasts and base defences ignore it); 25 hostile kinds. Trophy hunt: a pink "Trophies n/5: hunt under X" line at base and five Warden rows in the codex; meal-buff chips now sit below the base lines. 8 new unit tests (1455 total), 2 new e2e checks, screenshots 05v and 02u reviewed. Bundle: about 235 KB gzip JS. No save change. Research topic 2 done with two pages read.
+
+**Next:** mixed spawn squads; more biome natives (ash and frost second natives); reduced-flash audit; new biomes.
+
+**Known issues:** the tender only matters when another creature is near, which random spawning does not guarantee (see squads).

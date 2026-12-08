@@ -164,3 +164,6 @@ Two pages read. A 2026 telegraph audit advises one shape per attack, shape match
 
 ## 2026-12-07 run 129 (topic 1, code-drawn pixel art and lighting)
 One page read (https://www.slynyrd.com/blog/2018/10/12/pixelblog-10-water-in-motion): short seamless loops, slow low-amplitude motion that travels one way, and a splash synced to its fall. Applied to plants: a one-way travelling breeze of at most 1.5 art px, root pinned. Water and lava here already animate. A second search (lighting) returned titles only.
+
+## 2026-12-08 run 130 (topic 2, enemy and weapon design)
+Two pages read. A Death of a Wish design write-up advises one clear job per enemy, pairs that cover each other's weaknesses, and readable, punishable threats. A turret devlog advises making a still target interesting through timing and defence. Applied: Prism tender, a support foe that changes target priority; next, spawn such pairs together. Sources: https://www.gamedeveloper.com/design/enemy-design-in-death-of-a-wish https://akela-morse.itch.io/seed-of-life/devlog/303588/making-enemies-that-are-engaging-and-fun-to-fight

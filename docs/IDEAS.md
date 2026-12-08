@@ -148,3 +148,10 @@
 - Weakest progression: trophies are only visible at the pad; show 0-5 in the codex too.
 - Weakest graphics (carried): magma still reads as flat bars; animate liquid surfaces next art slice.
 - Weakest controls: no controller walk-through of every menu yet (P12-H).
+
+## 2026-12-08 run 130
+- Done: Prism tender (target priority) and the trophy hunt line.
+- Weakest gameplay: foes spawn one at a time, so fights rarely combine; spawn small squads with roles.
+- Weakest graphics: Crystal Flats background spikes are flat near-black cutouts; give them a lit facet edge like the front spires.
+- Weakest UI: the base-side HUD text lines have no panel and fade into bright skies; one shared dark plate behind them.
+- Weakest progression: gear has no Mk II tier; weakest controls: no controller walk-through of every menu; performance: new-world generation hitch on phones (all in BACKLOG).

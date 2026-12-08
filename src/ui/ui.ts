@@ -1,5 +1,6 @@
 import { deskHints, padHints, hintAlpha, layoutHints } from './hintbar';
 import { sliceAngle, wheelEntries } from '../platform/radial';
+import { wardenHunt } from '../sim/wardenmove';
 import { baseGauge, turretReadiness } from '../sim/defences';
 import { BREATH, breathLabel } from '../sim/breath';
 import { PREFIXES, RARITY, REFORGE_COST, oddsText, prefixedName, type PrefixId, type WeaponSlot } from '../sim/rarity';
@@ -256,6 +257,8 @@ export class UI {
   alertLine = '';
   /** Inventory screen page: items or the AWARDS list. */
   invPage: 'items' | 'awards' | 'codex' = 'items';
+  /** The trophy hunt line drawn last frame (e2e). */
+  huntShown: string | null = null;
   /** CODEX page: which section is listed and its first row (paged like AWARDS). */
   codexSec: CodexSection = 'places';
   /** LORE index open in the log reader, or null for the card list. */
@@ -1837,8 +1840,18 @@ export class UI {
       this.text(ctx, nh, x, hudLow + fs * 0.6, fs, '#ffd27a', 'left', depthMax);
       hudLow += u * 1.0;
     }
+    // At base, once the shelf has a cup: which Warden is still missing.
+    const hunt = game.isAtBase() ? wardenHunt(game.wardens) : null;
+    this.huntShown = hunt;
+    if (hunt) {
+      const fs = Math.round(u * 0.7);
+      this.text(ctx, hunt, x, hudLow + fs * 0.6, fs, '#ff8ae6', 'left', depthMax);
+      hudLow += u * 1.0;
+    }
     // Meal buffs: a chip per active buff with its time left.
     let bxp = x;
+    // Below the base lines above, never over them.
+    const buffY = Math.max(y + u * (game.isAtBase() ? 2.4 : 1.1), hudLow);
     for (const id of BUFF_IDS) {
       const left = game.buffs[id];
       if (!left) continue;
@@ -1846,7 +1859,7 @@ export class UI {
       const fs = Math.round(u * 0.75);
       ctx.font = `bold ${fs}px ui-monospace, Menlo, Consolas, monospace`;
       const tw = ctx.measureText(label).width + u * 0.8;
-      const cy = y + u * (game.isAtBase() ? 2.4 : 1.1);
+      const cy = buffY;
       ctx.fillStyle = 'rgba(10,12,20,0.7)';
       ctx.fillRect(bxp, cy, tw, u * 1.2);
       ctx.fillStyle = BUFFS[id].color;

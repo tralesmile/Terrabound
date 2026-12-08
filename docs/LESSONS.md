@@ -498,3 +498,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-07 run 129
 - Adding one enemy kind shifts every later random spawn, so e2e scans that pick "the first matching spot" can land elsewhere. The swim check picked a capped one-tile slot and 27 later checks fell with it. Guard: the pool scan now requires open space above; any new scan must state every property its check relies on.
 - To bisect a late e2e failure fast, write a temporary copy of smoke.mjs cut off after the failing check (keep the final catch/finally).
+
+## 2026-12-08 run 130
+- Hand-typed sprite rows went over 16 wide again, three edits in a row. Guard: the sprite test now lists every offending row by name, so one run shows them all.
+- A new enemy kind needs: `EnemyKind`, `ENEMIES`, codex note, teach line, `EnemySpriteKind`, `ENEMY_FRAMES`, `ENEMY_LOOKS`, `GALLERY_SPOTS`, audio cases, an e2e shot. Support foes also need a glow drawn over the darkness, or the thing to kill is the hardest to see.

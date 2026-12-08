@@ -15,12 +15,18 @@ describe('sprite maps', () => {
     }
   });
   it('enemy frames fit 16 wide and use known palette keys', () => {
-    for (const rows of [...CRAWLER_ROWS, ...FLYER_ROWS, ...Object.values(ENEMY_FRAMES).flatMap((f) => f.rows)]) {
-      for (const r of rows) {
-        expect(r.length).toBeLessThanOrEqual(16);
-        for (const ch of r) if (ch !== ' ') expect(PAL[ch]).toBeDefined();
-      }
+    const frames: [string, string[][]][] = [['crawler', CRAWLER_ROWS], ['flyer', FLYER_ROWS], ...Object.entries(ENEMY_FRAMES).map(([k, f]): [string, string[][]] => [k, f.rows])];
+    const wide: string[] = [];
+    for (const [name, list] of frames) {
+      list.forEach((rows, i) => {
+        for (const r of rows) {
+          if (r.length > 16) wide.push(`${name} frame ${i}: '${r}' is ${r.length} wide`);
+          for (const ch of r) if (ch !== ' ') expect(PAL[ch]).toBeDefined();
+        }
+      });
     }
+    // Every bad row at once, by name.
+    expect(wide).toEqual([]);
   });
 
   it('drone frames for every job fit 16 wide, use known keys, and differ by attachment', () => {

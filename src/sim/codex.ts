@@ -10,6 +10,7 @@ import { GEAR } from './gear';
 import { ENEMIES, type EnemyKind } from './enemies';
 import { CODEX, LORE, LORE_MORE } from './explore';
 import type { GameEvent } from './game';
+import { WARDEN_FORMS, WARDEN_FORM_IDS, WARDEN_HOME, type WardenForm } from './wardenmove';
 import { NPC_INFO, NPC_ORDER, type NpcKind } from './npcs';
 
 export type CodexSection = 'places' | 'crew' | 'creatures' | 'logs';
@@ -123,6 +124,8 @@ export interface CodexKnowledge {
   present?: readonly NpcKind[];
   /** Owned gear ids (for each boss card's trinket line). */
   owned?: readonly string[];
+  /** Warden shapes beaten (their trophy cups). */
+  wardens?: readonly WardenForm[];
 }
 
 /** Every row of the codex screen in display order: places, crew, creatures, logs. */
@@ -162,6 +165,11 @@ export function codexRows(k: CodexKnowledge): CodexRow[] {
     const trinket = BOSSES[id].trinket;
     const tline = k.owned?.includes(trinket) ? ` Trinket: ${GEAR[trinket].name}.` : ' Its trinket is still out there: fight it again.';
     rows.push({ section: 'creatures', id: `boss:${id}`, title: found ? `${BOSSES[id].name} (boss)` : '??? (boss)', detail: found ? `${BOSS_NOTES[id] ?? ''}${tline}` : 'A giant. Craft its summon beacon to face it.', found });
+  }
+  for (const form of WARDEN_FORM_IDS) {
+    const found = k.wardens?.includes(form) ?? false;
+    const f = WARDEN_FORMS[form];
+    rows.push({ section: 'creatures', id: `warden:${form}`, title: found ? `${f.title} (trophy)` : `??? (${WARDEN_HOME[form]} Warden)`, detail: found ? `Dodge: ${f.dodge}. Its cup stands on your pad.` : `A rare giant under the ${WARDEN_HOME[form]}. Its cup is missing from your pad.`, found });
   }
   LORE.forEach((line, i) => {
     const found = (k.awards.n[loreKey(i)] ?? 0) > 0;

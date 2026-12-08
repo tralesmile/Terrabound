@@ -36,6 +36,9 @@ export const SPORE_LINGER = 2;
 
 const BY_BIOME: Record<number, WardenForm> = { [B.WASTES]: 'ring', [B.JUNGLE]: 'spore', [B.CRYSTAL]: 'shards', [B.ASH]: 'wave', [B.FROST]: 'chill' };
 
+/** Where each shape's Warden lives, for the trophy hunt. */
+export const WARDEN_HOME: Record<WardenForm, string> = { ring: 'Rust Wastes', spore: 'Overgrown Ruins', shards: 'Crystal Flats', wave: 'Ash Dunes', chill: 'Frozen Spires' };
+
 export function wardenForm(biome: number): WardenForm {
   return BY_BIOME[biome] ?? 'ring';
 }
@@ -65,4 +68,11 @@ export const WARDEN_FORM_IDS = Object.keys(WARDEN_FORMS) as WardenForm[];
 /** Saved trophies: known shapes only, once each, in shelf order. Never throws. */
 export function sanitizeWardens(v: unknown): WardenForm[] {
   return Array.isArray(v) ? WARDEN_FORM_IDS.filter((f) => v.includes(f)) : [];
+}
+
+/** The next empty slot on the trophy shelf, once the shelf has begun (null before the first cup or when full). Pure. */
+export function wardenHunt(have: readonly WardenForm[]): string | null {
+  const next = WARDEN_FORM_IDS.find((f) => !have.includes(f));
+  if (!next || have.length === 0) return null;
+  return `Trophies ${have.length}/${WARDEN_FORM_IDS.length}: hunt under ${WARDEN_HOME[next]}`;
 }
