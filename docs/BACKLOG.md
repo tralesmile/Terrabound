@@ -106,7 +106,10 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
 
-- [ ] 2026-12-08 (run 130): small mixed spawn "squads" (a tender with a ram, a bulwark with a sentry) so roles that cover each other actually meet, instead of relying on random single spawns.
+- [ ] 2026-12-08 (run 131): blade audit: Necesse reviewers call melee underpowered; measure blade against pistol time-to-kill per enemy in a sim test and give the blade a clear edge where it risks more.
+- [ ] 2026-12-08 (run 131): show progress toward the next unlock at the dive report (Dome Keeper reviewers cite repetition and thin progression), so even a poor dive moves a visible bar.
+
+- [x] (run 131: hunting pairs, `squad.ts`, six pairs, linked-ring tags; kinds must be met alone first) 2026-12-08 (run 130): small mixed spawn "squads" (a tender with a ram, a bulwark with a sentry) so roles that cover each other actually meet, instead of relying on random single spawns.
 
 - [x] (run 130: pink hunt line at base once a cup stands, five Warden rows in the codex) 2026-12-07 (run 128): missing-trophy hunt hint at the pad and a 0-5 Warden line in the codex, so empty shelf slots give the next dive a goal.
 
@@ -119,7 +122,7 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 - [ ] 2026-12-01 (run 110): raid summary card after a clear or at dawn (what held, which blocks were knocked loose, what turrets and spikes did), so base building visibly pays off; Dome Keeper's lesson that digging should visibly fund defence.
 - [x] 2026-12-01 (run 110; done run 116: `raids.test.ts` 'auto-defence', plus raids never start while the player is away): auto-defence check: a built base should be able to win an early raid while the player is below ground, or the raid should wait; Dome Keeper players call forced returns "work". Sim test it.
 - [ ] 2026-11-30 (run 109): rare one-line Hollow radio on a dive state (first time under 25 percent battery deep down, a new layer record), reusing the story card; research says lines that notice the player land best; never more than one per dive.
-- [ ] 2026-11-30 (run 109): panel style for the bare raid counter and robot talk lines (screenshots 34-raid, 35e-scientist); part of P12-F UI polish.
+- [x] (raid plate earlier; run 131: robot talk and base tips on a speech plate, `ui/speech.ts`) 2026-11-30 (run 109): panel style for the bare raid counter and robot talk lines (screenshots 34-raid, 35e-scientist); part of P12-F UI polish.
 - [ ] 2026-11-30 (run 108): portal readability pass at small landscape iframe sizes (about 800x450 and 640x360): HUD text, goal card and workshop rows; CrazyGames requires it.
 - [ ] 2026-11-30 (run 108): replayable "how to play" page in the pause/settings menu (Apple onboarding guidance); reuse the teach lines and controls.
 - [ ] 2026-11-30 (run 107): elite trophy tally in the codex (which elite of which creature you have beaten, cosmetic paint at milestones); Dome Keeper's top complaints are repetition and thin unlocks, and this gives dives a new thing to hunt with no power creep.

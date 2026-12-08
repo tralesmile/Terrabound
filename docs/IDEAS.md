@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-08 run 131
+
+- Done: hunting pairs (familiar foes that cover each other); robot talk on a named speech plate (it was one squeezed line).
+- Weakest graphics: Crystal Flats surface ground is a flat banded slab with one crack texture. Weakest feel: breaking a pair has no payoff yet (a bonus drop or chime). Weakest controls: no touch quick block wheel.
+- Weakest progression: a poor dive shows no movement toward the next unlock. Weakest UI: award toasts stack three deep over the base. Weakest performance: the walking frame check has little headroom on a busy machine (8 to 12 ms, limit 12).
+
 ## 2026-12-07 run 129
 
 - Done: ground plants sway and brush aside; Snare bloom (a foe that moves you, not just your health bar).

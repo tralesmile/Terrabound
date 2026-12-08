@@ -502,3 +502,8 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-08 run 130
 - Hand-typed sprite rows went over 16 wide again, three edits in a row. Guard: the sprite test now lists every offending row by name, so one run shows them all.
 - A new enemy kind needs: `EnemyKind`, `ENEMIES`, codex note, teach line, `EnemySpriteKind`, `ENEMY_FRAMES`, `ENEMY_LOOKS`, `GALLERY_SPOTS`, audio cases, an e2e shot. Support foes also need a glow drawn over the darkness, or the thing to kill is the hardest to see.
+
+## 2026-12-08 run 131
+- Running vitest or tsc in the worktree while the e2e gate runs failed the frame-time check (2 cores). While a gate runs, write code only; run tests after it.
+- Read the clock (`date`) before deciding a background gate is stuck; polling messages feel longer than they are.
+- A taller bottom-edge HUD element collides with the hotbar, which sits only 2.2u above the edge. Guard: the speech e2e check asserts the plate ends above `ui.barBox`.

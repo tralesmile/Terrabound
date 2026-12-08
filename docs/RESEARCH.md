@@ -2,6 +2,13 @@
 
 Rules: one dated entry per run, 3-6 lines, paraphrased (no long quotes), with the source URL. Merge or drop entries that were acted on or are weak. Anything worth building goes to `docs/BACKLOG.md` section P12-H (or straight into P12-A..G) and a one-line note in `docs/IDEAS.md`. Every idea must pass the Core idea guard in `CLAUDE.md`.
 
+
+## 2026-12-08 run 131 (topic 3: reviews and complaints)
+
+- Dome Keeper review summary: top complaints are repetition, thin content and weak progression. https://vaporlens.app/app/1637320/dome_keeper.md
+- Necesse review summary: uneven boss fights, thin story and progression, weak melee, controller and UI issues. https://vaporlens.app/app/1169040/necesse
+- Taken: hunting pairs (variety from kinds we already have). Queued in P12-H: blade audit, progress on the dive report.
+
 ## 2026-12-01 run 112 (topic 0: game feel)
 - Tier hit feedback: ordinary hits stay light, strong hits get a clearly longer stop (about 0.05-0.08 s) so the difference reads; keep heavy shake for finishers, not every combo hit.
 - Small random pitch on repeated sounds helps; trauma-squared shake (already ours) is the common camera pattern.

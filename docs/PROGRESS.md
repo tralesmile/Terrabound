@@ -1437,3 +1437,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** mixed spawn squads; more biome natives (ash and frost second natives); reduced-flash audit; new biomes.
 
 **Known issues:** the tender only matters when another creature is near, which random spawning does not guarantee (see squads).
+
+## 2026-12-08 Scheduled run 131
+
+**Done:** Hunting pairs (`sim/squad.ts`, `render/squadfx.ts`): six pairs of kinds that cover each other (ram + tender, bulwark + sentry, hulk + siphon, lobber + bulwark, snare + vine, heap + snatcher). Only after both kinds were met alone, one pair at a time, 75 s rest, HUD names the pair and how to break it, linked-ring tags end when one falls. Robot talk and base tips now sit on a speech plate above the hotbar (`ui/speech.ts`). 9 new unit tests (1464 total), 2 new e2e checks (360 total), screenshots 05v and 35e reviewed. Bundle: 237.6 KB gzip JS. No save change. Research topic 3, two review summaries read.
+
+**Next:** more biome natives (ash and frost second natives); reduced-flash audit; blade audit; new biomes.
+
+**Known issues:** the walking frame-time check is noisy on this 2-core container: 12.4 ms (limit 12) twice, once with other tests running and once alone, 7.5 to 11.5 ms on other runs.
