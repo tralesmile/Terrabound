@@ -4918,6 +4918,34 @@ try {
     return { turrets: g.turrets.length, hurt: rs.filter((e) => e.hp < e.hp0).length, n: rs.length, total: g.raid ? g.raid.total : 0, ratio: g.power.ratio };
   });
   check('powered turrets and spikes hurt raiders at the base edge', defOk && defState.turrets === 2 && (defState.hurt > 0 || defState.n < defState.total), JSON.stringify(defState));
+  // A cleared raid puts up the report card: who did the work, what it cost and what it paid.
+  const report = await page.evaluate(async () => {
+    const { game: g, ui } = window.__terrabound;
+    if (!g.raid) return { none: true };
+    const stash = { ...g.stash };
+    const raids = g.save.stats.raids;
+    g.raid.next = g.raid.plan.length;
+    g.raid.turretKills = 2;
+    g.raid.spikeKills = 1;
+    g.enemies = [];
+    ui.storyCard = null;
+    ui.toasts = [];
+    await new Promise((r) => setTimeout(r, 500));
+    const out = { title: ui.storyCard?.card.title, line: ui.storyCard?.card.lines[0], rect: ui.storyRect, w: innerWidth, h: innerHeight };
+    window.__raidKeep = { stash, raids };
+    return out;
+  });
+  await page.screenshot({ path: path.join(out, '34h-raid-report.png') });
+  check('a cleared raid shows the base report card', /^BASE HELD/.test(report.title ?? '') && /turrets 2, spikes 1/.test(report.line ?? '') && !!report.rect && report.rect.x >= 0 && report.rect.x + report.rect.w <= report.w, JSON.stringify(report));
+  await page.evaluate(() => {
+    const { game: g, ui } = window.__terrabound;
+    const k = window.__raidKeep;
+    if (!k) return;
+    for (const id of Object.keys(g.stash)) if (!(id in k.stash)) delete g.stash[id];
+    Object.assign(g.stash, k.stash);
+    g.save.stats.raids = k.raids;
+    ui.storyCard = null;
+  });
   await page.evaluate(() => {
     const g = window.__terrabound.game;
     const w = g.world;

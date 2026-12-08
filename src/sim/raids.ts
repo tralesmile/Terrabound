@@ -44,8 +44,11 @@ export interface Raid {
   /** What kind of night this is (raidtheme.ts), and the plain wave size the bonus is paid on. */
   theme: RaidTheme;
   base: number;
-  /** Base blocks raiders knocked loose this raid (for the summary line). */
+  /** Base blocks raiders knocked loose this raid (for the summary card). */
   chewed: number;
+  /** Raiders finished off by turrets and by spike traps (raidreport.ts). */
+  turretKills: number;
+  spikeKills: number;
 }
 
 /** What the base is worth to raiders: machines count double, plain blocks a sixth each. Pure. */

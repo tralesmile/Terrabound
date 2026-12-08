@@ -248,6 +248,8 @@ describe('auto-defence', () => {
     }
     expect(clear).toBeDefined();
     expect(g.raid).toBeNull();
+    // The report card credits the turrets that did the work.
+    expect(clear && clear.t === 'raidclear' ? clear.turrets : 0).toBeGreaterThan(0);
     expect(g.stats.raids).toBe(1);
   }, 60000);
 

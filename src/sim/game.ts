@@ -199,7 +199,7 @@ export type GameEvent =
   | { t: 'nightfall' }
   | { t: 'raidstart'; n: number; side: number; theme: RaidTheme }
   | { t: 'raidchew'; x: number; y: number; tile: number }
-  | { t: 'raidclear'; n: number; reward: Inventory; blueprint: string | null; chewed: number; secs: number }
+  | { t: 'raidclear'; n: number; reward: Inventory; blueprint: string | null; chewed: number; secs: number; turrets: number; spikes: number }
   | { t: 'raidend' }
   | { t: 'roomready'; x: number; y: number }
   | { t: 'npcarrive'; kind: NpcKind }
@@ -3175,7 +3175,7 @@ export class Game {
     this.raidWarn = null;
     const n = themedSize(theme, base);
     const plan = raidPlan(this.world.seed, Math.floor(this.time / DAY_LENGTH), n, theme);
-    this.raid = { plan, t: 0, next: 0, ids: [], total: n, theme, base, chewed: 0 };
+    this.raid = { plan, t: 0, next: 0, ids: [], total: n, theme, base, chewed: 0, turretKills: 0, spikeKills: 0 };
     this.emit({ t: 'raidstart', n, side: plan[0].side, theme });
     return true;
   }
@@ -3193,7 +3193,10 @@ export class Game {
     if (this.turrets.length > 0) {
       for (const sh of stepTurrets(this.world, this.turrets, this.enemies, this.power.ratio, dt, this.upgrades.turret ?? 0)) {
         const en = this.enemies.find((x) => x.id === sh.id);
-        if (en) this.damageEnemy(en, turretStats(this.upgrades.turret ?? 0).dmg, Math.sign(sh.tx - sh.x) || 1, 'defence');
+        if (en && en.hp > 0) {
+          this.damageEnemy(en, turretStats(this.upgrades.turret ?? 0).dmg, Math.sign(sh.tx - sh.x) || 1, 'defence');
+          if (this.raid && en.raid && en.hp <= 0) this.raid.turretKills++;
+        }
         this.emit({ t: 'turretshot', x: sh.x, y: sh.y, tx: sh.tx, ty: sh.ty });
       }
     }
@@ -3201,7 +3204,9 @@ export class Game {
     if (this.spikeAcc < SPIKE_TICK) return;
     this.spikeAcc -= SPIKE_TICK;
     for (const e of spikeVictims(this.world, this.enemies)) {
+      const alive = e.hp > 0;
       this.damageEnemy(e, SPIKE_DMG, -e.dir || 1, 'defence');
+      if (alive && this.raid && e.raid && e.hp <= 0) this.raid.spikeKills++;
       this.emit({ t: 'spikehit', x: e.x, y: e.y });
     }
   }
@@ -3251,7 +3256,7 @@ export class Game {
       this.save.stats.raids++;
       this.raid = null;
       reactNpcs(this.npcs, 'cheer');
-      this.emit({ t: 'raidclear', n: r.total, reward, blueprint: blueprintDrop(this.save.stats.raids)?.name ?? null, chewed: r.chewed, secs: Math.round(r.t) });
+      this.emit({ t: 'raidclear', n: r.total, reward, blueprint: blueprintDrop(this.save.stats.raids)?.name ?? null, chewed: r.chewed, secs: Math.round(r.t), turrets: r.turretKills, spikes: r.spikeKills });
     }
   }
 

@@ -21,6 +21,7 @@ import { TileDwell, tileTip } from './ui/tiletip';
 import { promptKeys } from './ui/keynames';
 import { GOAL_STEPS } from './sim/ftue';
 import { RAID_THEMES } from './sim/raidtheme';
+import { raidCard } from './sim/raidreport';
 import { audioGains, shakeMul, uiScale } from './sim/settings';
 import { CROPS } from './sim/farming';
 import { drawDecorGallery } from './render/decor';
@@ -1063,8 +1064,7 @@ function boot(): void {
         ui.toast('A raider knocked a block loose', '#ff9a3c', 1.5, 'raidchew');
         break;
       case 'raidclear': {
-        const parts = Object.entries(e.reward).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `+${n} ${ITEMS[k as ItemId].name.toLowerCase()}`);
-        ui.toast(`Raid repelled in ${e.secs} s! ${e.chewed === 0 ? 'Base untouched' : `${e.chewed} block${e.chewed === 1 ? '' : 's'} knocked loose (recovered)`}. ${parts.join(', ')}`, '#7dffb0', 5, 'raid');
+        ui.showStory(raidCard(e), '#7dffb0');
         if (e.blueprint) ui.toast(`Blueprint found: ${e.blueprint} (workshop)`, '#ffcf4a', 6, 'blueprint');
         fx.burst(game.body.x, game.body.y - 1.5, '#7dffb0', 16, 5);
         saveNow();
