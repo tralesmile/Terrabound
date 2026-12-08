@@ -507,3 +507,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - Running vitest or tsc in the worktree while the e2e gate runs failed the frame-time check (2 cores). While a gate runs, write code only; run tests after it.
 - Read the clock (`date`) before deciding a background gate is stuck; polling messages feel longer than they are.
 - A taller bottom-edge HUD element collides with the hotbar, which sits only 2.2u above the edge. Guard: the speech e2e check asserts the plate ends above `ui.barBox`.
+
+## 2026-12-08 run 132
+- `Enemy` is one flat bag of per-kind fields: a new field name can collide (`dashT` was the snatcher's). Grep `enemies.ts` for the name first; `tsc` catches it, vitest does not.
+- A sim module is quick to draft in a worktree during a gate, but run `tsc` and the whole vitest suite after applying it, before starting ship.

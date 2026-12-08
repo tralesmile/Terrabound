@@ -1445,3 +1445,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more biome natives (ash and frost second natives); reduced-flash audit; blade audit; new biomes.
 
 **Known issues:** the walking frame-time check is noisy on this 2-core container: 12.4 ms (limit 12) twice, once with other tests running and once alone, 7.5 to 11.5 ms on other runs.
+
+## 2026-12-08 Scheduled run 132
+
+**Done:** The dive report now shows a bar toward the next suit upgrade, with what this dive added in green (`sim/unlockbar.ts`). Cinder skitter, a second Ash Dunes native (`sim/skitter.ts`, `render/skitterfx.ts`): rears with an amber ring, dashes past, lays burning embers; a hit while it rears stops it and killing it puts them out; 26 hostile kinds. 12 new unit tests (1476 total), 2 new e2e checks, screenshots 04b and 05w reviewed. Bundle: 239 KB gzip JS. No save change. Research topic 4, two pages read.
+
+**Next:** Frost and Rust Wastes second natives; first-visit straight into play; reduced-flash audit; blade audit; new biomes.
+
+**Known issues:** none new.

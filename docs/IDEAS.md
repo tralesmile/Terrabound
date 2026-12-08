@@ -1,5 +1,12 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-08 run 132
+
+- Done: next-upgrade bar on the dive report; Cinder skitter (an enemy that reshapes the floor under you).
+- Weakest graphics: dim halls swallow dark-bodied creatures (give each a lit detail over the dark). Weakest feel: breaking a hunting pair has no payoff. Weakest controls: no touch quick block wheel.
+- Weakest progression: the bank card at the pad does not show the same bar yet. Weakest UI: award and codex toasts stack over the upper left. Weakest performance: world-generation hitch on death (carried).
+- Idea: water poured on skitter embers should hiss them out, so buckets and streams become a tool.
+
 ## 2026-12-08 run 131
 
 - Done: hunting pairs (familiar foes that cover each other); robot talk on a named speech plate (it was one squeezed line).

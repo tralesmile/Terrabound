@@ -29,7 +29,7 @@ import { drawCoreGlow, drawThread } from './siphonfx';
 import { drawPrismGem, drawWardBeam, drawWardShell } from './tenderfx';
 import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
-import { drawEmber, drawRear } from './skitterfx';
+import { drawEmber, drawRear, drawShellGlow } from './skitterfx';
 import { SKITTER, rearShare } from '../sim/skitter';
 import { SNARE, snareShare } from '../sim/snare';
 import { drawPackMark, drawSack } from './snatcherfx';
@@ -3788,6 +3788,7 @@ export class Renderer {
           drawEmber(ctx, this.sx(m.x, shakeX), this.sy(m.y, shakeY), m, SKITTER.radius * ts, u, this.reduceFlash ? 0 : time);
           this.embersShown++;
         }
+        drawShellGlow(ctx, x, y - (d.h * ts) / 2, ts, e.dir, u);
         const share = rearShare(e);
         if (share > 0) {
           drawRear(ctx, x, y - (d.h * ts) / 2, ts, share, u);

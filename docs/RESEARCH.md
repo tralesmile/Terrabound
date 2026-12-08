@@ -3,6 +3,12 @@
 Rules: one dated entry per run, 3-6 lines, paraphrased (no long quotes), with the source URL. Merge or drop entries that were acted on or are weak. Anything worth building goes to `docs/BACKLOG.md` section P12-H (or straight into P12-A..G) and a one-line note in `docs/IDEAS.md`. Every idea must pass the Core idea guard in `CLAUDE.md`.
 
 
+## 2026-12-08 run 132 (topic 4: retention and onboarding)
+
+- CrazyGames launch metrics: play of 1+ minute counts as conversion, strong games reach 10+ minute plays and 10-15% day-1 return; players should always know what to do next. https://docs.crazygames.com/resources/basic-launch-metrics/
+- Poki onboarding: skip menus for new players, teach visually, reveal buttons gradually, support portrait. https://developers.poki.com/guide/easy-access
+- Kept: next-upgrade bar (shipped), two onboarding items in P12-H. Skipped: daily login bonuses (punishing-streak risk).
+
 ## 2026-12-08 run 131 (topic 3: reviews and complaints)
 
 - Dome Keeper review summary: top complaints are repetition, thin content and weak progression. https://vaporlens.app/app/1637320/dome_keeper.md
