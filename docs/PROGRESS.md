@@ -1462,3 +1462,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 
 **Known issues:** the lava frame-time check failed once at baseline (13.7 ms vs a 12.2 limit) and passed on three later gates (9.1 ms on the rerun): noisy on this 2-core container, test left as it is.
 
+
+## 2026-12-08 Scheduled run 134
+
+**Done:** Water pools got depth (light shafts, swaying floor weeds, shaded foamy banks). Lodestone crab, a second Rust Wastes native (`sim/lodestone.ts`, `render/lodestonefx.ts`): its ring swallows pistol bolts, bombs and the blade still work; pairs with the Lens sentry; 28 hostile kinds. A BASE HELD card after a cleared raid credits turrets and spikes (`sim/raidreport.ts`). Fixed the base power line printing over the upgrade hint. 10 new unit tests (about 1500 total), 4 new e2e checks, screenshots 17f, 05y, 34h reviewed. No save change. Research topic 6, two pages read.
+
+**Next:** hint bar fading; base robots react to the last dive; first-visit straight into play; reduced-flash audit; blade audit; new biomes.
+
+**Known issues:** none new.

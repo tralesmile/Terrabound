@@ -341,6 +341,7 @@ export class UI {
 
   /** Boss story card (two lines, never blocks play); its close box skips it. */
   storyCard: { card: StoryCard; accent: string; age: number } | null = null;
+  statusLines: number[] = [];
   /** Where the story card was drawn last frame (e2e checks), null when hidden. */
   storyRect: { x: number; y: number; w: number; h: number; rows: number } | null = null;
 
@@ -1857,12 +1858,15 @@ export class UI {
     // Right edge of the status block (bars, heal slot, depth line) for the boss bar placement.
     const statusR = Math.max(x + bw + (heals > 0 ? u * 0.5 + hs : 0), x + Math.min(depthMax, ctx.measureText(depthLine).width));
 
+    // Baselines of the status text lines drawn this frame (e2e: none may sit on another).
+    this.statusLines = [y];
     // The toast column starts below whatever HUD text is showing.
     let hudLow = y + u * 0.9;
     // Away from base: the base battery charge, so a diver sees whether the night defence is ready.
     const bg = game.isAtBase() ? null : baseGauge(game.turrets.length, game.power.charge, game.power.cap);
     if (bg) {
       const fs = Math.round(u * 0.75);
+      this.statusLines.push(hudLow + fs * 0.6);
       this.text(ctx, bg.text, x, hudLow + fs * 0.6, fs, bg.low ? '#ff9a3c' : '#8fe0a8', 'left', depthMax);
       hudLow += u * 1.1;
     }
@@ -1870,6 +1874,7 @@ export class UI {
     const nh = game.isAtBase() ? nextUpgradeHint(game.stash, game.upgrades, game.stats.raids) : null;
     if (nh) {
       const fs = Math.round(u * 0.7);
+      this.statusLines.push(hudLow + fs * 0.6);
       this.text(ctx, nh, x, hudLow + fs * 0.6, fs, '#ffd27a', 'left', depthMax);
       hudLow += u * 1.0;
     }
@@ -1878,6 +1883,7 @@ export class UI {
     this.huntShown = hunt;
     if (hunt) {
       const fs = Math.round(u * 0.7);
+      this.statusLines.push(hudLow + fs * 0.6);
       this.text(ctx, hunt, x, hudLow + fs * 0.6, fs, '#ff8ae6', 'left', depthMax);
       hudLow += u * 1.0;
     }
@@ -1925,8 +1931,11 @@ export class UI {
     if (game.isAtBase() && (game.power.solars > 0 || game.power.smelters > 0 || game.power.batteries > 0 || game.power.miners > 0 || game.power.drones > 0)) {
       const pw = game.power;
       const bat = pw.cap > 0 ? `  Batt ${Math.round((pw.charge / pw.cap) * 100)}%` : '';
-      this.text(ctx, `Power ${pw.supply.toFixed(0)}/${pw.demand.toFixed(0)}${bat}`, x, y + u * 1.3, Math.round(u * 0.85), pw.working || pw.supply > 0 ? '#7dff9a' : '#ff9a3c');
-      hudLow = Math.max(hudLow, y + u * 2.1);
+      // Stacked under whatever is already there: the next-upgrade hint used to share this spot.
+      const fs = Math.round(u * 0.85);
+      this.statusLines.push(hudLow + fs * 0.6);
+      this.text(ctx, `Power ${pw.supply.toFixed(0)}/${pw.demand.toFixed(0)}${bat}`, x, hudLow + fs * 0.6, fs, pw.working || pw.supply > 0 ? '#7dff9a' : '#ff9a3c');
+      hudLow += u * 1.2;
     }
 
     // Right-side buttons: a two-wide grid of square glyph buttons (cog first).

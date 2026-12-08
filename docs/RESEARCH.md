@@ -184,3 +184,6 @@ Two pages read. A Death of a Wish design write-up advises one clear job per enem
 ## 2026-12-08 run 133 (topic 5, story and quests)
 Two pages read. A Game Developer piece on Hades: lines are picked by what is happening in the run (such as low health), with weighting, and story takes the sting out of dying. A Core Keeper review summary: players report early confusion and progression going stale mid-game. Applied: the Hollow radios on low battery deep down and on a first new layer; next, robots that react to the last dive. Sources: https://gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death https://vaporlens.app/app/1621690/core_keeper
 
+
+## 2026-12-08 run 134 (topic 6, automation, base building and defence)
+Two pages read. A Defender's Quest design article: show what is coming and what is happening in concrete numbers, and cut busywork that is not a choice. A Dome Keeper review summary: repetition is the top complaint, and having to run home because nothing defends itself feels like work. Applied: a report card after each raid that credits turrets and spikes. Sources: https://gamedeveloper.com/design/optimizing-tower-defense-for-focus-and-thinking---defender-s-quest https://vaporlens.app/app/1637320/dome_keeper

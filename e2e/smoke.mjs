@@ -4936,6 +4936,9 @@ try {
     return out;
   });
   await page.screenshot({ path: path.join(out, '34h-raid-report.png') });
+  // With machines built, the power line, the upgrade hint and the depth line each get their own row.
+  const rows = await page.evaluate(() => window.__terrabound.ui.statusLines.slice().sort((a, b) => a - b));
+  check('base HUD status lines never print over each other', rows.length >= 2 && rows.every((v, i) => i === 0 || v - rows[i - 1] >= 10), JSON.stringify(rows));
   check('a cleared raid shows the base report card', /^BASE HELD/.test(report.title ?? '') && /turrets 2, spikes 1/.test(report.line ?? '') && !!report.rect && report.rect.x >= 0 && report.rect.x + report.rect.w <= report.w, JSON.stringify(report));
   await page.evaluate(() => {
     const { game: g, ui } = window.__terrabound;

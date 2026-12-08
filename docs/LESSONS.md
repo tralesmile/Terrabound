@@ -517,3 +517,8 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - For an art check before shipping, cut `smoke.mjs` to its server header plus the one new block and run that against a worktree build: seconds instead of a 10-minute gate.
 - `npm run ship` takes about 11 minutes here; one `sleep 560` then a short second wait avoids a pile of polls.
 
+
+## 2026-12-08 run 134
+- The power line was drawn at a fixed y and printed over the upgrade hint added later. Guard: every status line stacks on `hudLow` and records its baseline in `ui.statusLines`; an e2e check rejects rows closer than 10 px. A new HUD text line must do the same.
+- A new gallery spot hid behind the hand-placed final boss. Guard: `gallery.test.ts` rejects bottom-row spots in the boss band.
+- A quick art probe works: server header of `smoke.mjs` plus one scene block, run from `e2e/`, then delete it. Seconds instead of a gate.

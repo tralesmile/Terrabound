@@ -106,6 +106,7 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
 
+- [ ] 2026-12-08 (run 134): fade the desktop hint bar action by action once each has been used a few times; it covers the lower edge of every surface scene (screenshot review).
 - [ ] 2026-12-08 (run 133): base robots react in one line to what just happened (a death, a first boss, a new layer), on the speech plate; research on Hades says lines tied to the last run make dying feel like progress.
 - [ ] 2026-12-08 (run 132): first-ever visit drops straight into play, title screen only from the second visit (Poki onboarding guide); check the audio unlock still happens on the first tap.
 - [ ] 2026-12-08 (run 132): reveal mobile HUD buttons (map, build, detonate) as each first becomes useful, not all at once (Poki guide: introduce actions gradually).

@@ -175,3 +175,10 @@
 - Weakest feel: being chilled only shows as crystals; a colder walk-step sound would let you hear it.
 - Weakest UI: portrait play still stacks goal card and toasts over a third of the sky. Weakest controls: no controller walk-through of every menu. Weakest progression: no Mk II gear. Performance: world-generation hitch on phones.
 
+
+## 2026-12-08 run 134
+- Done: water pools got depth (light shafts, floor weeds, shaded foamy banks), Lodestone crab (a foe that changes which weapon you reach for), a raid report card.
+- Weakest graphics: underground cave back walls are one dark texture for screens on end; add rare wall set pieces per layer (pipes, ribs, dead screens).
+- Weakest gameplay feel: eaten bolts only clank; a spark burst at the lodestone core would sell it.
+- Weakest UI: the hint bar and hotbar sit over the lower fifth of surface scenes; fade the hint bar once its actions have been used.
+- Weakest controls: no controller walk-through of every menu. Weakest progression: no Mk II gear. Performance: world-generation hitch on phones.
