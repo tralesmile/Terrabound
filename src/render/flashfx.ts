@@ -15,6 +15,8 @@ export class FlashGate {
 
   /** Whether to draw the white silhouette now, given that a hit or a wind-up `want`s one. */
   lit(want: boolean, time: number): boolean {
+    // A clock that jumps backwards (another caller drawing with its own time base) must not freeze the flash on.
+    if (time < this.start) this.start = -Infinity;
     if (want && time - this.start >= FLASH.period) this.start = time;
     return time - this.start < FLASH.on;
   }

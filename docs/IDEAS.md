@@ -194,3 +194,9 @@
 - Weakest gameplay feel: eaten bolts only clank; a spark burst at the lodestone core would sell it.
 - Weakest UI: the hint bar and hotbar sit over the lower fifth of surface scenes; fade the hint bar once its actions have been used.
 - Weakest controls: no controller walk-through of every menu. Weakest progression: no Mk II gear. Performance: world-generation hitch on phones.
+
+## 2026-12-09 run 137
+- Done: spore caps (bouncy glowing cave fungus), the first Fungal Caverns slice: a new way to move through caves.
+- Weakest graphics: characters have no light-side rim, so torches do not read on the suit (P12-H).
+- Weakest feel: bounce has no squish; add a cap compress and spore puff on landing.
+- Weakest progression: no Mk II gear. Weakest controls: no controller walk-through of every menu. Performance: world-generation hitch on phones.

@@ -37,3 +37,12 @@ describe('flash limits', () => {
     expect(worstPerSecond((t) => hurtVignette(0, 0, 0.05, t) > 0.15)).toBeLessThanOrEqual(3);
   });
 });
+
+describe('flash gate clock', () => {
+  it('does not stay lit when the clock jumps backwards', () => {
+    const g = new FlashGate();
+    expect(g.lit(true, 500)).toBe(true);
+    expect(g.lit(false, 20)).toBe(false);
+    expect(g.lit(false, 21)).toBe(false);
+  });
+});

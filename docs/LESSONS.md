@@ -529,3 +529,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-09 run 136
 - The baseline gate plus a ship is about 22 minutes here, so one run realistically carries one small slice plus docs. Plan a big item (a new biome) as its own run, not as an add-on to polish.
 - A search that returns only a result list is not research; read at least one page or say so in RESEARCH.md.
+
+## 2026-12-09 run 137
+- Boss art checks failed in the gate because a test probe called `renderer.draw` with a different time base (`performance.now()`), which froze the rate-limited flash on. Guard: `FlashGate` resets when time goes backwards, with a test. Any time-gated render state must tolerate a clock that jumps.
+- A probe script in `e2e/` against the built `dist` reproduces a render question in seconds; delete it after.

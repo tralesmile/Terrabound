@@ -193,3 +193,7 @@ Two pages read. CrazyGames gameplay rules: new players land in play at once (one
 
 ## 2026-12-09 run 136 (topic 0, game feel)
 One search only; results were generic juice checklists (hit-stop, coyote time, camera easing, squash and stretch) and no page was read. Every item on them already ships (runs 81-83). Nothing new to filter; next time pick a primary source (a developer postmortem) instead of a listing. Source: https://www.manuelsanchezdev.com/blog/game-feel-principles-animated-godot
+
+## 2026-12-09 run 137 (topic 1: code-drawn pixel art and lighting)
+- Rim light (light the outermost sprite pixels on the side facing a light) and painted drop shadows under characters are the cheap depth tricks 2D pixel games lean on. https://pixel-beef.itch.io/xdasher/devlog/192949/4-things-we-did-to-add-light-and-depth-to-our-pixel-art-game
+- Survivors: rim light and contact shadows can be done in canvas with no assets. Added to BACKLOG P12-H: a light-side rim on the player and enemies near torches and glow tiles.

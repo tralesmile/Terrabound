@@ -1486,3 +1486,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Fungal Caverns as its own run (split: tile and palette, spore mechanic, native foe); hold the first discovery card; bank card next-upgrade bar; base robots react to the last dive.
 
 **Known issues:** none new.
+
+## 2026-12-09 Scheduled run 137
+
+**Done:** Baseline was red (5 boss e2e checks: the boss drawn all white). Cause: the frame-time probe draws with `performance.now()` as the clock, which put the boss flash gate's start far in the future, so it stayed lit; `FlashGate` now resets when the clock jumps back (test added). First Fungal Caverns slice: spore caps (`sim/spores.ts`, tile 87), glowing fungal cave-floor patches in layers 0-1 that bounce you on landing (no fall damage, hold down to stand). 1513 unit tests. Research topic 1, one page read (rim light, contact shadows). No save change (tile id appended).
+
+**Next:** spore-cloud hazard and light mechanic, native fungal foe, fungal music mood; light-side rim on characters (P12-H); bank card next-upgrade bar; base robots react to the last dive.
+
+**Known issues:** the spore cap has no squish or puff yet; no new e2e screenshot of a garden (only unit tests).

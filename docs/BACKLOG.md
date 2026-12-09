@@ -40,7 +40,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 - [x] (run 107, `elite.ts`: Plated, Swift, Hoarder; 1 in 16, only kinds already met, odds told on first sight) Elite variants: rare, glowing, one modifier, better drop, odds shown to the player.
 - [x] (run 119: the Warden, 1 in 60 spawn, `elite.ts`; run 128: one attack shape per biome, `wardenmove.ts`, and a trophy cup on the pad per shape beaten, `trophyfx.ts`, save v35) One optional repeatable mini-boss per biome between the 7 main bosses (cosmetic trophy).
 - [x] (run 123: Magnetic storm done, `weatherDrain` in `weather.ts`, 25% faster drain on dives; run 124: Hollow surge done, 40% faster spawns and bonus crystals at dusk, `weatherSpawn`; run 125: Solar flare done, `weatherSolar`, +50% solar at base midday; run 126: Acid rain done, 1% of days, 15% faster drain and +20% crystal drops; World events done) World events: Hollow Surge (drone wave at night), acid rain, magnetic storm (extra battery drain), solar flare; telegraphed in the HUD, never mandatory to survive by skipping a dive.
-- [ ] New biomes, one per 2-3 runs, each with its own mechanic, palette ramp, music mood, hazard and boss hint: Flooded Ruins (liquids and pressure), Fungal Caverns (spores, light, bounce), Dune Sea (sand, buried vaults, sandworm), Corrupted Zone (a "Hollow bloom" that spreads until machines clean it), Orbital Wreck (low gravity).
+- [ ] New biomes (run 137: Fungal Caverns slice 1 done, spore cap block that bounces, `spores.ts`; next slices: spore-cloud hazard and light mechanic, native foe, music mood), one per 2-3 runs, each with its own mechanic, palette ramp, music mood, hazard and boss hint: Flooded Ruins (liquids and pressure), Fungal Caverns (spores, light, bounce), Dune Sea (sand, buried vaults, sandworm), Corrupted Zone (a "Hollow bloom" that spreads until machines clean it), Orbital Wreck (low gravity).
 - [ ] "Reboot Phase" world change after a key boss (Terraria hardmode idea): new ores, enemies and events, tinted surface; opt-in with a confirmation.
 - [ ] Weapon classes: summoner drone weapons, tech (mines, turrets), thrown, shield and parry; target 30+ weapons (modifiers already exist) with a distinct feel each.
 - [ ] Gear tiers Mk II and Mk III so variety exists at every layer (Core Keeper players complain about thin weapon and armour variety).
@@ -105,6 +105,7 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 - [ ] Steam and Steam Deck page once stable (needs the owner).
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
+- [ ] (2026-12-09 run 137) Light-side rim on the player and enemies near torches and glow tiles (render-only, canvas): cheap depth with no assets.
 
 - [ ] 2026-12-09 (run 135): on a first visit, hold the biome discovery card until the first dig so the welcome and first goal are read alone (screenshot review).
 - [x] (run 135) 2026-12-08 (run 134): fade the desktop hint bar action by action once each has been used a few times; it covers the lower edge of every surface scene (screenshot review).

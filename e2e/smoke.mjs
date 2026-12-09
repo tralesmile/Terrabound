@@ -3641,7 +3641,7 @@ try {
     const holdBoss = (attack) => page.evaluate((attack) => {
       const g = window.__terrabound.game;
       clearInterval(window.__bossHold);
-      window.__bossHold = setInterval(() => { const b = g.boss; if (!b) return; b.attack = attack; b.at = attack ? -0.1 : 0; b.cd = 5; b.vx = 0; b.iframes = 0; }, 4);
+      window.__bossHold = setInterval(() => { const b = g.boss; if (!b) return; b.attack = attack; b.at = attack ? -0.1 : 0; b.cd = 5; b.vx = 0; }, 4);
     }, attack);
     const aboveHead = () => page.evaluate(() => {
       const { game, renderer } = window.__terrabound;
