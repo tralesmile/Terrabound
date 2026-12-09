@@ -1470,3 +1470,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** hint bar fading; base robots react to the last dive; first-visit straight into play; reduced-flash audit; blade audit; new biomes.
 
 **Known issues:** none new.
+
+## 2026-12-09 Scheduled run 135
+
+**Done:** A first-ever visit (no save) drops straight into play with one welcome line; the title greets returning players. Desktop and pad hint chips leave the strip as each control gets used (`HintLearn` in `ui/hintbar.ts`). Reduced-flash audit: the boss's white blink now stays at 2.5 flashes a second or fewer (`render/flashfx.ts`), cinder cone rumble pulse slowed to under 3 Hz. Enemy roster item closed with a test (28 kinds, 12+ per biome, 2+ natives each). 1506 unit tests expected after this slice (run 134: 1498), 2 new e2e checks. Bundle: about 244 KB gzip JS. No save change. Research topic 7, two pages read.
+
+**Next:** new biomes (first open P12-B item; split into slices: Fungal Caverns first); Crystal Flats surface clusters; hold the first discovery card; base robots react to the last dive.
+
+**Known issues:** none new.

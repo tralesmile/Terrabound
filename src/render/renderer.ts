@@ -44,6 +44,7 @@ import { PUFF, cloudRadius, puffSwell } from '../sim/puffer';
 import { drawEliteAura } from './elitefx';
 import { drawSquadTag } from './squadfx';
 import { squadMate } from '../sim/squad';
+import { FlashGate } from './flashfx';
 import { ELITES, pulseShare } from '../sim/elite';
 import { SPORE_LINGER, WARDEN_FORMS, type WardenForm } from '../sim/wardenmove';
 import { drawWardenMove } from './wardenfx';
@@ -226,6 +227,8 @@ export class Renderer {
   oreMarks = false;
   /** Settings: no strobing (hurt blink, enemy hit flash, boss blink) and a softer red vignette. */
   reduceFlash = false;
+  /** Rate limit on the boss's white blink (flashfx.ts). */
+  private readonly bossGate = new FlashGate();
   /** OS "reduce motion": no idle breeze in the plants. */
   reduceMotion = false;
   /** The player's body this frame (plants bend away from it). */
@@ -3082,7 +3085,7 @@ export class Renderer {
       // Rumbling: the glow swells and flickers fast as the eruption nears (the telegraph).
       const rk = rumble && Math.floor(rumble.x) === c.x && rumble.y === c.y ? rumble.k : 0;
       if (rk > 0) this.conesRumbling++;
-      const pulse = rk > 0 ? 0.5 + 0.5 * Math.sin(time * (8 + 18 * rk)) : 0.5 + 0.5 * Math.sin(time * 2.3 + c.x);
+      const pulse = rk > 0 ? 0.5 + 0.5 * Math.sin(time * (8 + 10 * rk)) : 0.5 + 0.5 * Math.sin(time * 2.3 + c.x);
       const R = ts * (2 + 2.5 * rk);
       const g = ctx.createRadialGradient(mx, my, u, mx, my, R);
       g.addColorStop(0, `rgba(255,${Math.round(140 + 60 * rk)},${Math.round(40 + 40 * rk)},${Math.min(0.95, 0.32 + 0.12 * pulse + 0.5 * rk).toFixed(3)})`);
@@ -3538,7 +3541,7 @@ export class Renderer {
     const by = this.sy(bs.y, shakeY);
     const h = d.h * ts;
     const warn = bs.attack !== null && bs.at < 0;
-    const flash = this.reduceFlash ? warn : bs.iframes > 0 || (warn && Math.floor(time * 12) % 2 === 0);
+    const flash = this.reduceFlash ? warn : this.bossGate.lit(bs.iframes > 0 || warn, time);
     const lift = !d.flying && bs.attack === 'slam' && bs.at < 0 ? Math.round(-bs.at * 10) : 0;
     const reach = bs.attack === 'charge' && bs.at >= 0 ? 8 : 0;
     const tv = { sx: (x: number) => this.sx(x, shakeX), sy: (y: number) => this.sy(y, shakeY), ts, u };

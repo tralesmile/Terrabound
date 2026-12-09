@@ -522,3 +522,6 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - The power line was drawn at a fixed y and printed over the upgrade hint added later. Guard: every status line stacks on `hudLow` and records its baseline in `ui.statusLines`; an e2e check rejects rows closer than 10 px. A new HUD text line must do the same.
 - A new gallery spot hid behind the hand-placed final boss. Guard: `gallery.test.ts` rejects bottom-row spots in the boss band.
 - A quick art probe works: server header of `smoke.mjs` plus one scene block, run from `e2e/`, then delete it. Seconds instead of a gate.
+
+## 2026-12-09 run 135
+- A new e2e check with a 1 s wait was placed while the test still held the mouse to dig, so the first goal finished early and two later checks failed (it passed once by timing luck). Guard: add new steps after `mouse.up()`, never inside another check's held-input window.

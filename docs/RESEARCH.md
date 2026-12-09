@@ -187,3 +187,6 @@ Two pages read. A Game Developer piece on Hades: lines are picked by what is hap
 
 ## 2026-12-08 run 134 (topic 6, automation, base building and defence)
 Two pages read. A Defender's Quest design article: show what is coming and what is happening in concrete numbers, and cut busywork that is not a choice. A Dome Keeper review summary: repetition is the top complaint, and having to run home because nothing defends itself feels like work. Applied: a report card after each raid that credits turrets and spikes. Sources: https://gamedeveloper.com/design/optimizing-tower-defense-for-focus-and-thinking---defender-s-quest https://vaporlens.app/app/1637320/dome_keeper
+
+## 2026-12-09 run 135 (topic 7, platform rules and accessibility)
+Two pages read. CrazyGames gameplay rules: new players land in play at once (one click at most), and text must read in an 800x450 frame. Xbox XAG 118: no more than three flashes a second over about a fifth of the screen or more; watch saturated red. Applied: first visit skips the title, boss blink rate limit. The small-frame pass is already queued in P12-H. Sources: https://docs.crazygames.com/requirements/gameplay/ https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118

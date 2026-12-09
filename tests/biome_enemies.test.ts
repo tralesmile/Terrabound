@@ -19,6 +19,15 @@ describe('biome enemies', () => {
     expect(spawnableKinds(0, B.ASH, true).sort()).toEqual(['ember', 'flyer']);
   });
 
+  it('the roster is about thirty strong, with at least five kinds and two natives in every biome', () => {
+    expect(Object.keys(ENEMIES).length).toBeGreaterThanOrEqual(28);
+    for (const b of Object.values(B)) {
+      const kinds = spawnableKinds(50, b);
+      expect(kinds.length).toBeGreaterThanOrEqual(5);
+      expect(kinds.filter((k) => ENEMIES[k].biome === b).length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it('spawning in a biome produces its enemy and never inside walls', () => {
     const g = new Game(defaultSave());
     const w = g.world;

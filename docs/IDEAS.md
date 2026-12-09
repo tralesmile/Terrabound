@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-09 run 135
+
+- Done: first visit starts in play; control hints leave as you use them; boss blink held under three flashes a second.
+- Weakest graphics: Crystal Flats surface is still a bare flat slab (add waist-high glowing clusters). Weakest feel: breaking a hunting pair has no payoff. Weakest controls: every touch button shows at once.
+- Weakest progression: the bank card has no next-upgrade bar. Weakest UI: a first visit stacks goal, discovery and welcome cards (hold the discovery card until the first dig). Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-12-08 run 132
 
 - Done: next-upgrade bar on the dive report; Cinder skitter (an enemy that reshapes the floor under you).
