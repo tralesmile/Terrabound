@@ -2887,7 +2887,7 @@ try {
         if (w.get(x, y) === 87 && w.get(x, y - 1) === 0 && w.get(x, y - 2) === 0 && w.get(x, y - 3) === 0 && y > w.surface[x] + 30) { cap = { x, y }; break; }
     if (!cap) return { cap };
     const home = { x: g.body.x, y: g.body.y };
-    g.body.x = cap.x - 6 + 0.5;
+    g.body.x = cap.x - 12 + 0.5;
     g.body.y = cap.y - 1;
     g.body.vx = g.body.vy = 0;
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -2901,11 +2901,14 @@ try {
       return L.levels[j * L.w + i];
     };
     const lit = lv();
-    w.set(cap.x, cap.y, 1);
+    // Swap every cap nearby for rust (gardens are patches, so neighbours light the spot too), then put them back.
+    const near = [];
+    for (let yy = cap.y - 8; yy <= cap.y + 8; yy++) for (let xx = cap.x - 10; xx <= cap.x + 10; xx++) if (w.get(xx, yy) === 87) near.push([xx, yy]);
+    for (const [xx, yy] of near) w.set(xx, yy, 1);
     await frame();
     await frame();
     const unlit = lv();
-    w.set(cap.x, cap.y, 87);
+    for (const [xx, yy] of near) w.set(xx, yy, 87);
     await frame();
     await frame();
     window.__gardenHome = home;
