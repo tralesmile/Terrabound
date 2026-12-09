@@ -34,7 +34,7 @@ interface Look {
   speckCount?: number;
   /** Bright pixel on each speck (ore glint). */
   glint?: string;
-  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms';
+  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills';
   /** Built-metal frame on exposed sides: bright band, inner shadow line, a bolt in each exposed corner. */
   trim?: Trim;
 }
@@ -74,7 +74,7 @@ const LOOK: Record<number, Look> = {
   [T.ICE]: { base: '#8fc4e0', light: '#e6f6ff', dark: '#5a8cb0', speck: '#ffffff', speckCount: 3, glint: '#ffffff', detail: 'cracks' },
   [T.AQUARIUM]: { base: '#1c6a9a', light: '#6ac8f0', dark: '#0f3f66', detail: 'tank', trim: { hi: '#c8eaff', lo: '#0a2a44', bolt: '#9ad8ff' } },
   [T.OBSIDIAN]: { base: '#1a1030', light: '#6a4aa8', dark: '#0a0618', speck: '#b89aff', speckCount: 3, glint: '#ffffff', detail: 'facets' },
-  [T.SPORE]: { base: '#2a6a5a', light: '#5ae8b8', dark: '#143a34', speck: '#e8fff0', speckCount: 5, glint: '#ffffff', detail: 'ripples' },
+  [T.SPORE]: { base: '#2a6a5a', light: '#5ae8b8', dark: '#143a34', speck: '#e8fff0', speckCount: 2, glint: '#ffffff', detail: 'gills' },
   [T.CHARGE]: { base: '#6a2a1a', light: '#ff8a4a', dark: '#2a0e08', speck: '#ffd23a', speckCount: 2, detail: 'hazard' },
   [T.GRAVEL]: { base: '#7a756c', light: '#a8a296', dark: '#55514a', speck: '#cfc8b8', speckCount: 10, detail: 'ripples' },
   [T.TILLED]: { base: '#3f2f22', light: '#5e4a34', dark: '#281d14', detail: 'furrows' },
@@ -104,6 +104,24 @@ export function prismMarks(v: number): readonly (readonly [number, number, numbe
     [[4, 9, 1, 'hi'], [4, 10, 2, 'mid'], [5, 11, 2, 'mid'], [4, 11, 1, 'hi'], [6, 12, 1, 'mid'], [5, 12, 1, 'lo'], [6, 13, 2, 'lo']],
   ] as const;
   return kinds[((v % kinds.length) + kinds.length) % kinds.length];
+}
+
+/**
+ * Spore cap marks: a rounded cap (lit crown, dark rim at row 6) over a stem of vertical gills, so the
+ * block reads as a mushroom, not a circuit board. Variants shift the gill phase. [x, y, shade].
+ */
+export function gillMarks(v: number): [number, number, 'hi' | 'mid' | 'lo'][] {
+  const out: [number, number, 'hi' | 'mid' | 'lo'][] = [];
+  // Round the cap's top corners into the dark, then a bright crown line and a lit upper band.
+  for (const [x, y] of [[0, 0], [1, 0], [2, 0], [0, 1], [15, 0], [14, 0], [13, 0], [15, 1]]) out.push([x, y, 'lo']);
+  for (let x = 3; x < 13; x++) out.push([x, 0, 'hi']);
+  for (let x = 2; x < 14; x++) out.push([x, 1, (x + v) % 5 === 0 ? 'mid' : 'hi']);
+  for (let x = 1; x < 15; x++) out.push([x, 2, (x + v) % 4 === 0 ? 'hi' : 'mid']);
+  for (let x = 0; x < 16; x++) out.push([x, 6, 'lo']);
+  // Gills: thin dark lines every 4 px under the rim, fading out down the stem.
+  for (let y = 7; y < 16; y++)
+    for (let x = (v % 4); x < 16; x += 4) if (y < 13 || (x + y) % 2 === 0) out.push([x, y, 'lo']);
+  return out;
 }
 
 /** Base texture of one tile variant as TS*TS colours (null = transparent). Pure apart from hash2. */
@@ -236,6 +254,9 @@ export function tileTexture(id: number, v: number): (string | null)[] {
     }
     case 'ripples':
       for (let y = 3; y < TS; y += 5) for (let x = 0; x < TS; x++) if (hash2(x >> 2, y, v + 81) > 0.35) put(x, y + ((x >> 3) & 1), look.light);
+      break;
+    case 'gills':
+      for (const [x, y, c] of gillMarks(v)) put(x, y, c === 'hi' ? look.light : c === 'lo' ? look.dark : look.base);
       break;
     case 'prisms':
       // Each variant is its own piece of ground: a leaning shard, a short seam, or plain grain.

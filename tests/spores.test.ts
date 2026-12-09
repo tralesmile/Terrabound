@@ -107,3 +107,19 @@ describe('spore cap glow', () => {
     expect(levelAt(g, 11, 4)).toBe(0);
   });
 });
+
+describe('spore cap look', () => {
+  it('draws a lit crown over a dark rim and striped gills, inside the tile', async () => {
+    const { gillMarks, tileTexture, TS } = await import('../src/render/sprites');
+    for (let v = 0; v < 4; v++) {
+      const m = gillMarks(v);
+      expect(m.every(([x, y]) => x >= 0 && y >= 0 && x < TS && y < TS)).toBe(true);
+      expect(m.filter(([, y, c]) => y === 0 && c === 'hi').length).toBeGreaterThanOrEqual(8);
+      expect(m.filter(([, y, c]) => y === 6 && c === 'lo').length).toBe(TS);
+      // Gills: several dark vertical stripes in the stem.
+      expect(m.filter(([, y, c]) => y === 10 && c === 'lo').length).toBeGreaterThanOrEqual(4);
+    }
+    const px = tileTexture(T.SPORE, 0);
+    expect(px[0 * TS + 7]).not.toBe(px[6 * TS + 7]);
+  });
+});
