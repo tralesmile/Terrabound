@@ -205,3 +205,8 @@ One search only; results were generic juice checklists (hit-stop, coyote time, c
 - Core Keeper review analysis: top risk is weak early guidance (no tutorial), plus controller bugs, uneven classes and grindy repetitive progression; charm and cozy building are the draw. https://vaporlens.app/app/1621690/core_keeper/stats/analysis
 - Dome Keeper (rechecked): repetitive and tedious mining after a few hours, few unlocks, little tutorial. https://vaporlens.app/app/1637320/dome_keeper
 - Kept: make each cave pocket feel different (spore gardens now glow; P12-H item on biome-specific dig textures). Already covered: hint bar, unlock bar.
+
+## 2026-12-10 run 140 (topic 4: retention, onboarding, ethical monetization)
+- Apple's onboarding guide: start play at once, teach in short pieces at the moment a mechanic matters, defer non-essentials, keep a replayable how-to-play, greet returning players with something that serves the main goal. https://developer.apple.com/app-store/onboarding-for-games/
+- Unity on rewarded ads: keep them opt-in and in-app, tied to progress the player already wants, never blocking play. https://unity.com/blog/rewarded-ads-how-value-exchange-shapes-mobile-monetization
+- Kept: new hazards are taught by the HUD chip when they first bite (spore haze reuses the breath chip with a SPORES label). Backlog: a welcome-back line about what base drones did while you were away (no streaks); how-to-play page stays queued. Dropped: daily login rewards (streak pressure).

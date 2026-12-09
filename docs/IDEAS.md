@@ -211,3 +211,9 @@
 - Done: spore cap squish, wider flatten, pale green puff on bounce (was a teal pad spark).
 - Idea: boss punish-window glow after a missed slam (readability, P12-H).
 - Weakest feel: the spore bounce has no sound of its own; a soft "bloop" would sell it. Weakest graphics: characters have no light-side rim (P12-H).
+
+## 2026-12-10 run 140
+- Done: spore haze over ripe gardens (half of them): a green mist that makes you hold your breath, so bouncing through beats lingering, and the battery clock bites.
+- Idea: a native fungal foe that drifts inside the haze and is only safe to fight from above it (fits the bounce caps).
+- Weakest graphics: the haze reads best over wide gardens; lone caps give a small puff the suit hides. Weakest feel: no cough or hiss when the breath runs out in spores.
+- Weakest progression: no Mk II gear. Weakest controls: no controller walk-through of every menu. Performance: full vitest takes 6.5 min on this container.

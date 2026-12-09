@@ -2921,6 +2921,38 @@ try {
     const h = window.__gardenHome;
     if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
   });
+  // Spore haze: stand in a ripe garden; the helmet holds its breath, then the scrubbers drain battery (screenshot 20e).
+  const haze = await page.evaluate(async () => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const w = g.world;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const home = { x: g.body.x, y: g.body.y };
+    let cap = null;
+    let tried = 0;
+    for (let y = 0; y < w.h && !cap && tried < 40; y++)
+      for (let x = 20; x < w.w - 20 && tried < 40; x++) {
+        if (w.get(x, y) !== 87 || y < w.surface[x] + 30 || [1, 2, 3].some((k) => w.get(x, y - k) !== 0)) continue;
+        tried++;
+        Object.assign(g.body, { x: x + 0.5, y, vx: 0, vy: 0 });
+        await frame();
+        if (g.inHaze) { cap = { x, y }; break; }
+      }
+    if (!cap) { Object.assign(g.body, { x: home.x, y: home.y, vx: 0, vy: 0 }); return { cap, tried }; }
+    g.enemies = [];
+    await new Promise((r) => setTimeout(r, 900));
+    const early = t.ui.breathChip?.label ?? null;
+    await new Promise((r) => setTimeout(r, 3000));
+    g.enemies = [];
+    window.__hazeHome = home;
+    return { cap, tried, early, inHaze: g.inHaze, on: g.scrubbersOn, label: t.ui.breathChip?.label ?? null, drawn: t.renderer.hazesDrawn };
+  });
+  await page.screenshot({ path: path.join(out, '20e-spore-haze.png') });
+  check('a ripe spore garden hangs a haze: the helmet holds its breath, then the scrubbers drain battery', !!haze.cap && haze.drawn > 0 && /^SPORES/.test(haze.early ?? '') && haze.on && /SCRUBBERS/.test(haze.label ?? ''), JSON.stringify(haze));
+  await page.evaluate(() => {
+    const h = window.__hazeHome;
+    if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+  });
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;

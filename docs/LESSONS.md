@@ -537,3 +537,8 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-09 run 139
 - `npm run check` and `npm run ship` test the working tree, not the commit: two gates went red because I edited a test file while vitest was loading it. Guard: during a gate, write new code only in the scratchpad (or a worktree) and copy it in after the gate ends.
 - An e2e light probe right after teleporting reads the old camera region; wait ~700 ms for the camera to settle before reading `renderer.light`.
+
+## 2026-12-10 run 140
+- The repo clone started on a detached HEAD with no local `dev`; `git checkout dev` failed. Use `git fetch origin && git checkout -B dev origin/dev`.
+- Drafting the new module, test and render file in the scratchpad during the baseline gate, then copying in, kept the gate clean and saved most of a gate's wait.
+- Full vitest alone takes about 6.5 minutes here: run only the touched test files while iterating, and leave the full run to `npm run ship`.

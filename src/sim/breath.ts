@@ -34,9 +34,11 @@ export function scrubbing(spent: number, under: boolean): boolean {
 }
 
 /** HUD chip text: the breath left, then what the scrubbers cost per second. */
-export function breathLabel(spent: number, drainMul: number): string {
+export function breathLabel(spent: number, drainMul: number, spores = false): string {
   const left = BREATH.hold - spent;
-  return left > 0 ? `HOLDING BREATH ${Math.ceil(left)}s` : `SCRUBBERS ON  BAT -${(BREATH.drain * drainMul).toFixed(1)}/s`;
+  const cost = `BAT -${(BREATH.drain * drainMul).toFixed(1)}/s`;
+  if (spores) return left > 0 ? `SPORES! HOLD BREATH ${Math.ceil(left)}s` : `SPORES  SCRUBBERS ${cost}`;
+  return left > 0 ? `HOLDING BREATH ${Math.ceil(left)}s` : `SCRUBBERS ON  ${cost}`;
 }
 
 /**

@@ -46,3 +46,36 @@ export function placeSpores(world: World, seed: number): number {
   }
   return n;
 }
+
+/**
+ * Spore haze (Fungal Caverns slice 3). Ripe gardens (about half of them, seeded per patch) hang a low
+ * mist over their caps. A helmet in the mist holds its breath, then the scrubbers draw battery, the same
+ * rule as under water (breath.ts), so lingering in a garden costs dive time and a bounce clears it.
+ */
+export const HAZE = {
+  /** The mist rises this many rows above a ripe cap. */
+  rise: 3,
+  /** Share of gardens that are ripe (hash at or above this). */
+  ripeCut: 0.5,
+};
+
+/** True when the spore cap at (x, y) belongs to a ripe garden. Uses the same 5x6 patch cells as placement. */
+export function ripeCap(x: number, y: number, seed: number): boolean {
+  return hash2(Math.floor(x / 5), Math.floor((y - 1) / 6), seed + 97) >= HAZE.ripeCut;
+}
+
+/** The ripe cap under open air within `HAZE.rise` rows below the point, as its tile y, or -1. */
+function hazeCapBelow(world: World, tx: number, y: number): number {
+  const ty = Math.floor(y);
+  for (let yy = ty; yy <= ty + HAZE.rise; yy++) {
+    const t = world.get(tx, yy);
+    if (t === T.SPORE) return ripeCap(tx, yy, world.seed) ? yy : -1;
+    if (t !== T.AIR) return -1;
+  }
+  return -1;
+}
+
+/** True when a point (the helmet) is inside the spore haze of a ripe garden. */
+export function inHaze(world: World, x: number, y: number): boolean {
+  return hazeCapBelow(world, Math.floor(x), y) >= 0;
+}

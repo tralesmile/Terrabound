@@ -106,7 +106,7 @@ import { BASE_HALF, BASE_KEEP, BASE_ROWS, captureBase, captureWalls, isBuilt, st
 import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
-import { bounceSpeed, sporeUnder } from './spores';
+import { bounceSpeed, inHaze as hazeAt, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
 
 export const GRAVITY = 42;
@@ -523,6 +523,8 @@ export class Game {
   inLiquid = 0;
   /** The helmet itself is under a liquid surface. */
   headUnder = false;
+  /** Helmet inside a ripe spore garden's haze (spores.ts): it counts as under for the breath rule. */
+  inHaze = false;
   /** Seconds of held breath spent (breath.ts). */
   breathSpent = 0;
   /** The suit scrubbers are drawing extra battery right now. */
@@ -1267,6 +1269,7 @@ export class Game {
     this.inGas = false;
     this.breathSpent = 0;
     this.headUnder = false;
+    this.inHaze = false;
     this.scrubbersOn = false;
     this.debrisCd = 5;
     this.gasTick = 0;
@@ -1968,6 +1971,7 @@ export class Game {
     const wasLiquid = this.inLiquid;
     this.inLiquid = isLiquid(swimT) && covered ? swimT : 0;
     this.headUnder = this.inLiquid !== 0 && this.submergedAt(b.x, b.y - BODY_H + 0.3);
+    this.inHaze = !this.headUnder && hazeAt(this.world, b.x, b.y - BODY_H + 0.3);
     this.stepScrubbers(dt);
     // Falling lava (Ash Dunes lavafalls) burns like the magma it pours into.
     this.fallBurn = Math.max(0, this.fallBurn - dt);
@@ -2296,7 +2300,7 @@ export class Game {
 
   /** Held breath, then scrubbers that run off the battery (breath.ts). A sealed vehicle breathes free. */
   private stepScrubbers(dt: number): void {
-    const under = this.headUnder && !this.riding;
+    const under = (this.headUnder || this.inHaze) && !this.riding;
     this.breathSpent = stepBreath(this.breathSpent, under, dt);
     const on = scrubbing(this.breathSpent, under) && !this.isAtBase();
     if (on && !this.scrubbersOn) this.emit({ t: 'scrubbers' });

@@ -126,6 +126,8 @@ import { isOpen } from '../sim/opening';
 import { EYE_DARK, drawAimLine, drawBurrowMound, drawEyeGlow, drawFuseRing, drawDaze, drawDropWarning, drawLandingMark, drawChargeLane, floorUnder, fuseFlash } from './foefx';
 import { glintColor, glintPhase, glintsAt, tracked } from './glint';
 import { TRACE, traceAt, traceLight, tracePulse, traceStyle, type Trace } from './walltrace';
+import { drawHaze } from './hazefx';
+import { HAZE, ripeCap } from '../sim/spores';
 import { AIR_COST, DARK_MAX, LEVEL_CAP, SKY_LEVEL, brightness, computeLight, frameSources, levelAt, sporeGlow, type LightGrid } from './lightmap';
 import { drawGlyph, hasGlyph } from './glyphs';
 import { ropePoints, ropeSag, twangAmp } from './ropefx';
@@ -514,6 +516,7 @@ export class Renderer {
     this.drawLavafalls(ctx, world, x0, y0, x1, y1, shakeX, shakeY, time);
     this.drawBoings(ctx, game, shakeX, shakeY, Math.min(0.1, Math.max(0, time - this.boingClock)));
     this.boingClock = time;
+    this.drawHazes(ctx, world, x0, y0, x1, y1, shakeX, shakeY, time);
     this.drawCones(ctx, world, x0, y0, x1, y1, shakeX, shakeY, time, game.rumbleState());
     this.drawBeams(ctx, game, shakeX, shakeY, time);
     this.drawBayCharge(ctx, game, shakeX, shakeY, time);
@@ -2183,6 +2186,22 @@ export class Renderer {
     this.boings = this.boings.filter((b) => b.x !== x || b.y !== y).slice(-7);
     this.boings.push({ x, y, t: 0 });
     this.padsBoinged++;
+  }
+
+  /** Haze columns drawn last frame (e2e reads it). */
+  hazesDrawn = 0;
+
+  /** Spore haze over every ripe, open cap in view (sim/spores.ts `ripeCap`, render/hazefx.ts). */
+  private drawHazes(ctx: CanvasRenderingContext2D, world: Game['world'], x0: number, y0: number, x1: number, y1: number, shakeX: number, shakeY: number, time: number): void {
+    const ts = TS * this.scale;
+    this.hazesDrawn = 0;
+    for (let y = Math.max(1, y0); y <= Math.min(world.h - 1, y1 + HAZE.rise); y++) {
+      for (let x = Math.max(0, x0); x <= Math.min(world.w - 1, x1); x++) {
+        if (world.tiles[y * world.w + x] !== T.SPORE || world.get(x, y - 1) !== T.AIR || !ripeCap(x, y, world.seed)) continue;
+        drawHaze(ctx, this.sx(x, shakeX), this.sy(y, shakeY), ts, time, x * 7 + y, this.reduceMotion);
+        this.hazesDrawn++;
+      }
+    }
   }
 
   private drawBoings(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, dt: number): void {

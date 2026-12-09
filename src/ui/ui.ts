@@ -1910,8 +1910,8 @@ export class UI {
 
     // Under water: held breath counts down, then the scrubbers' battery cost shows (breath.ts).
     this.breathChip = null;
-    if (game.headUnder && !game.riding && !game.isAtBase()) {
-      const label = breathLabel(game.breathSpent, game.gear.drainMul);
+    if ((game.headUnder || game.inHaze) && !game.riding && !game.isAtBase()) {
+      const label = breathLabel(game.breathSpent, game.gear.drainMul, game.inHaze);
       const fs = Math.round(u * 0.75);
       ctx.font = `bold ${fs}px ui-monospace, Menlo, Consolas, monospace`;
       const tw = ctx.measureText(label).width + u * 0.8;

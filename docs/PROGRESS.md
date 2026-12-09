@@ -1510,3 +1510,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** spore-cloud hazard, native fungal foe, fungal music mood; per-biome dig sound and chip colour (P12-H); bank card next-upgrade bar.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container.
+
+## 2026-12-10 Scheduled run 140
+
+**Done:** Baseline green. Fungal Caverns slice 3: spore haze (`inHaze`, `ripeCap` in `sim/spores.ts`, `render/hazefx.ts`). About half the gardens are ripe and hang a pale green mist 3 rows over their caps; a helmet in it follows the breath rule (3 s held, then scrubbers drain 1.2 battery/s), and the HUD chip reads SPORES. 4 new unit tests (1518 total), 1 new e2e check, screenshot 20e reviewed. No save change. Research topic 4, two pages read.
+
+**Next:** native fungal foe, fungal music mood; welcome-back drone line (P12-H); per-biome dig sound and chip colour; bank card next-upgrade bar.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container.
