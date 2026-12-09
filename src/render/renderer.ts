@@ -126,7 +126,7 @@ import { isOpen } from '../sim/opening';
 import { EYE_DARK, drawAimLine, drawBurrowMound, drawEyeGlow, drawFuseRing, drawDaze, drawDropWarning, drawLandingMark, drawChargeLane, floorUnder, fuseFlash } from './foefx';
 import { glintColor, glintPhase, glintsAt, tracked } from './glint';
 import { TRACE, traceAt, traceLight, tracePulse, traceStyle, type Trace } from './walltrace';
-import { AIR_COST, DARK_MAX, LEVEL_CAP, SKY_LEVEL, brightness, computeLight, frameSources, levelAt, type LightGrid } from './lightmap';
+import { AIR_COST, DARK_MAX, LEVEL_CAP, SKY_LEVEL, brightness, computeLight, frameSources, levelAt, sporeGlow, type LightGrid } from './lightmap';
 import { drawGlyph, hasGlyph } from './glyphs';
 import { ropePoints, ropeSag, twangAmp } from './ropefx';
 import { ZIP_LIFT, drawAnchor, drawCable, drawMast, drawTrolley, drawZipPrompt } from './zipfx';
@@ -4049,6 +4049,7 @@ export class Renderer {
           else if (tt === T.AIR && this.fallCells.has(yy * world.w + xx)) sources.push({ x: xx, y: yy, level: 24 });
           else if (tt === T.CRYSTAL && !world.isSolid(xx, yy - 1) || tt === T.CRYSTAL && !world.isSolid(xx, yy + 1)) sources.push({ x: xx, y: yy, level: 18 });
           else if (tt === T.PLANT && yy > world.surface[xx] + 1) sources.push({ x: xx, y: yy, level: 14 });
+          else if (tt === T.SPORE && sporeGlow(world, xx, yy) > 0) sources.push({ x: xx, y: yy, level: sporeGlow(world, xx, yy) });
         }
       }
       this.light = computeLight(world, x0, y0, lw, lh, sources, skyLevel);

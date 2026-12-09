@@ -2876,6 +2876,48 @@ try {
   await page.screenshot({ path: path.join(out, '20c-spore-bounce.png') });
   const sporeBoinged = await page.evaluate(() => window.__terrabound.renderer.padsBoinged - window.__boing0);
   check('landing on a spore cap bounces the player and squishes the cap', sporeBoinged > 0, JSON.stringify({ sporeAt, sporeBoinged }));
+  // Spore garden in a dark cave: the caps light their pocket (screenshot 20d).
+  const garden = await page.evaluate(async () => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const w = g.world;
+    let cap = null;
+    for (let y = 0; y < w.h && !cap; y++)
+      for (let x = 20; x < w.w - 20; x++)
+        if (w.get(x, y) === 87 && w.get(x, y - 1) === 0 && w.get(x, y - 2) === 0 && w.get(x, y - 3) === 0 && y > w.surface[x] + 30) { cap = { x, y }; break; }
+    if (!cap) return { cap };
+    const home = { x: g.body.x, y: g.body.y };
+    g.body.x = cap.x - 6 + 0.5;
+    g.body.y = cap.y - 1;
+    g.body.vx = g.body.vy = 0;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // Let the camera settle on the garden before reading the light grid.
+    await new Promise((r) => setTimeout(r, 700));
+    await frame();
+    const lv = () => {
+      const L = t.renderer.light;
+      const i = cap.x - L.x0;
+      const j = cap.y - 2 - L.y0;
+      return L.levels[j * L.w + i];
+    };
+    const lit = lv();
+    w.set(cap.x, cap.y, 1);
+    await frame();
+    await frame();
+    const unlit = lv();
+    w.set(cap.x, cap.y, 87);
+    await frame();
+    await frame();
+    window.__gardenHome = home;
+    return { cap, lit, unlit };
+  });
+  await page.waitForTimeout(80);
+  await page.screenshot({ path: path.join(out, '20d-spore-garden.png') });
+  check('a spore garden glows: a cap lights the cave above it', !!garden.cap && garden.lit > garden.unlit, JSON.stringify(garden));
+  await page.evaluate(() => {
+    const h = window.__gardenHome;
+    if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+  });
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;

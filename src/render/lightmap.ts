@@ -43,6 +43,14 @@ export const CORE = 8;
 /** Torch: full bright within ~2 tiles, fades out at ~10; the sim's spawn-safe zone (light > 0.3, < 4.9 tiles) is clearly lit. */
 export const TORCH_LEVEL = 40;
 
+/** A spore cap's glow: a soft teal pool a few tiles across, brighter than a crystal, well under a torch. */
+export const SPORE_GLOW = 24;
+
+/** Glow level of a spore cap at (x, y): lit only where its top is open, so buried caps stay dark. */
+export function sporeGlow(world: LightWorld, x: number, y: number): number {
+  return TILES[world.get(x, y - 1)]?.solid ? 0 : SPORE_GLOW;
+}
+
 /** Level for a light that should fade out after `radius` open tiles. */
 export function levelForRadius(radius: number): number {
   return Math.max(0, Math.min(LEVEL_CAP, Math.round(radius * AIR_COST)));

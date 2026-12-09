@@ -449,7 +449,14 @@ export class Sfx {
         break;
       case 'pad':
         // Spring boing: a fast rising sweep with a wobbly tail.
-        if (this.ok('pad', 120)) {
+        if (e.spore) {
+          // A spore cap is soft: a low rubbery bloop and a breathy puff, not a metal spring.
+          if (this.ok('pad', 120)) {
+            this.tone(110, 0.2, 'sine', 0.14, 330);
+            this.tone(330, 0.14, 'sine', 0.05, 220, 0.06);
+            this.noise(0.12, 0.05, 0.04);
+          }
+        } else if (this.ok('pad', 120)) {
           this.tone(180, 0.22, 'triangle', 0.14, 900);
           this.tone(520, 0.16, 'sine', 0.06, 360, 0.08);
         }

@@ -279,7 +279,7 @@ export type GameEvent =
   /** A mid-air jump at the feet (x, y); `by` is the gear that gave it (spring boots, feather charm). */
   | { t: 'airjump'; x: number; y: number; by: GearId | null }
   | { t: 'walljump'; x: number; y: number; side: number }
-  | { t: 'pad'; x: number; y: number }
+  | { t: 'pad'; x: number; y: number; spore?: true }
   | { t: 'step' }
   | { t: 'land'; speed: number }
   | { t: 'lowbattery' }
@@ -2075,7 +2075,7 @@ export class Game {
         b.onGround = false;
         this.padLaunch = true;
         this.coyote = 0;
-        this.emit({ t: 'pad', x: Math.floor(b.x), y: Math.floor(b.y + 0.02) });
+        this.emit({ t: 'pad', x: Math.floor(b.x), y: Math.floor(b.y + 0.02), spore: true });
       } else {
         // The landing after a pad launch is cushioned (the pad's own drop is the point, not a trap).
         if (impact > FALL_SAFE && !vst?.soft && !this.padLaunch) this.hurt((impact - FALL_SAFE) * 6);

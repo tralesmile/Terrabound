@@ -86,3 +86,24 @@ describe('spore bounce in play', () => {
     expect(g.body.onGround).toBe(true);
   });
 });
+
+describe('spore cap glow', () => {
+  it('an open cap lights its garden in the dark, dimmer than a torch; a buried cap stays dark', async () => {
+    const { SPORE_GLOW, TORCH_LEVEL, computeLight, levelAt, sporeGlow } = await import('../src/render/lightmap');
+    const W = 20;
+    const H = 12;
+    const tiles = new Array(W * H).fill(T.RUST);
+    // A dark cave pocket (rows 4-7) with two caps on its floor; one cap buried under rock.
+    for (let y = 4; y < 8; y++) for (let x = 2; x < 12; x++) tiles[y * W + x] = T.AIR;
+    tiles[8 * W + 6] = T.SPORE;
+    tiles[10 * W + 16] = T.SPORE;
+    const world = { w: W, h: H, surface: new Array(W).fill(0), get: (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? T.RUST : tiles[y * W + x]) };
+    expect(sporeGlow(world, 6, 8)).toBe(SPORE_GLOW);
+    expect(sporeGlow(world, 16, 10)).toBe(0);
+    expect(SPORE_GLOW).toBeLessThan(TORCH_LEVEL);
+    const g = computeLight(world, 0, 0, W, H, [{ x: 6, y: 8, level: sporeGlow(world, 6, 8) }], 0);
+    expect(levelAt(g, 6, 7)).toBeGreaterThan(0);
+    expect(levelAt(g, 6, 5)).toBeGreaterThan(0);
+    expect(levelAt(g, 11, 4)).toBe(0);
+  });
+});
