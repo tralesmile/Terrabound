@@ -277,6 +277,8 @@ export const T = {
   PLATE: 85,
   /** Zipline anchor (zipline.ts): two with a clear run between them string a rideable cable. */
   ZIP: 86,
+  /** Spore cap (spores.ts): a glowing fungal block in cave gardens; landing on it bounces you, no fall damage. */
+  SPORE: 87,
 } as const;
 
 export interface TileDef {
@@ -394,6 +396,7 @@ export const TILES: TileDef[] = [
   { name: 'Blast charge', hardness: 0.3, solid: true, drop: 'charge' },
   { name: 'Pressure plate', hardness: 0.3, solid: false, drop: 'pressure_plate', minable: true },
   { name: 'Zipline anchor', hardness: 0.4, solid: false, drop: 'zipline', minable: true },
+  { name: 'Spore cap', hardness: 0.3, solid: true, drop: 'biomass', glow: true },
 ];
 
 export interface ItemDef {

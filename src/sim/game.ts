@@ -106,6 +106,7 @@ import { BASE_HALF, BASE_KEEP, BASE_ROWS, captureBase, captureWalls, isBuilt, st
 import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
+import { bounceSpeed, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
 
 export const GRAVITY = 42;
@@ -2068,9 +2069,18 @@ export class Game {
     if (this.garageOpen && (!this.reachable(this.garageOpen.x, this.garageOpen.y) || this.world.get(this.garageOpen.x, this.garageOpen.y) !== T.GARAGE)) this.garageOpen = null;
     if (b.onGround && !this.wasGround) {
       this.emit({ t: 'land', speed: impact });
-      // The landing after a pad launch is cushioned (the pad's own drop is the point, not a trap).
-      if (impact > FALL_SAFE && !vst?.soft && !this.padLaunch) this.hurt((impact - FALL_SAFE) * 6);
-      this.padLaunch = false;
+      const bounce = !c.down && !this.riding && !vst && sporeUnder(this.world, b.x, b.y, HALF_W) ? bounceSpeed(impact) : 0;
+      if (bounce > 0) {
+        b.vy = -bounce;
+        b.onGround = false;
+        this.padLaunch = true;
+        this.coyote = 0;
+        this.emit({ t: 'pad', x: Math.floor(b.x), y: Math.floor(b.y + 0.02) });
+      } else {
+        // The landing after a pad launch is cushioned (the pad's own drop is the point, not a trap).
+        if (impact > FALL_SAFE && !vst?.soft && !this.padLaunch) this.hurt((impact - FALL_SAFE) * 6);
+        this.padLaunch = false;
+      }
     }
     if (this.hook || this.inLiquid) this.padLaunch = false;
     this.wasGround = b.onGround;
