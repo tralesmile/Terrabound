@@ -200,3 +200,8 @@ One search only; results were generic juice checklists (hit-stop, coyote time, c
 
 ## 2026-12-09 run 138 (topic 2: enemy, boss and weapon design)
 - One search, no page read. Common advice in boss-design write-ups (https://gamedeveloper.com/design/enemy-attacks-and-telegraphing, https://scoutski.github.io/posts/boss-design/): give every attack a readable wind-up and a distinct silhouette, vary phases by changing the pattern not just the numbers, and make the punish window obvious. We already do the 0.4 s telegraph rule. Survivor for BACKLOG: show a short "punish window" glow on a boss after a missed slam (feel, fits P12-A/B).
+
+## 2026-12-09 run 139 (topic 3: reviews and complaints)
+- Core Keeper review analysis: top risk is weak early guidance (no tutorial), plus controller bugs, uneven classes and grindy repetitive progression; charm and cozy building are the draw. https://vaporlens.app/app/1621690/core_keeper/stats/analysis
+- Dome Keeper (rechecked): repetitive and tedious mining after a few hours, few unlocks, little tutorial. https://vaporlens.app/app/1637320/dome_keeper
+- Kept: make each cave pocket feel different (spore gardens now glow; P12-H item on biome-specific dig textures). Already covered: hint bar, unlock bar.

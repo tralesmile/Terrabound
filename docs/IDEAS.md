@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-09 run 139
+
+- Done: spore gardens glow in dark caves (soft light pools), spore bounce has its own rubbery bloop.
+- Weakest graphics: spore caps read as green circuit boards in the 20d screenshot (give them a round cap and gill stripes). Weakest feel: every rock breaks with the same chip (per-biome break sound and colour). Weakest controls: no touch quick block wheel (carried).
+- Weakest progression: bank card still lacks the next-upgrade bar. Weakest UI: first visit stacks goal, discovery and welcome cards. Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-12-09 run 136
 
 - Done: Crystal Flats ground plants are now waist-high faceted clusters with a lit and a shaded face and a glowing tip (they were thin knee-high tufts).

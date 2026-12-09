@@ -1502,3 +1502,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** spore-cloud hazard and light mechanic, native fungal foe, fungal music mood; spore bounce sound; light-side rim; boss punish-window glow.
 
 **Known issues:** the walking frame-time check is noisy on this container.
+
+## 2026-12-09 Scheduled run 139
+
+**Done:** Baseline unit tests green (1512 before this run; the e2e part of the baseline was cut short by my own edit, see LESSONS). Fungal Caverns slice 2: open spore caps glow (`sporeGlow` in `render/lightmap.ts`, level 24, under a torch), so gardens light their cave pocket; a cap under rock stays dark. Spore bounce has its own rubbery bloop (`pad` event `spore` flag). Spore caps redrawn as mushroom blocks (lit crown, dark rim, gill lines, `gillMarks`). New e2e check and screenshot 20d (garden lights the cave). 1514 unit tests. No save change. Research topic 3 (two review summaries read).
+
+**Next:** spore-cloud hazard, native fungal foe, fungal music mood; per-biome dig sound and chip colour (P12-H); bank card next-upgrade bar.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container.

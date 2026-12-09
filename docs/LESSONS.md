@@ -533,3 +533,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-09 run 137
 - Boss art checks failed in the gate because a test probe called `renderer.draw` with a different time base (`performance.now()`), which froze the rate-limited flash on. Guard: `FlashGate` resets when time goes backwards, with a test. Any time-gated render state must tolerate a clock that jumps.
 - A probe script in `e2e/` against the built `dist` reproduces a render question in seconds; delete it after.
+
+## 2026-12-09 run 139
+- `npm run check` and `npm run ship` test the working tree, not the commit: two gates went red because I edited a test file while vitest was loading it. Guard: during a gate, write new code only in the scratchpad (or a worktree) and copy it in after the gate ends.
+- An e2e light probe right after teleporting reads the old camera region; wait ~700 ms for the camera to settle before reading `renderer.light`.
