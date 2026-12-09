@@ -105,6 +105,7 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 - [ ] Steam and Steam Deck page once stable (needs the owner).
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
+- [ ] (2026-12-09 run 138) Boss punish window: after a missed slam the boss glows briefly at its weak point so players read the safe time to hit (readable telegraph-to-punish loop).
 - [ ] (2026-12-09 run 137) Light-side rim on the player and enemies near torches and glow tiles (render-only, canvas): cheap depth with no assets.
 
 - [ ] 2026-12-09 (run 135): on a first visit, hold the biome discovery card until the first dig so the welcome and first goal are read alone (screenshot review).

@@ -752,7 +752,8 @@ function boot(): void {
         fx.burst(e.x + 0.5, e.y, '#9fd8ff', 8, 3);
         break;
       case 'pad':
-        fx.burst(e.x + 0.5, e.y, '#36e0e8', 12, 5);
+        // A spore cap puffs pale green spores that drift up; a jump pad sparks teal.
+        fx.burst(e.x + 0.5, e.y, game.world.get(e.x, e.y) === T.SPORE ? '#9ff5d8' : '#36e0e8', 12, 5);
         renderer.padBoing(e.x, e.y);
         break;
       case 'bite':

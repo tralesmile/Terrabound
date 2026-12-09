@@ -2856,6 +2856,26 @@ try {
   }
   const boinged = await page.evaluate(() => window.__terrabound.renderer.padsBoinged);
   check('a jump pad launches the player 9+ tiles up beside a sky island and its plate springs', padRise > 9 && boinged > 0, JSON.stringify({ padAt, padRise, boinged }));
+  // Spore cap: drop onto one; it bounces the player and its cap squishes (screenshot 20c).
+  const sporeAt = await page.evaluate(() => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const w = g.world;
+    const y = window.__padTop;
+    const x = Math.floor(g.body.x) + 6;
+    for (let xx = x - 2; xx <= x + 2; xx++) for (let yy = y - 14; yy < y; yy++) w.set(xx, yy, 0);
+    w.set(x, y, 87);
+    g.body.x = x + 0.5;
+    g.body.y = y - 10;
+    g.body.vx = g.body.vy = 0;
+    window.__boing0 = t.renderer.padsBoinged;
+    return { x, y };
+  });
+  await page.waitForFunction(() => window.__terrabound.renderer.padsBoinged > window.__boing0, null, { timeout: 4000 }).catch(() => {});
+  await page.waitForTimeout(60);
+  await page.screenshot({ path: path.join(out, '20c-spore-bounce.png') });
+  const sporeBoinged = await page.evaluate(() => window.__terrabound.renderer.padsBoinged - window.__boing0);
+  check('landing on a spore cap bounces the player and squishes the cap', sporeBoinged > 0, JSON.stringify({ sporeAt, sporeBoinged }));
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;

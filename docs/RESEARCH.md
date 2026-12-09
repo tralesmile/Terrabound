@@ -197,3 +197,6 @@ One search only; results were generic juice checklists (hit-stop, coyote time, c
 ## 2026-12-09 run 137 (topic 1: code-drawn pixel art and lighting)
 - Rim light (light the outermost sprite pixels on the side facing a light) and painted drop shadows under characters are the cheap depth tricks 2D pixel games lean on. https://pixel-beef.itch.io/xdasher/devlog/192949/4-things-we-did-to-add-light-and-depth-to-our-pixel-art-game
 - Survivors: rim light and contact shadows can be done in canvas with no assets. Added to BACKLOG P12-H: a light-side rim on the player and enemies near torches and glow tiles.
+
+## 2026-12-09 run 138 (topic 2: enemy, boss and weapon design)
+- One search, no page read. Common advice in boss-design write-ups (https://gamedeveloper.com/design/enemy-attacks-and-telegraphing, https://scoutski.github.io/posts/boss-design/): give every attack a readable wind-up and a distinct silhouette, vary phases by changing the pattern not just the numbers, and make the punish window obvious. We already do the 0.4 s telegraph rule. Survivor for BACKLOG: show a short "punish window" glow on a boss after a missed slam (feel, fits P12-A/B).

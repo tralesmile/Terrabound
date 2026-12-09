@@ -1494,3 +1494,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** spore-cloud hazard and light mechanic, native fungal foe, fungal music mood; light-side rim on characters (P12-H); bank card next-upgrade bar; base robots react to the last dive.
 
 **Known issues:** the spore cap has no squish or puff yet; no new e2e screenshot of a garden (only unit tests).
+
+## 2026-12-09 Scheduled run 138
+
+**Done:** Baseline had one flaky fail (walking frame time 12.7 vs 12 ms, 2-core container; passed on rerun). Spore caps now squash flat, bulge and wobble back, with a pale green spore puff (was a teal pad spark); new e2e check and screenshot 20c reviewed. Research topic 2, one search (telegraph-to-punish; backlog item added to P12-H). No save change. 1513 unit tests, bundle about 244 KB gzip.
+
+**Next:** spore-cloud hazard and light mechanic, native fungal foe, fungal music mood; spore bounce sound; light-side rim; boss punish-window glow.
+
+**Known issues:** the walking frame-time check is noisy on this container.

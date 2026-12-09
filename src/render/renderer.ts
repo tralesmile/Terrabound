@@ -2190,7 +2190,22 @@ export class Renderer {
     const ts = TS * this.scale;
     for (const b of this.boings) {
       b.t += dt;
-      if (game.world.get(b.x, b.y) !== T.JUMP_PAD) continue;
+      const tile = game.world.get(b.x, b.y);
+      if (tile === T.SPORE) {
+        // A spore cap flattens and bulges wide, then wobbles back; a pale rim lights while it is pressed.
+        const k = Math.max(0, 1 - b.t / 0.4) * Math.abs(Math.cos(b.t * 20));
+        const px = this.sx(b.x, shakeX);
+        const py = this.sy(b.y, shakeY);
+        const press = ts * 0.3 * k;
+        ctx.fillStyle = '#0b0e16';
+        ctx.fillRect(px - ts * 0.12 * k, py, ts * (1 + 0.24 * k), press + 1);
+        ctx.fillStyle = '#2a6a5a';
+        ctx.fillRect(px - ts * 0.12 * k, py + press, ts * (1 + 0.24 * k), ts * 0.22);
+        ctx.fillStyle = '#9ff5d8';
+        ctx.fillRect(px - ts * 0.12 * k, py + press, ts * (1 + 0.24 * k), Math.max(2, ts * 0.06));
+        continue;
+      }
+      if (tile !== T.JUMP_PAD) continue;
       // Pressed flat at once, then a damped wobble back to rest over ~0.4 s.
       const k = Math.max(0, 1 - b.t / 0.4);
       const squash = k * Math.abs(Math.cos(b.t * 22));

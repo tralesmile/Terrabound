@@ -200,3 +200,8 @@
 - Weakest graphics: characters have no light-side rim, so torches do not read on the suit (P12-H).
 - Weakest feel: bounce has no squish; add a cap compress and spore puff on landing.
 - Weakest progression: no Mk II gear. Weakest controls: no controller walk-through of every menu. Performance: world-generation hitch on phones.
+
+## 2026-12-09 run 138
+- Done: spore cap squish, wider flatten, pale green puff on bounce (was a teal pad spark).
+- Idea: boss punish-window glow after a missed slam (readability, P12-H).
+- Weakest feel: the spore bounce has no sound of its own; a soft "bloop" would sell it. Weakest graphics: characters have no light-side rim (P12-H).
