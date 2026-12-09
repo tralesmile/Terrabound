@@ -50,3 +50,19 @@ describe('living ground plants', () => {
     expect(brushes(10.5, 19, 5, 10, 20)).toBe(false);
   });
 });
+
+describe('crystal plants', () => {
+  it('stand waist-high with a glowing accent tip', async () => {
+    const { plantPixels, FOLIAGE } = await import('../src/render/decor');
+    const { B } = await import('../src/sim/biomes');
+    let tallest = 0;
+    for (let v = 0; v < 4; v++) {
+      const px = plantPixels(B.CRYSTAL, v);
+      const rows = px.flatMap((c, i) => (c ? [Math.floor(i / 16)] : []));
+      expect(rows.length).toBeGreaterThan(0);
+      tallest = Math.max(tallest, 16 - Math.min(...rows));
+      expect(px.includes(FOLIAGE[B.CRYSTAL].accent)).toBe(true);
+    }
+    expect(tallest).toBeGreaterThanOrEqual(11);
+  });
+});

@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-09 run 136
+
+- Done: Crystal Flats ground plants are now waist-high faceted clusters with a lit and a shaded face and a glowing tip (they were thin knee-high tufts).
+- Weakest graphics: the Crystal Flats ground is still one banded sand slab (add buried geode glints and a sparkle ridge line). Weakest feel: breaking a hunting pair has no payoff (carried). Weakest controls: no touch quick block wheel (carried).
+- Weakest progression: the bank card at the pad lacks the next-upgrade bar. Weakest UI: a first visit stacks goal, discovery and welcome cards (hold the discovery card until the first dig). Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-12-09 run 135
 
 - Done: first visit starts in play; control hints leave as you use them; boss blink held under three flashes a second.

@@ -1478,3 +1478,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** new biomes (first open P12-B item; split into slices: Fungal Caverns first); Crystal Flats surface clusters; hold the first discovery card; base robots react to the last dive.
 
 **Known issues:** none new.
+
+## 2026-12-09 Scheduled run 136
+
+**Done:** Baseline green (check passed on dev at the start). Crystal Flats ground plants redrawn as waist-high faceted clusters (`render/decor.ts`), with a unit test on height and the glowing tip. Research topic 0, one search, no page read. Fungal Caverns (first new-biome slice) not started this run: a biome touches world gen, palette, music and a boss hint, so it needs a whole run.
+
+**Next:** Fungal Caverns as its own run (split: tile and palette, spore mechanic, native foe); hold the first discovery card; bank card next-upgrade bar; base robots react to the last dive.
+
+**Known issues:** none new.

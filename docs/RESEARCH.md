@@ -190,3 +190,6 @@ Two pages read. A Defender's Quest design article: show what is coming and what 
 
 ## 2026-12-09 run 135 (topic 7, platform rules and accessibility)
 Two pages read. CrazyGames gameplay rules: new players land in play at once (one click at most), and text must read in an 800x450 frame. Xbox XAG 118: no more than three flashes a second over about a fifth of the screen or more; watch saturated red. Applied: first visit skips the title, boss blink rate limit. The small-frame pass is already queued in P12-H. Sources: https://docs.crazygames.com/requirements/gameplay/ https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118
+
+## 2026-12-09 run 136 (topic 0, game feel)
+One search only; results were generic juice checklists (hit-stop, coyote time, camera easing, squash and stretch) and no page was read. Every item on them already ships (runs 81-83). Nothing new to filter; next time pick a primary source (a developer postmortem) instead of a listing. Source: https://www.manuelsanchezdev.com/blog/game-feel-principles-animated-godot

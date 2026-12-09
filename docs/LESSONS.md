@@ -525,3 +525,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 
 ## 2026-12-09 run 135
 - A new e2e check with a 1 s wait was placed while the test still held the mouse to dig, so the first goal finished early and two later checks failed (it passed once by timing luck). Guard: add new steps after `mouse.up()`, never inside another check's held-input window.
+
+## 2026-12-09 run 136
+- The baseline gate plus a ship is about 22 minutes here, so one run realistically carries one small slice plus docs. Plan a big item (a new biome) as its own run, not as an add-on to polish.
+- A search that returns only a result list is not research; read at least one page or say so in RESEARCH.md.

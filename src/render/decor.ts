@@ -329,14 +329,17 @@ export function plantPixels(row: number, v: number): Px {
       }
       break;
     case B.CRYSTAL:
+      // Waist-high faceted clusters: lit left face, shaded right face, a glowing tip and a bright core seam.
       for (let k = 0; k < 1 + (v % 3); k++) {
-        const x = 4 + k * 4 + v;
-        const h = 4 + Math.floor(hash2(k, v, seed) * 7);
+        const x = 3 + k * 4 + v;
+        const h = (k === 0 ? 8 : 4) + Math.floor(hash2(k, v, seed) * (k === 0 ? 6 : 5));
         for (let i = 0; i < h; i++) {
           const w = Math.max(0, Math.floor((h - i) / 3));
-          for (let dx = -w; dx <= w; dx++) put(x + dx, TS - 1 - i, dx < 0 ? f.light : f.base);
+          for (let dx = -w; dx <= w; dx++) put(x + dx, TS - 1 - i, dx < 0 ? f.light : dx === w && w > 0 ? f.dark : f.base);
+          if (i > 1 && i < h - 2 && i % 3 === 0) put(x, TS - 1 - i, f.accent);
         }
         put(x, TS - h, f.accent);
+        put(x, TS - h - 1, f.accent);
       }
       break;
     case B.ASH:
