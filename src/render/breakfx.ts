@@ -20,6 +20,7 @@ const STYLE_OF: Partial<Record<number, BreakStyle>> = {
   [T.WINDOW]: 'crystal',
   [T.TILLED]: 'dirt',
   [T.GRAVEL]: 'dirt',
+  [T.DUNE]: 'dirt',
   [T.CHARGE]: 'metal',
   [T.SPORE]: 'crystal',
   [T.AQUARIUM]: 'crystal',

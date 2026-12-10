@@ -47,6 +47,7 @@ const NOTES: Partial<Record<number, string>> = {
   [T.PLATE]: 'Step on it (you or an enemy) to light charges within 6 tiles.',
   [T.CHARGE]: 'Lit by a blast or bolt; chains to neighbouring charges.',
   [T.GRAVEL]: 'Loose: falls when nothing holds it up.',
+  [T.DUNE]: 'Dune sand: a whole sea of it falls when you dig under. Break in from the side.',
   [T.TILLED]: 'Crops here grow faster and give more.',
   [T.PANEL]: 'Smooth hull plating for walls and floors.',
   [T.HAZARD]: 'Warning stripes for edges and danger zones.',

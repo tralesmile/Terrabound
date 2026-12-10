@@ -34,7 +34,7 @@ interface Look {
   speckCount?: number;
   /** Bright pixel on each speck (ore glint). */
   glint?: string;
-  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills';
+  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills' | 'dunes';
   /** Built-metal frame on exposed sides: bright band, inner shadow line, a bolt in each exposed corner. */
   trim?: Trim;
 }
@@ -76,6 +76,8 @@ const LOOK: Record<number, Look> = {
   [T.OBSIDIAN]: { base: '#1a1030', light: '#6a4aa8', dark: '#0a0618', speck: '#b89aff', speckCount: 3, glint: '#ffffff', detail: 'facets' },
   [T.SPORE]: { base: '#2a6a5a', light: '#5ae8b8', dark: '#143a34', speck: '#e8fff0', speckCount: 2, glint: '#ffffff', detail: 'gills' },
   [T.CHARGE]: { base: '#6a2a1a', light: '#ff8a4a', dark: '#2a0e08', speck: '#ffd23a', speckCount: 2, detail: 'hazard' },
+  // Dune sand: warm sandstone with wind-ripple crests (lit top, shadowed lee) so a sea reads as desert, not crystal.
+  [T.DUNE]: { base: '#a47c4c', light: '#d0a86e', dark: '#74532e', speck: '#f0daa8', speckCount: 1, detail: 'dunes' },
   [T.GRAVEL]: { base: '#7a756c', light: '#a8a296', dark: '#55514a', speck: '#cfc8b8', speckCount: 10, detail: 'ripples' },
   [T.TILLED]: { base: '#3f2f22', light: '#5e4a34', dark: '#281d14', detail: 'furrows' },
   [T.PANEL]: { base: '#56627a', light: '#7d8ba6', dark: '#3c4659', detail: 'panel', trim: { hi: '#a9b6cf', lo: '#2a3242', bolt: '#d0d8e6' } },
@@ -104,6 +106,27 @@ export function prismMarks(v: number): readonly (readonly [number, number, numbe
     [[4, 9, 1, 'hi'], [4, 10, 2, 'mid'], [5, 11, 2, 'mid'], [4, 11, 1, 'hi'], [6, 12, 1, 'mid'], [5, 12, 1, 'lo'], [6, 13, 2, 'lo']],
   ] as const;
   return kinds[((v % kinds.length) + kinds.length) % kinds.length];
+}
+
+/**
+ * Dune sand marks: three wind-ripple crests per tile, each a lit crest pixel with a shadowed lee under it.
+ * The crest wave has a 16 px period so ripples run on across neighbouring tiles; variants shift the phase
+ * and break one crest so a sea does not read as wallpaper. [x, y, shade]. Pure.
+ */
+export function duneMarks(v: number): [number, number, 'hi' | 'lo'][] {
+  const out: [number, number, 'hi' | 'lo'][] = [];
+  const wave = [0, 0, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 0, 0, 0, 0];
+  const gap = (v * 5) % 16;
+  for (let r = 0; r < 3; r++) {
+    const y0 = 1 + r * 5;
+    for (let x = 0; x < 16; x++) {
+      if (r === v % 3 && Math.abs(x - gap) < 3) continue;
+      const y = y0 + wave[(x + v * 3 + r * 6) % 16];
+      out.push([x, y, 'hi']);
+      if (y + 1 < 16) out.push([x, y + 1, 'lo']);
+    }
+  }
+  return out;
 }
 
 /**
@@ -254,6 +277,9 @@ export function tileTexture(id: number, v: number): (string | null)[] {
     }
     case 'ripples':
       for (let y = 3; y < TS; y += 5) for (let x = 0; x < TS; x++) if (hash2(x >> 2, y, v + 81) > 0.35) put(x, y + ((x >> 3) & 1), look.light);
+      break;
+    case 'dunes':
+      for (const [x, y, c] of duneMarks(v)) put(x, y, c === 'hi' ? look.light : look.dark);
       break;
     case 'gills':
       for (const [x, y, c] of gillMarks(v)) put(x, y, c === 'hi' ? look.light : c === 'lo' ? look.dark : look.base);
@@ -418,6 +444,7 @@ export const TILE_COLORS: Record<number, string> = {
   [T.PLATE]: '#c9a23a',
   [T.ZIP]: '#5ae0d0',
   [T.SPORE]: '#5ae8b8',
+  [T.DUNE]: '#d0a86e',
   [T.OBSIDIAN]: '#6a4aa8',
   [T.TILLED]: '#5e4a34',
   [T.PANEL]: '#7d8ba6',

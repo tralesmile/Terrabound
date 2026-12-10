@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-10 run 144
+
+- Done: the Dune Sea has its own sand, warm sandstone with wind-ripple crests that run on across tiles (it reused purple crystal sand, so a sea read as Crystal Flats underground).
+- Weakest feel: jumps still pull the camera up and down (platform-snap vertical camera, P12-H). Weakest audio: a pouring sea sounds like single blocks (pour rumble, P12-H).
+- Weakest graphics: spore caps still look like circuit tiles (carried). Weakest progression: bank card next-upgrade bar (carried). Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-12-10 run 141
 
 - Done: the capling, a mushroom-capped hopper that lives only in spore gardens and springs off caps to drop on you (glowing spots so it reads in the dark).

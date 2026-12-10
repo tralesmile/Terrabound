@@ -1,5 +1,5 @@
 /**
- * Dune Sea (new biome, slice 1): a few buried seas of loose crystal sand deep in the first two layers.
+ * Dune Sea (new biome, slice 1): a few buried seas of loose dune sand (`T.DUNE`, warm sandstone) deep in the first two layers.
  * Sand falls when what holds it is dug away (falling.ts), so a sea is a hazard you dig around, not
  * through. In the heart of each sea sits a buried vault: its roof holds the sand up, so break in from
  * the side; dig through the roof and the sea pours in on you. Pure and seeded (hash2 only).
@@ -88,19 +88,19 @@ export function placeDunes(world: World): number {
         if (!inSea(s, x, y, world.seed)) continue;
         if (y <= world.surface[x] + 8) continue;
         if (!SOFT.has(world.get(x, y))) continue;
-        world.set(x, y, T.SAND);
+        world.set(x, y, T.DUNE);
         n++;
       }
     }
     // A solid floor under the sea's bottom row so the sand rests and the hole under it is not a trap.
     for (let x = s.cx - s.rx - 6; x <= s.cx + s.rx + 6; x++) {
       for (let y = s.cy; y <= s.cy + s.ry + 4 && y < world.h - 2; y++) {
-        if (world.get(x, y) === T.SAND && world.get(x, y + 1) === T.AIR) world.set(x, y + 1, T.RUST);
+        if (world.get(x, y) === T.DUNE && world.get(x, y + 1) === T.AIR) world.set(x, y + 1, T.RUST);
       }
     }
     const v = duneVault(s);
     // The sand always sits right on the roof (two rows), so breaking in from above pours the sea in.
-    for (let y = v.y0 - 2; y < v.y0; y++) for (let x = v.x0; x <= v.x1; x++) if (world.get(x, y) !== T.GATE) world.set(x, y, T.SAND);
+    for (let y = v.y0 - 2; y < v.y0; y++) for (let x = v.x0; x <= v.x1; x++) if (world.get(x, y) !== T.GATE) world.set(x, y, T.DUNE);
     for (let y = v.y0; y <= v.y1; y++)
       for (let x = v.x0; x <= v.x1; x++) world.set(x, y, x === v.x0 || x === v.x1 || y === v.y0 || y === v.y1 ? T.RUIN : T.AIR);
     world.set(v.x0 + 2, v.y1 - 1, T.CHEST);

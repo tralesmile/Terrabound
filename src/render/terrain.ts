@@ -7,7 +7,7 @@ import { hash2 } from '../sim/rng';
 import { T } from '../sim/tiles';
 
 /** Natural ground and layer rock. Ores, liquids and anything built keep their own flat look. */
-const NATURAL = new Set<number>([T.RUST, T.SOIL, T.ASH, T.FROST, T.SAND, T.METAL, T.BASALT, T.PLASMA_ROCK, T.CORE_ROCK, T.GRAVEL]);
+const NATURAL = new Set<number>([T.RUST, T.SOIL, T.ASH, T.FROST, T.SAND, T.METAL, T.BASALT, T.PLASMA_ROCK, T.CORE_ROCK, T.GRAVEL, T.DUNE]);
 
 export function hasTerrainVariety(t: number): boolean {
   return NATURAL.has(t);

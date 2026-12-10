@@ -27,7 +27,7 @@ describe('dune sea', () => {
         for (let x = s.cx - s.rx; x <= s.cx + s.rx; x++) {
           if (!inSea(s, x, y, world.seed)) continue;
           all++;
-          if (world.get(x, y) === T.SAND) sand++;
+          if (world.get(x, y) === T.DUNE) sand++;
         }
       expect(sand / all).toBeGreaterThan(0.5);
     }
@@ -43,7 +43,7 @@ describe('dune sea', () => {
       expect(world.get(v.x1 - 2, v.y1 - 1)).toBe(T.CHEST);
       expect(world.get(s.cx, v.y0 + 1)).toBe(T.TORCH);
       let roofSand = 0;
-      for (let x = v.x0 + 1; x < v.x1; x++) if (world.get(x, v.y0 - 1) === T.SAND) roofSand++;
+      for (let x = v.x0 + 1; x < v.x1; x++) if (world.get(x, v.y0 - 1) === T.DUNE) roofSand++;
       expect(roofSand).toBe(v.x1 - v.x0 - 1);
       expect(world.structures.some((st) => st.kind === 'vault' && st.x0 === v.x0 && st.y0 === v.y0)).toBe(true);
     }
@@ -53,7 +53,7 @@ describe('dune sea', () => {
     const s = duneSites(w)[0];
     const v = duneVault(s);
     let x = v.x0 + 1;
-    while (w.get(x, v.y0 - 1) !== T.SAND && x < v.x1) x++;
+    while (w.get(x, v.y0 - 1) !== T.DUNE && x < v.x1) x++;
     w.set(x, v.y0, T.AIR);
     const warns: FallWarn[] = [];
     expect(disturb(w, x, v.y0, warns)).toBe(true);
@@ -62,7 +62,7 @@ describe('dune sea', () => {
   it('sand never hangs over open air at worldgen (the sea has a floor)', () => {
     for (const s of duneSites(world))
       for (let x = s.cx - s.rx - 6; x <= s.cx + s.rx + 6; x++)
-        for (let y = s.cy; y <= s.cy + s.ry + 3; y++) if (world.get(x, y) === T.SAND) expect(world.get(x, y + 1)).not.toBe(T.AIR);
+        for (let y = s.cy; y <= s.cy + s.ry + 3; y++) if (world.get(x, y) === T.DUNE) expect(world.get(x, y + 1)).not.toBe(T.AIR);
   });
   it('the area mood has hysteresis at the edge', () => {
     const s = duneSites(world)[0];

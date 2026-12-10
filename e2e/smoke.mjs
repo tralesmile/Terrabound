@@ -3041,17 +3041,29 @@ try {
     t.ui.areaTitle.last.clear();
     const v = w.structures.find((st) => st.kind === 'vault' && st.x1 - st.x0 === 8 && st.y1 - st.y0 === 4);
     if (!v) return { v };
-    const sandRoof = w.get(v.x0 + 3, v.y0 - 1) === 16;
+    const sandRoof = w.get(v.x0 + 3, v.y0 - 1) === 88;
     Object.assign(g.body, { x: v.x0 + 4.5, y: v.y1 - 0.001, vx: 0, vy: 0 });
     g.enemies = [];
     await wait(1400);
     g.enemies = [];
     g.hp = g.derived.maxHp;
     window.__duneHome = home;
-    return { v, sandRoof, offBefore, on: g.inDunes, name: t.ui.areaTitle.name, alpha: t.ui.areaTitle.alpha() };
+    // The roof sand reads as warm sandstone (red well above blue), not purple crystal sand.
+    const c = document.querySelector('canvas');
+    const a = t.renderer.worldToScreen(v.x0 + 2, v.y0 - 2);
+    const b = t.renderer.worldToScreen(v.x1 - 1, v.y0);
+    const d = c.getContext('2d').getImageData(Math.round(a.x), Math.round(a.y), Math.max(1, Math.round(b.x - a.x)), Math.max(1, Math.round(b.y - a.y))).data;
+    let warm = 0;
+    let cool = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] > 30 && d[i] > d[i + 2] * 1.25) warm++;
+      else if (d[i + 2] > 30 && d[i + 2] > d[i] * 1.1) cool++;
+    }
+    return { v, sandRoof, offBefore, on: g.inDunes, name: t.ui.areaTitle.name, alpha: t.ui.areaTitle.alpha(), warm, cool };
   });
   await page.screenshot({ path: path.join(out, '20h-dune-vault.png') });
   check('a buried dune vault sits under sand and entering it shows the Dune Sea title card', !!duneT.v && duneT.sandRoof && duneT.offBefore === false && duneT.on && duneT.name === 'Dune Sea' && duneT.alpha > 0.9, JSON.stringify(duneT));
+  check('dune sea sand reads as warm sandstone over the vault', duneT.warm > duneT.cool * 2 && duneT.warm > 50, JSON.stringify({ warm: duneT.warm, cool: duneT.cool }));
   await page.evaluate(() => {
     const h = window.__duneHome;
     if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });

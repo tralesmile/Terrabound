@@ -12,7 +12,7 @@ export const EDGE_W = 8;
 export const MASKS = 16;
 
 /** Tiles that merge into one continuous mass (no seam between them). */
-const BLOCKS = new Set<number>([T.RUST, T.METAL, T.IRON, T.COPPER, T.BEDROCK, T.PAD, T.SCAFFOLD, T.SOIL, T.ASH, T.FROST, T.SAND, T.CRYSTAL, T.RUIN, T.WRECK, T.CIRCUIT, T.CIRCUIT_ORE, T.PLASMA_ROCK, T.PLASMA_ORE, T.CORE_ROCK, T.CORE_ORE, T.GATE, T.BASALT, T.REINFORCED, T.SHIELD, T.ICE, T.PANEL, T.HAZARD, T.BRICK, T.GRATE, T.NEON_CYAN, T.NEON_PINK, T.TILLED, T.GRAVEL, T.AQUARIUM, T.OBSIDIAN]);
+const BLOCKS = new Set<number>([T.RUST, T.METAL, T.IRON, T.COPPER, T.BEDROCK, T.PAD, T.SCAFFOLD, T.SOIL, T.ASH, T.FROST, T.SAND, T.CRYSTAL, T.RUIN, T.WRECK, T.CIRCUIT, T.CIRCUIT_ORE, T.PLASMA_ROCK, T.PLASMA_ORE, T.CORE_ROCK, T.CORE_ORE, T.GATE, T.BASALT, T.REINFORCED, T.SHIELD, T.ICE, T.PANEL, T.HAZARD, T.BRICK, T.GRATE, T.NEON_CYAN, T.NEON_PINK, T.TILLED, T.GRAVEL, T.AQUARIUM, T.OBSIDIAN, T.DUNE]);
 
 export function isBlock(t: number): boolean {
   return BLOCKS.has(t);
@@ -92,7 +92,7 @@ export function isCeilingSlope(shape: number): boolean {
  * Ground that softens into slopes. Metal is the Scrap layer's natural rock, so it slopes too; anything
  * the player placed keeps its square architecture (slopeShape's `built` check).
  */
-const SLOPED = new Set<number>([T.RUST, T.METAL, T.SOIL, T.ASH, T.FROST, T.SAND, T.BASALT, T.CIRCUIT, T.PLASMA_ROCK, T.CORE_ROCK, T.IRON, T.COPPER]);
+const SLOPED = new Set<number>([T.RUST, T.METAL, T.SOIL, T.ASH, T.FROST, T.SAND, T.BASALT, T.CIRCUIT, T.PLASMA_ROCK, T.CORE_ROCK, T.IRON, T.COPPER, T.DUNE]);
 
 export function slopes(t: number): boolean {
   return SLOPED.has(t);
