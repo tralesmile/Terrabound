@@ -1694,7 +1694,7 @@ export const GALLERY_SPOTS: Partial<Record<EnemyKind, [number, number]>> = {
   snatcher: [310, 1010],
   heap: [390, 1010],
   bolt: [150, 1010],
-  capling: [870, 660],
+  capling: [540, 660],
 };
 
 /** Gallery: every tile, the player frames and enemies at 4x. Used by `?gallery=1` and the e2e screenshot. */

@@ -29,4 +29,11 @@ describe('sprite gallery', () => {
       if (y > 940) expect(x < 590 || x > 970, k).toBe(true);
     }
   });
+
+  // Run 141 put the capling on the wildlife row (hare, hog, goat, skink are drawn in a line, not as spots).
+  it('nothing hides on the wildlife row under the scene', () => {
+    for (const [k, [x, y]] of Object.entries(GALLERY_SPOTS) as [EnemyKind, [number, number]][]) {
+      if (y >= 620 && y <= 690) expect(x < 590 || x > 970, k).toBe(true);
+    }
+  });
 });
