@@ -11,6 +11,8 @@ export interface Mood {
   bossId?: string;
   /** Near a spore garden (Fungal Caverns): a dreamy whole-tone mood with dripping echoes and a bouncing bass. */
   fungal?: boolean;
+  /** Inside a buried Dune Sea: a dry, open mood with a held drone, wind gusts and a slow falling phrase. */
+  dunes?: boolean;
 }
 
 export type Voice = 'pad' | 'bass' | 'lead' | 'drum';
@@ -37,6 +39,9 @@ const SCALES: Record<number, { root: number; steps: number[] }> = {
 /** Fungal Caverns: F whole-tone, soft and strange (no leading tone, so it floats). */
 export const FUNGAL_SCALE = { root: 53, steps: [0, 2, 4, 6, 8, 10] };
 
+/** Dune Sea: D phrygian dominant (the raised third over a flat second gives the dry, open desert colour). */
+export const DUNE_SCALE = { root: 50, steps: [0, 1, 4, 5, 7, 8, 10] };
+
 export const BEATS_PER_BAR = 4;
 
 export function midiToFreq(m: number): number {
@@ -53,12 +58,14 @@ function h(a: number, b: number): number {
 export function tempo(m: Mood): number {
   if (m.boss) return m.bossId === 'warden' ? 144 : 132;
   if (m.fungal) return 66;
+  if (m.dunes) return 72;
   return Math.max(56, 84 - m.layer * 8 - (m.night ? 6 : 0));
 }
 
 /** Notes of one bar. Chord changes every bar on a 4-bar loop; the lead varies with the bar number. */
 export function composeBar(m: Mood, bar: number): Note[] {
   if (m.fungal && !m.boss) return composeFungal(m, bar);
+  if (m.dunes && !m.boss) return composeDunes(m, bar);
   const sc = SCALES[m.biome] ?? SCALES[0];
   const root = sc.root - m.layer * 5 - (m.boss ? 12 : 0);
   const deg = (i: number): number => {
@@ -121,6 +128,36 @@ function composeFungal(m: Mood, bar: number): Note[] {
     const f = midiToFreq(deg(chordRoot + 6 + Math.floor(h(bar, s + 41) * 5)));
     out.push({ beat: s / 2, len: 0.25, freq: f, voice: 'lead', vol: 0.045 });
     out.push({ beat: s / 2 + 0.5, len: 0.25, freq: f, voice: 'lead', vol: 0.02 });
+  }
+  return out;
+}
+
+/**
+ * Dune Sea bar: a root-and-fifth drone held all bar (no chord changes: open sand has no walls),
+ * one or two wind gusts (long soft noise swells), and a slow phrase that falls by step and
+ * leans on the flat second, the sand sliding downhill. Same layer shift as the rest.
+ */
+function composeDunes(m: Mood, bar: number): Note[] {
+  const root = DUNE_SCALE.root - Math.min(2, m.layer) * 2;
+  const deg = (i: number): number => {
+    const n = DUNE_SCALE.steps.length;
+    return root + DUNE_SCALE.steps[((i % n) + n) % n] + Math.floor(i / n) * 12;
+  };
+  const out: Note[] = [];
+  // Drone: root and fifth, an octave apart from the pad, held the whole bar.
+  out.push({ beat: 0, len: BEATS_PER_BAR, freq: midiToFreq(deg(0) - 12), voice: 'bass', vol: 0.07 });
+  for (const k of [0, 4]) out.push({ beat: 0, len: BEATS_PER_BAR, freq: midiToFreq(deg(k)), voice: 'pad', vol: m.night ? 0.025 : 0.035 });
+  // Wind: one gust every bar, a second on odd bars; noise voice (freq above 1000) with a long tail.
+  out.push({ beat: h(bar, 211) * 1.5, len: 2.2, freq: 6000, voice: 'drum', vol: 0.025 });
+  if (bar % 2) out.push({ beat: 2 + h(bar, 223), len: 1.8, freq: 6000, voice: 'drum', vol: 0.018 });
+  // Falling phrase on every other bar: start high, step down 3-4 notes, the last held.
+  if (bar % 2 === 0) {
+    const top = 9 + Math.floor(h(bar, 307) * 3);
+    const len = 3 + (h(bar, 311) < 0.5 ? 1 : 0);
+    for (let i = 0; i < len; i++) {
+      const last = i === len - 1;
+      out.push({ beat: i * 0.75, len: last ? 1.5 : 0.6, freq: midiToFreq(deg(top - i)), voice: 'lead', vol: last ? 0.04 : 0.05 });
+    }
   }
   return out;
 }

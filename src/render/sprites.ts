@@ -74,7 +74,7 @@ const LOOK: Record<number, Look> = {
   [T.ICE]: { base: '#8fc4e0', light: '#e6f6ff', dark: '#5a8cb0', speck: '#ffffff', speckCount: 3, glint: '#ffffff', detail: 'cracks' },
   [T.AQUARIUM]: { base: '#1c6a9a', light: '#6ac8f0', dark: '#0f3f66', detail: 'tank', trim: { hi: '#c8eaff', lo: '#0a2a44', bolt: '#9ad8ff' } },
   [T.OBSIDIAN]: { base: '#1a1030', light: '#6a4aa8', dark: '#0a0618', speck: '#b89aff', speckCount: 3, glint: '#ffffff', detail: 'facets' },
-  [T.SPORE]: { base: '#2a6a5a', light: '#5ae8b8', dark: '#143a34', speck: '#e8fff0', speckCount: 2, glint: '#ffffff', detail: 'gills' },
+  [T.SPORE]: { base: '#2a6a5a', light: '#5ae8b8', dark: '#143a34', speck: '#e8fff0', speckCount: 0, detail: 'gills' },
   [T.CHARGE]: { base: '#6a2a1a', light: '#ff8a4a', dark: '#2a0e08', speck: '#ffd23a', speckCount: 2, detail: 'hazard' },
   // Dune sand: warm sandstone with wind-ripple crests (lit top, shadowed lee) so a sea reads as desert, not crystal.
   [T.DUNE]: { base: '#a47c4c', light: '#d0a86e', dark: '#74532e', speck: '#f0daa8', speckCount: 1, detail: 'dunes' },
@@ -133,17 +133,32 @@ export function duneMarks(v: number): [number, number, 'hi' | 'lo'][] {
  * Spore cap marks: a rounded cap (lit crown, dark rim at row 6) over a stem of vertical gills, so the
  * block reads as a mushroom, not a circuit board. Variants shift the gill phase. [x, y, shade].
  */
-export function gillMarks(v: number): [number, number, 'hi' | 'mid' | 'lo'][] {
-  const out: [number, number, 'hi' | 'mid' | 'lo'][] = [];
+export function gillMarks(v: number): [number, number, 'hi' | 'mid' | 'lo' | 'spot'][] {
+  const out: [number, number, 'hi' | 'mid' | 'lo' | 'spot'][] = [];
+  // A clean cap and underside: wipe the shared stone noise so spots and gills read.
+  for (let y = 3; y < 16; y++) for (let x = 0; x < 16; x++) out.push([x, y, 'mid']);
   // Round the cap's top corners into the dark, then a bright crown line and a lit upper band.
   for (const [x, y] of [[0, 0], [1, 0], [2, 0], [0, 1], [15, 0], [14, 0], [13, 0], [15, 1]]) out.push([x, y, 'lo']);
   for (let x = 3; x < 13; x++) out.push([x, 0, 'hi']);
   for (let x = 2; x < 14; x++) out.push([x, 1, (x + v) % 5 === 0 ? 'mid' : 'hi']);
   for (let x = 1; x < 15; x++) out.push([x, 2, (x + v) % 4 === 0 ? 'hi' : 'mid']);
   for (let x = 0; x < 16; x++) out.push([x, 6, 'lo']);
-  // Gills: thin dark lines every 4 px under the rim, fading out down the stem.
-  for (let y = 7; y < 16; y++)
-    for (let x = (v % 4); x < 16; x += 4) if (y < 13 || (x + y) % 2 === 0) out.push([x, y, 'lo']);
+  // Pale spots on the crown: the mark that reads "mushroom" at a glance. Two per tile, placed by variant.
+  const sx = [[3, 9], [2, 10], [5, 11], [4, 12]][((v % 4) + 4) % 4];
+  for (const [i, x0] of sx.entries()) {
+    const y0 = 2 + ((v + i) % 2);
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 1], [2, 1]]) if (!(dy === 0 && (dx < 0 || dx > 1))) out.push([x0 + dx, y0 + dy, 'spot']);
+  }
+  // Underside shadow, then gills that fan in from the rim toward the stem (parallel stripes read as a vent grille).
+  for (let x = 0; x < 16; x++) out.push([x, 7, (x + v) % 3 === 0 ? 'lo' : 'mid']);
+  for (let g = 0; g < 5; g++) {
+    const x0 = 1 + g * 3.25 + (v % 2) * 0.5;
+    for (let y = 8; y < 16; y++) {
+      if (y > 13 && (g + y) % 2) continue;
+      const x = Math.round(x0 + (7.5 - x0) * ((y - 8) / 11));
+      out.push([x, y, 'lo']);
+    }
+  }
   return out;
 }
 
@@ -282,7 +297,7 @@ export function tileTexture(id: number, v: number): (string | null)[] {
       for (const [x, y, c] of duneMarks(v)) put(x, y, c === 'hi' ? look.light : look.dark);
       break;
     case 'gills':
-      for (const [x, y, c] of gillMarks(v)) put(x, y, c === 'hi' ? look.light : c === 'lo' ? look.dark : look.base);
+      for (const [x, y, c] of gillMarks(v)) put(x, y, c === 'hi' ? look.light : c === 'lo' ? look.dark : c === 'spot' ? (look.speck ?? look.light) : look.base);
       break;
     case 'prisms':
       // Each variant is its own piece of ground: a leaning shard, a short seam, or plain grain.

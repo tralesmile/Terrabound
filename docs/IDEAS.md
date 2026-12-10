@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-11 run 145
+
+- Done: spore caps finally read as mushrooms (pale spots on the crown, gills that fan in to the stem; parallel stripes read as a vent grille); the Dune Sea has its own dry music (drone, wind gusts that swell, a phrase that slides downhill).
+- Idea: soft contact shadow under the player and enemies standing on ground (research, cheap depth, P12-H).
+- Weakest graphics: characters still have no light-side rim near torches (P12-H, now with the edge-pixel method). Weakest feel: music still cuts at the bar instead of crossfading. Weakest progression: no Mk II gear (carried). Performance: world-generation hitch on phones (carried).
+
 ## 2026-12-10 run 144
 
 - Done: the Dune Sea has its own sand, warm sandstone with wind-ripple crests that run on across tiles (it reused purple crystal sand, so a sea read as Crystal Flats underground).

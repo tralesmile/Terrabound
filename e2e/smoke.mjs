@@ -3059,10 +3059,11 @@ try {
       if (d[i] > 30 && d[i] > d[i + 2] * 1.25) warm++;
       else if (d[i + 2] > 30 && d[i + 2] > d[i] * 1.1) cool++;
     }
-    return { v, sandRoof, offBefore, on: g.inDunes, name: t.ui.areaTitle.name, alpha: t.ui.areaTitle.alpha(), warm, cool };
+    return { v, sandRoof, offBefore, on: g.inDunes, name: t.ui.areaTitle.name, alpha: t.ui.areaTitle.alpha(), warm, cool, duneMusic: !!t.mood()?.dunes };
   });
   await page.screenshot({ path: path.join(out, '20h-dune-vault.png') });
   check('a buried dune vault sits under sand and entering it shows the Dune Sea title card', !!duneT.v && duneT.sandRoof && duneT.offBefore === false && duneT.on && duneT.name === 'Dune Sea' && duneT.alpha > 0.9, JSON.stringify(duneT));
+  check('the music switches to the dry Dune Sea mood inside a sea', duneT.duneMusic, JSON.stringify({ duneMusic: duneT.duneMusic }));
   check('dune sea sand reads as warm sandstone over the vault', duneT.warm > duneT.cool * 2 && duneT.warm > 50, JSON.stringify({ warm: duneT.warm, cool: duneT.cool }));
   await page.evaluate(() => {
     const h = window.__duneHome;

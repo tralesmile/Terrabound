@@ -122,4 +122,17 @@ describe('spore cap look', () => {
     const px = tileTexture(T.SPORE, 0);
     expect(px[0 * TS + 7]).not.toBe(px[6 * TS + 7]);
   });
+
+  it('reads as a mushroom: pale spots on the crown, gills that fan in toward the stem', async () => {
+    const { gillMarks } = await import('../src/render/sprites');
+    for (let v = 0; v < 4; v++) {
+      const m = gillMarks(v);
+      const spots = m.filter(([, , c]) => c === 'spot');
+      expect(spots.length).toBeGreaterThanOrEqual(8);
+      expect(spots.every(([, y]) => y >= 2 && y < 6)).toBe(true);
+      const xs = (y: number): number[] => m.filter(([, yy, c]) => yy === y && c === 'lo').map(([x]) => x);
+      const spread = (y: number): number => Math.max(...xs(y)) - Math.min(...xs(y));
+      expect(spread(14)).toBeLessThan(spread(8) - 4);
+    }
+  });
 });

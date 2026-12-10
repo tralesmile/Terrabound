@@ -1,3 +1,4 @@
+import type { Mood } from './platform/composer';
 import { ELITES, eliteNotice } from './sim/elite';
 import { ENEMIES } from './sim/enemies';
 import { SQUAD_COLOR } from './render/squadfx';
@@ -569,6 +570,8 @@ function boot(): void {
   const groundColor = (): string => TILE_COLORS[game.world.get(Math.floor(game.body.x), Math.floor(game.body.y + 0.05))] ?? '#9aa3b8';
   let wasGarden = false;
   let wasDunes = false;
+  /** The music mood last sent to the synth (exposed to e2e). */
+  let musicMood: Mood | null = null;
   // Splash on entering/leaving a pool and air bubbles from the helmet while under (cosmetic only).
   let prevLiquid = 0;
   const liquidKind = (t: number): 'water' | 'acid' | 'magma' => (t === T.ACID_POOL ? 'acid' : t === T.MAGMA ? 'magma' : 'water');
@@ -1216,7 +1219,8 @@ function boot(): void {
         if (game.inDunes && !wasDunes) ui.areaTitle.show('Dune Sea', 'Buried sand: break in from the side, or it pours in', '#f0d08a');
         wasDunes = game.inDunes;
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));
-        sfx.updateMusic({ biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden });
+        musicMood = { biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden, dunes: game.inDunes };
+        sfx.updateMusic(musicMood);
       }
       renderer.zipLabel = ui.touch ? 'RIDE' : `${input.padMode ? 'L3' : capLabel(game.keys.interact)} RIDE`;
       const mouseAim = input.mouse.has && ui.screen === 'play' && !ui.touch ? renderer.screenToTile(input.mouse.x * dpr, input.mouse.y * dpr) : null;
@@ -1275,7 +1279,7 @@ function boot(): void {
   window.addEventListener('error', (e) => console.error('Uncaught', e.error ?? e.message));
 
   if (new URLSearchParams(location.search).has('e2e')) {
-    (window as unknown as { __terrabound: unknown }).__terrabound = { game, ui, renderer, input, act, fx };
+    (window as unknown as { __terrabound: unknown }).__terrabound = { game, ui, renderer, input, act, fx, mood: () => musicMood };
   }
   requestAnimationFrame(frame);
 }

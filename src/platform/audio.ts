@@ -115,7 +115,7 @@ export class Sfx {
       this.nextBarAt = 0;
       return;
     }
-    const key = `${m.biome}|${m.layer}|${m.night}|${m.boss}|${m.bossId ?? ''}|${m.fungal ? 1 : 0}`;
+    const key = `${m.biome}|${m.layer}|${m.night}|${m.boss}|${m.bossId ?? ''}|${m.fungal ? 1 : 0}|${m.dunes ? 1 : 0}`;
     if (key !== this.moodKey) {
       // Mood change: start fresh on the next bar boundary.
       this.moodKey = key;
@@ -133,9 +133,24 @@ export class Sfx {
         const src = this.ctx.createBufferSource();
         const ng = this.ctx.createGain();
         src.buffer = this.noiseBuf;
-        ng.gain.setValueAtTime(n.vol, t0);
-        ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        src.connect(ng).connect(g);
+        if (n.len > 1) {
+          // Wind gust (dune mood): swell in, fade out, through a soft band so it whooshes instead of hissing.
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(500, t0);
+          bp.frequency.linearRampToValueAtTime(1100, t0 + dur * 0.45);
+          bp.frequency.linearRampToValueAtTime(400, t0 + dur);
+          bp.Q.value = 0.8;
+          ng.gain.setValueAtTime(0.0001, t0);
+          ng.gain.linearRampToValueAtTime(n.vol, t0 + dur * 0.45);
+          ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          src.loop = true;
+          src.connect(bp).connect(ng).connect(g);
+        } else {
+          ng.gain.setValueAtTime(n.vol, t0);
+          ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          src.connect(ng).connect(g);
+        }
         src.start(t0);
         src.stop(t0 + dur + 0.02);
         continue;
