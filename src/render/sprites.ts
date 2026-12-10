@@ -857,9 +857,9 @@ export const MITE_ROWS: string[][] = LEGS2('  oo oo  oo oo', ' o  o o  o  o').ma
 /** Capling (Fungal Caverns native): a cap-headed hopper with glowing spots and gill stripes. 15x12; eye faces right. */
 const CAPLING_TOP = [
   '     oooooo',
-  '   ooecccceoo',
-  '  oceccdcccdeo',
-  ' occcdcceccccco',
+  '   oobccccboo',
+  '  ocbccdcccdbo',
+  ' occcdccbccccco',
   ' oCcCcCcCcCcCco',
   '  ooooohhhoooo',
   '     ohhhheEo',
@@ -869,7 +869,7 @@ const CAPLING_TOP = [
 ];
 export const CAPLING_ROWS: string[][] = [
   [...CAPLING_TOP, '     oo   oo', '    oo     oo'],
-  [...CAPLING_TOP.map((r, i) => (i === 1 ? '   ooeccccdoo' : i === 3 ? ' occcdcceccccco' : r)), '      oo oo', '      o   o'],
+  [...CAPLING_TOP.map((r, i) => (i === 1 ? '   oobccccdoo' : i === 3 ? ' occcdccbccccco' : r)), '      oo oo', '      o   o'],
 ];
 
 /** Ember wisp: a ball of flame with tongues trailing behind that flicker over three frames. 16x11. */
@@ -1629,7 +1629,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   skitter: { sprite: 'skitter', remap: { c: '#4a3a40', C: '#241a20', d: '#7a626a', v: '#ff7a2a', V: '#ffd24a', e: '#ffd24a', E: '#fff2b0', h: '#c86a3a', H: '#6a3220' }, size: 1.15, burst: '#ff7a2a' },
   tender: { sprite: 'tender', remap: { c: '#9a6ee0', C: '#56368c', d: '#d8bcff', v: '#f0e4ff', V: '#ffffff', e: '#ffcf4a', E: '#fff2b0', h: '#7ff4ff', H: '#2f9ab0' }, size: 1.2, burst: '#d8bcff' },
   snare: { sprite: 'snare', remap: { c: '#d8486a', C: '#7a2244', d: '#ff8aa0', v: '#c8e06a', V: '#fff4c0', e: '#e9ff5a', E: '#fdffd0', h: '#5fae45', H: '#2a5e2b' }, size: 1.15, burst: '#ff8aa0' },
-  capling: { sprite: 'capling', remap: { c: '#a862c0', C: '#5a2e70', d: '#e2b0f0', h: '#e8dcc0', H: '#a89870', e: '#b4ff5a', E: '#f4ffd0' }, size: 1.2, burst: '#c8ff7a' },
+  capling: { sprite: 'capling', remap: { c: '#a862c0', C: '#5a2e70', d: '#e2b0f0', h: '#e8dcc0', H: '#a89870', b: '#b4ff5a', e: '#9aff5a', E: '#f4ffd0' }, size: 1.2, burst: '#c8ff7a' },
   puffer: { sprite: 'puffer', remap: { c: '#7a4a8a', C: '#46285a', d: '#c47ab0', v: '#c8e06a', V: '#f4ffb0', e: '#e9ff5a', E: '#fdffd0', h: '#4f9a3f', H: '#2a5e2b' }, size: 1.2, burst: '#c8e06a' },
   hulk: { sprite: 'hulk', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#d6ecfa', h: '#ffffff', e: '#36e0e8', E: '#c8ffff' }, size: 1.4, burst: '#cfe8ff' },
 };
