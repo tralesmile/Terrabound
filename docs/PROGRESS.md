@@ -1542,3 +1542,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Dune Sea slice 2 (sandstone palette for the sea sand, dry wind music mood), then the sandworm; accessible dig toggle (P12-H); raid cue in the dive music; return-reaction line.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; sea sand still uses the purple crystal-sand look; spore caps still look like circuit tiles.
+
+## 2026-12-10 Scheduled run 144
+
+**Done:** Baseline green (1535 unit tests, all e2e). Dune Sea slice 2a: the seas get their own tile, `T.DUNE` (Dune sand, id 88), loose like crystal sand (same dig time and drop, in `FALLS`) but drawn in warm sandstone with three wind-ripple crests per tile that wrap across neighbours (`duneMarks` in `render/sprites.ts`); seas and vault roofs use it, minimap and tile tip too. 5 new unit tests (1540 total), 1 new e2e check (vault roof measured warm on screen), screenshot 20h reviewed. No save change (new tile id only; old saves never contain it). JS about 248 KB gzip. Research topic 0, one page read (GMTK camera guide).
+
+**Next:** Dune Sea dry wind music mood, then the sandworm; sand pour cue and platform-snap camera (P12-H, new); accessible dig toggle; raid cue in the dive music.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; spore caps still look like circuit tiles; ripples are subtle in unlit sand.

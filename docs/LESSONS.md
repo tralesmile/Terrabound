@@ -557,3 +557,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-10 run 143
 - A sea placed by noise did not guarantee the mechanic it advertises (vault roofs had iron, not sand, over them). Guard: when a structure exists to show a mechanic, place the tiles that make it work explicitly and pin them in a test (`dunes.test.ts` checks every roof column is sand).
 - An ASCII dump test (temporary file in `tests/`, deleted after) showed the world gen result in seconds; faster than guessing from ratios.
+
+## 2026-12-10 run 144
+- Adding a tile id touches about ten tables (tiles, falling, autotile BLOCKS and SLOPED, terrain NATURAL, breakfx, sprites LOOK and minimap, tiletip, and any e2e that checks a raw id). Copy the latest similar tile (`grep -rn GRAVEL`) as the checklist, and grep `e2e/smoke.mjs` for the old numeric id (the dune check used `=== 16`).
+- Worktree plus research during the 22-minute baseline gate again kept the gate clean; ship from the main tree after a fast-forward.
