@@ -120,6 +120,7 @@ import { BANDS, BRUSH_PX, SETTLE, WIND_PX, bandOffsets, breeze, brushes, pliancy
 import { daylight, sunHeight, dayPhase } from '../sim/daynight';
 import { weatherLight } from '../sim/weather';
 import { B, BIOME_IDS } from '../sim/biomes';
+import { contactShadow, groundGap } from './footshadow';
 import { ENEMY_SCALE, MOSS_H, TILE_COLORS, TS, VARIANTS, atlasCol, buildAtlas, buildMoss, buildWallAtlas, DRONE_W, TRADER_W, robotRows, MEDIC_REMAP, GUNSMITH_REMAP, SCIENTIST_REMAP, type RobotKind, npcSitRows, npcBedHeadRows, blanketRows, npcHop, MERCHANT_REMAP, MERCHANT_CRATE, drawEnemySprite, enemyFrame, ENEMY_LOOKS, ENEMY_W, drawPlayer, drawRows, PAL, droneRows, makeCanvas, wallRow, VEHICLES, vehicleRows, wheelSpinTime, cargoRattle } from './sprites';
 import { beamLine } from '../sim/enemyai';
 import { isOpen } from '../sim/opening';
@@ -623,6 +624,7 @@ export class Renderer {
       for (const id of this.enemySinks.keys()) if (!alive.has(id)) this.enemySinks.delete(id);
     }
     this.mimicsShown = { hidden: 0, gaping: 0, opening: 0 };
+    this.shadowsShown = 0;
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
       const ex = this.sx(e.x, shakeX);
@@ -632,6 +634,7 @@ export class Renderer {
       const ey = this.sy(e.y + Math.max(stepEase(e.lift ?? 0), sink), shakeY);
       const w = d.halfW * 2 * ts;
       const h = d.h * ts;
+      if (!e.buried && !e.disguised) this.drawFootShadow(ctx, e.x, e.y, ey, d.halfW * ts, shakeX, shakeY, (x, y) => world.isSolid(x, y));
       if (e.raid) {
         // Raiders carry a red war-glow and a bobbing chevron so they read as tonight's wave.
         ctx.fillStyle = 'rgba(255,60,50,0.22)';
@@ -1023,6 +1026,7 @@ export class Renderer {
     const aura = game.riding ? null : setAura(game.sets, time);
     this.setAuraShown = aura?.color ?? null;
     if (aura) this.drawSetAura(ctx, px, py, scale, aura);
+    if (!veh && !swimming) this.drawFootShadow(ctx, b.x, b.y, py, 0.45 * ts, shakeX, shakeY, (x, y) => world.isSolid(x, y));
     drawPlayer(ctx, px, py + (seated ? 2 * scale : 0), scale, {
       ambient,
       swim: swimming ? { moving: swimMoving } : undefined,
@@ -1936,6 +1940,24 @@ export class Renderer {
   zipPromptShown = false;
   /** Prompt text over an anchor; main sets it from the key binding or touch mode. */
   zipLabel = 'E RIDE';
+
+  /** Bodies drawn with a contact shadow this frame (e2e reads it). */
+  shadowsShown = 0;
+
+  /** Soft ellipse on the floor under a body (footshadow.ts); on the ground it sits at the drawn feet. */
+  private drawFootShadow(ctx: CanvasRenderingContext2D, x: number, feetY: number, drawnFeet: number, halfW: number, shakeX: number, shakeY: number, isSolid: (x: number, y: number) => boolean): void {
+    const gap = groundGap(isSolid, x, feetY);
+    const s = contactShadow(gap, halfW);
+    if (!s || gap === null) return;
+    const gy = gap < 0.05 ? drawnFeet : this.sy(feetY + gap, shakeY);
+    ctx.fillStyle = `rgba(0,0,0,${s.alpha.toFixed(3)})`;
+    ctx.beginPath();
+    // Centre a little below the surface line so most of it lands on the ground face, not the backdrop.
+    const ry = Math.max(1, 2 * this.scale);
+    ctx.ellipse(this.sx(x, shakeX), gy + ry * 0.5, s.rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    this.shadowsShown++;
+  }
 
   private drawZiplines(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
     const ts = TS * this.scale;

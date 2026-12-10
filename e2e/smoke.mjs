@@ -2138,6 +2138,9 @@ try {
     const onCap = await sinkAt(stair.x + 0.5);
     await page.screenshot({ path: path.join(out, '11f-slope-walk.png') });
     const onFlat = await sinkAt(stair.x - 0.5);
+    // Contact shadow (footshadow.ts): standing on flat ground the player casts one on the floor.
+    const shadowOn = await page.evaluate(() => window.__terrabound.renderer.shadowsShown);
+    check('the player standing on ground casts a soft contact shadow', shadowOn >= 1, JSON.stringify({ shadowOn }));
     check('standing on a slope cap draws the feet on the diagonal, flat ground does not sink', onCap.ground && onCap.sink > 0.35 && onCap.sink < 0.65 && onFlat.sink < 0.05, JSON.stringify({ onCap, onFlat }));
     // Walkers follow the diagonal too: a crawler on the cap is drawn sunk into it, not floating over the cut.
     await page.evaluate((st) => {
