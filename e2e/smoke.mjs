@@ -2992,6 +2992,41 @@ try {
     window.__terrabound.game.enemies = [];
     if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
   });
+  // Fungal mood: walking into a spore garden switches the music and shows the area title card (screenshot 20g).
+  const gmood = await page.evaluate(async () => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const w = g.world;
+    const home = { x: g.body.x, y: g.body.y };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    // Start from the pad, far from any garden, so the walk-in is a real entry.
+    Object.assign(g.body, { x: w.padX + 0.5, y: w.padY, vx: 0, vy: 0 });
+    await wait(1200);
+    const offBefore = g.inGarden;
+    t.ui.areaTitle.age = -1;
+    t.ui.areaTitle.last.clear();
+    let spot = null;
+    for (let y = 0; y < w.h && !spot; y++)
+      for (let x = 30; x < w.w - 30; x++) {
+        if (y < w.surface[x] + 30 || ![0, 1, 2].every((k) => w.get(x + k, y) === 87 && [1, 2].every((r) => w.get(x + k, y - r) === 0))) continue;
+        spot = { x, y };
+        break;
+      }
+    if (!spot) return { spot };
+    Object.assign(g.body, { x: spot.x + 1.5, y: spot.y - 0.001, vx: 0, vy: 0 });
+    g.enemies = [];
+    await wait(1400);
+    g.enemies = [];
+    g.hp = g.derived.maxHp;
+    window.__gardenMoodHome = home;
+    return { spot, offBefore, on: g.inGarden, name: t.ui.areaTitle.name, alpha: t.ui.areaTitle.alpha() };
+  });
+  await page.screenshot({ path: path.join(out, '20g-fungal-title.png') });
+  check('walking into a spore garden turns on the fungal music mood and shows the Fungal Caverns title card', !!gmood.spot && gmood.offBefore === false && gmood.on && gmood.name === 'Fungal Caverns' && gmood.alpha > 0.9, JSON.stringify(gmood));
+  await page.evaluate(() => {
+    const h = window.__gardenMoodHome;
+    if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+  });
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;

@@ -548,3 +548,8 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - Building the whole slice in a `git worktree` (with node_modules symlinked) while the baseline gate ran in the main tree worked well: no gate pollution, and a probe e2e ran against the worktree build.
 - I recoloured the capling's cap spots with the `e` letter after running its tests; `e` is reserved for the eye (`eyeOffset` finds the first `e`), so the ship gate went red. Guard: after any sprite edit, rerun `biomesprites`, `gallery` and the kind's own test before committing; glow details that are not the eye use `b`.
 - The capling's gallery spot passed the spot tests but sat on the wildlife row, which is drawn as a line, not as spots. Guard: `gallery.test.ts` rejects spots on that row; always look at `10-gallery.png` after adding a spot.
+
+## 2026-12-10 run 142
+- My new e2e block reused the name `garden`, already declared earlier in `smoke.mjs`; the whole e2e died at load and cost a build-and-run cycle. Guard: `node --check e2e/smoke.mjs` before every e2e run after editing it, and give new blocks a distinct prefix.
+- The new garden check assumed the previous check's "home" spot was outside any garden; it was inside one, so the walk-in was not an entry. Guard: checks that test an entry transition first move the player to the pad and wait for the state to settle.
+- The worktree's `node_modules` symlink was committed by `git add -A` (`.gitignore` had `node_modules/`, which only matches a directory, not a symlink) and the fast-forward replaced the main tree's real `node_modules` with a symlink loop; tsc then exited 216 with no message. Guard: `.gitignore` now says `node_modules` (no slash); in a worktree, stage files by path, never `git add -A`.

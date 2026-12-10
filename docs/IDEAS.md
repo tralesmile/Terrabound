@@ -223,3 +223,9 @@
 - Idea: a native fungal foe that drifts inside the haze and is only safe to fight from above it (fits the bounce caps).
 - Weakest graphics: the haze reads best over wide gardens; lone caps give a small puff the suit hides. Weakest feel: no cough or hiss when the breath runs out in spores.
 - Weakest progression: no Mk II gear. Weakest controls: no controller walk-through of every menu. Performance: full vitest takes 6.5 min on this container.
+
+## 2026-12-10 run 142
+- Done: Fungal Caverns closes with its own music mood (dreamy whole-tone, bass that bounces an octave like the caps) and a large "FUNGAL CAVERNS" area title card on entry; the card is reusable for every next biome.
+- Idea: raid nights leak a low drone into the dive music as the warning nears (P12-H), so base danger is heard underground.
+- Idea: capling landing squash and a cap puff when it lands on a cap.
+- Weakest graphics: spore caps still read as tech tiles at a glance. Weakest feel: music changes cut at the bar instead of crossfading. Weakest progression: no Mk II gear. Weakest UI: two styles of area naming now (left DISCOVERED card for surface biomes, centred title for gardens); unify on first visits.

@@ -1526,3 +1526,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** fungal music mood (closes Fungal Caverns), then the next biome; return-reaction line from how the dive ended (P12-H, merges the run 133 item); capling landing squash; bank card next-upgrade bar.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; spore caps still look like circuit tiles.
+
+## 2026-12-10 Scheduled run 142
+
+**Done:** Baseline green (1523 unit tests, all e2e). Fungal Caverns slice 5, the last: near a spore garden the music switches to a fungal mood (`fungal` in `Mood`, `composeFungal`, F whole-tone, 66 bpm, bass that bounces an octave, echoed high drips) via `gardenMood` in `sim/spores.ts` (3 caps within 10 tiles start it, it holds until no cap within 18), checked twice a second as `game.inGarden`. Walking in shows a large FUNGAL CAVERNS area title card (`ui/areatitle.ts`, 90 s cooldown per name), reusable for the next biomes. 6 new unit tests (1529 total), 1 new e2e check, screenshot 20g reviewed. No save change. Research topic 6, one page read.
+
+**Next:** Dune Sea slice 1 (falling sand, buried vault) with the area title card; raid cue in the dive music (P12-H); return-reaction line; capling landing squash.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; spore caps still look like circuit tiles; music changes cut at the bar instead of crossfading.

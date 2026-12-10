@@ -9,6 +9,8 @@ export interface Mood {
   boss: boolean;
   /** Which boss is active (picks a signature motif); optional. */
   bossId?: string;
+  /** Near a spore garden (Fungal Caverns): a dreamy whole-tone mood with dripping echoes and a bouncing bass. */
+  fungal?: boolean;
 }
 
 export type Voice = 'pad' | 'bass' | 'lead' | 'drum';
@@ -32,6 +34,9 @@ const SCALES: Record<number, { root: number; steps: number[] }> = {
   4: { root: 52, steps: [0, 2, 3, 7, 8] }, // Frozen Spires: sparse minor, icy
 };
 
+/** Fungal Caverns: F whole-tone, soft and strange (no leading tone, so it floats). */
+export const FUNGAL_SCALE = { root: 53, steps: [0, 2, 4, 6, 8, 10] };
+
 export const BEATS_PER_BAR = 4;
 
 export function midiToFreq(m: number): number {
@@ -47,11 +52,13 @@ function h(a: number, b: number): number {
 /** Tempo in beats per minute: slower and lower deeper down, faster in boss fights. */
 export function tempo(m: Mood): number {
   if (m.boss) return m.bossId === 'warden' ? 144 : 132;
+  if (m.fungal) return 66;
   return Math.max(56, 84 - m.layer * 8 - (m.night ? 6 : 0));
 }
 
 /** Notes of one bar. Chord changes every bar on a 4-bar loop; the lead varies with the bar number. */
 export function composeBar(m: Mood, bar: number): Note[] {
+  if (m.fungal && !m.boss) return composeFungal(m, bar);
   const sc = SCALES[m.biome] ?? SCALES[0];
   const root = sc.root - m.layer * 5 - (m.boss ? 12 : 0);
   const deg = (i: number): number => {
@@ -86,6 +93,34 @@ export function composeBar(m: Mood, bar: number): Note[] {
   if (m.boss) for (let b = 0; b < BEATS_PER_BAR; b++) {
     out.push({ beat: b, len: 0.2, freq: 60, voice: 'drum', vol: 0.18 });
     out.push({ beat: b + 0.5, len: 0.05, freq: 8000, voice: 'drum', vol: 0.03 });
+  }
+  return out;
+}
+
+/**
+ * Spore garden bar: a held whole-tone pad, a bass that bounces an octave up and back (the caps spring),
+ * and sparse high "drips", each answered by a quieter echo half a beat later. Same layer shift as the rest.
+ */
+function composeFungal(m: Mood, bar: number): Note[] {
+  const root = FUNGAL_SCALE.root - Math.min(2, m.layer) * 2;
+  const deg = (i: number): number => {
+    const n = FUNGAL_SCALE.steps.length;
+    return root + FUNGAL_SCALE.steps[((i % n) + n) % n] + Math.floor(i / n) * 12;
+  };
+  const chordRoot = [0, 2, 1, 3][bar % 4];
+  const out: Note[] = [];
+  for (const k of [0, 2, 4]) out.push({ beat: 0, len: BEATS_PER_BAR, freq: midiToFreq(deg(chordRoot + k)), voice: 'pad', vol: m.night ? 0.03 : 0.04 });
+  // Bounce: low, high an octave up, low again, a short hop on the last off-beat.
+  const b0 = deg(chordRoot) - 12;
+  for (const [beat, up] of [[0, 0], [1.5, 12], [2, 0], [3.5, 12]] as const) out.push({ beat, len: up ? 0.3 : 1.2, freq: midiToFreq(b0 + up), voice: 'bass', vol: up ? 0.05 : 0.08 });
+  // Drips: at most three per bar, high register, each with an echo.
+  let drips = 0;
+  for (let s = 0; s < BEATS_PER_BAR * 2 - 1 && drips < 3; s++) {
+    if (h(bar * 3 + 101, s) > 0.3) continue;
+    drips++;
+    const f = midiToFreq(deg(chordRoot + 6 + Math.floor(h(bar, s + 41) * 5)));
+    out.push({ beat: s / 2, len: 0.25, freq: f, voice: 'lead', vol: 0.045 });
+    out.push({ beat: s / 2 + 0.5, len: 0.25, freq: f, voice: 'lead', vol: 0.02 });
   }
   return out;
 }

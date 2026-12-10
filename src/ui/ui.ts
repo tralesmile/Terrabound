@@ -55,6 +55,7 @@ import { MERCHANT_STOCK } from '../sim/merchant';
 import { MODS, MOD_IDS, type ModId } from '../sim/mods';
 import { RESEARCH, RESEARCH_IDS, type ResearchId } from '../sim/research';
 import type { Trade } from '../sim/npcs';
+import { AreaTitle } from './areatitle';
 import { goalCardHeight, goalCardLayout, hudAnchors } from './hudlayout';
 import { GHOST_AFTER, GHOST_FADE, extraLine, ghostText, mergeTarget, toastColumn, toastGhost, toastParts, toastSlide, wrapText, type ToastKind } from './toastfx';
 
@@ -331,6 +332,8 @@ export class UI {
   /** Settings: touch move stick on the left (0) or right (1); the hint follows it. */
   stickSide = 0;
   toasts: Toast[] = [];
+  /** Fading name card when entering a named area (areatitle.ts). */
+  areaTitle = new AreaTitle();
   /** Where each toast pill was drawn last frame (e2e layout checks). */
   toastRects: { x: number; y: number; w: number; h: number }[] = [];
   private rects: Rect[] = [];
@@ -396,6 +399,7 @@ export class UI {
   }
 
   update(dt: number): void {
+    this.areaTitle.tick(dt);
     this.newWorldArmed = Math.max(0, this.newWorldArmed - dt);
     this.dailyArmed = Math.max(0, this.dailyArmed - dt);
     for (const t of this.toasts) {
@@ -456,6 +460,31 @@ export class UI {
   /** True when the pointer is over interactive UI (so the world should not dig underneath). */
   blocks(x: number, y: number): boolean {
     return this.hit(x, y) !== null || this.screen === 'title' || this.shopOpen || this.dronesOpen || this.settingsOpen;
+  }
+
+  /** Area name card: wide-spaced caps with a thin rule either side and a small subtitle under it. */
+  private drawAreaTitle(ctx: CanvasRenderingContext2D, w: number, h: number, u: number): void {
+    const t = this.areaTitle;
+    const a = t.alpha();
+    if (a <= 0) return;
+    const size = Math.round(Math.min(u * 1.3, w / 13));
+    const y = Math.round(h * 0.24);
+    ctx.save();
+    ctx.globalAlpha = a;
+    const label = t.name.toUpperCase().split('').join(String.fromCharCode(0x200a));
+    ctx.font = `bold ${size}px ${FONT}`;
+    const half = Math.min(w * 0.42, ctx.measureText(label).width / 2);
+    this.text(ctx, label, w / 2, y, size, t.color, 'center', w * 0.84);
+    // Rules grow outward as the card fades in.
+    const grow = Math.min(1, (t.age < 0 ? 1 : t.age) / 0.6);
+    const len = Math.min(w * 0.06 + u * 2, w / 2 - half - u * 0.4) * grow;
+    ctx.fillStyle = t.color;
+    if (len > 2) {
+      ctx.fillRect(Math.round(w / 2 - half - u * 0.4 - len), y, Math.round(len), Math.max(1, Math.round(u * 0.06)));
+      ctx.fillRect(Math.round(w / 2 + half + u * 0.4), y, Math.round(len), Math.max(1, Math.round(u * 0.06)));
+    }
+    if (t.sub) this.text(ctx, t.sub, w / 2, y + size * 0.95, Math.round(size * 0.5), '#d8e2d0', 'center', w * 0.8);
+    ctx.restore();
   }
 
   private text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, color = '#fff', align: CanvasTextAlign = 'left', maxW = 0): void {
@@ -668,6 +697,7 @@ export class UI {
       return;
     }
     this.drawHud(ctx, game, w, h, u, time);
+    this.drawAreaTitle(ctx, w, h, u);
     this.raidRect = null;
     if (!game.boss) this.bossChip = null;
     this.bossRect = null;

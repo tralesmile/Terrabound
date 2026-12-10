@@ -567,6 +567,7 @@ function boot(): void {
 
   /** Colour of the tile under the player's feet, for dust puffs. */
   const groundColor = (): string => TILE_COLORS[game.world.get(Math.floor(game.body.x), Math.floor(game.body.y + 0.05))] ?? '#9aa3b8';
+  let wasGarden = false;
   // Splash on entering/leaving a pool and air bubbles from the helmet while under (cosmetic only).
   let prevLiquid = 0;
   const liquidKind = (t: number): 'water' | 'acid' | 'magma' => (t === T.ACID_POOL ? 'acid' : t === T.MAGMA ? 'magma' : 'water');
@@ -1208,8 +1209,11 @@ function boot(): void {
       ui.learned.tick(dt);
       renderer.follow(game, dt);
       if (ui.screen === 'play') {
+        // Walking into a spore garden names the place once (area title card, areatitle.ts).
+        if (game.inGarden && !wasGarden) ui.areaTitle.show('Fungal Caverns', 'Spore garden: caps bounce, haze steals breath', '#b6f39a');
+        wasGarden = game.inGarden;
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));
-        sfx.updateMusic({ biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id });
+        sfx.updateMusic({ biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden });
       }
       renderer.zipLabel = ui.touch ? 'RIDE' : `${input.padMode ? 'L3' : capLabel(game.keys.interact)} RIDE`;
       const mouseAim = input.mouse.has && ui.screen === 'play' && !ui.touch ? renderer.screenToTile(input.mouse.x * dpr, input.mouse.y * dpr) : null;

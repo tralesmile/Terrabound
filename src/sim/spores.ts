@@ -111,3 +111,22 @@ export function caplingSpot(world: World, px: number, py: number, roll: number):
   if (caps.length === 0) return null;
   return caps[Math.min(caps.length - 1, Math.floor(roll * caps.length))];
 }
+
+/**
+ * Garden music: the fungal mood starts when enough open caps sit close by and only ends once none are
+ * in a wider ring, so walking the edge of a garden does not flip the music back and forth.
+ */
+export const GARDEN_MUSIC = {
+  /** Tiles: caps this close start the mood. */
+  enter: 10,
+  /** Caps needed within `enter` to start it. */
+  minCaps: 3,
+  /** Tiles: the mood holds while any cap is this close. */
+  leave: 18,
+};
+
+/** Is the fungal music mood on at (x, y)? `was` is the previous answer (hysteresis). Pure. */
+export function gardenMood(world: World, x: number, y: number, was: boolean): boolean {
+  if (was) return gardenCaps(world, x, y, GARDEN_MUSIC.leave).length > 0;
+  return gardenCaps(world, x, y, GARDEN_MUSIC.enter).length >= GARDEN_MUSIC.minCaps;
+}

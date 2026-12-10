@@ -106,7 +106,7 @@ import { BASE_HALF, BASE_KEEP, BASE_ROWS, captureBase, captureWalls, isBuilt, st
 import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
-import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, inHaze as hazeAt, sporeUnder } from './spores';
+import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, gardenMood, inHaze as hazeAt, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
 
 export const GRAVITY = 42;
@@ -525,6 +525,9 @@ export class Game {
   headUnder = false;
   /** Helmet inside a ripe spore garden's haze (spores.ts): it counts as under for the breath rule. */
   inHaze = false;
+  /** Near a spore garden: the music switches to the fungal mood (`gardenMood`, checked twice a second). */
+  inGarden = false;
+  private gardenT = 0;
   /** Seconds of held breath spent (breath.ts). */
   breathSpent = 0;
   /** The suit scrubbers are drawing extra battery right now. */
@@ -1270,6 +1273,8 @@ export class Game {
     this.breathSpent = 0;
     this.headUnder = false;
     this.inHaze = false;
+    this.inGarden = false;
+    this.gardenT = 0;
     this.scrubbersOn = false;
     this.debrisCd = 5;
     this.gasTick = 0;
@@ -1972,6 +1977,11 @@ export class Game {
     this.inLiquid = isLiquid(swimT) && covered ? swimT : 0;
     this.headUnder = this.inLiquid !== 0 && this.submergedAt(b.x, b.y - BODY_H + 0.3);
     this.inHaze = !this.headUnder && hazeAt(this.world, b.x, b.y - BODY_H + 0.3);
+    this.gardenT -= dt;
+    if (this.gardenT <= 0) {
+      this.gardenT = 0.5;
+      this.inGarden = gardenMood(this.world, b.x, b.y, this.inGarden);
+    }
     this.stepScrubbers(dt);
     // Falling lava (Ash Dunes lavafalls) burns like the magma it pours into.
     this.fallBurn = Math.max(0, this.fallBurn - dt);

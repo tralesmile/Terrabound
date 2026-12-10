@@ -215,3 +215,8 @@ One search only; results were generic juice checklists (hit-stop, coyote time, c
 - Supergiant on Hades (one page read): lines are picked from the state of the run (low health at a meeting, which encounters came first) with weights, and the stated goal is to take the sting out of dying so a death still feels like time well spent. https://gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death
 - Other listings found but not read: https://gamedeveloper.com/design/weaving-narratives-into-procedural-worlds , https://gamedeveloper.com/design/design-postmortem-story-driven-roguelike-sproggiwood
 - Kept: a one-line return reaction chosen from how the dive ended, weighted to avoid repeats (P12-H). Fits the loop: it rewards a bank or a death without a timer or a wall of text. Dropped: nothing.
+
+## 2026-12-10 run 142 (topic 6: automation, logistics, base building and defence)
+- Dome Keeper devs (one page read): mining and defence must feed each other; the wave timer is what makes digging choices matter; upgrades must feel big at once; a gadget that removes a chore (the resource lift) frees attention; sound cues carry information from one phase into the next. https://www.gamedeveloper.com/business/how-dome-keeper-focuses-on-systems-that-feed-into-one-another
+- Core Keeper automation (drills, conveyors, robot arms) listings found, page not reachable: https://www.supercraft.host/wiki/core_keeper/automation_conveyor_systems/
+- Kept: an audio raid cue during the dive (P12-H); our drones already do the lift's job. Dropped again: conveyors (shared stash, no real decision).

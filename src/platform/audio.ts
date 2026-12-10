@@ -115,7 +115,7 @@ export class Sfx {
       this.nextBarAt = 0;
       return;
     }
-    const key = `${m.biome}|${m.layer}|${m.night}|${m.boss}|${m.bossId ?? ''}`;
+    const key = `${m.biome}|${m.layer}|${m.night}|${m.boss}|${m.bossId ?? ''}|${m.fungal ? 1 : 0}`;
     if (key !== this.moodKey) {
       // Mood change: start fresh on the next bar boundary.
       this.moodKey = key;
