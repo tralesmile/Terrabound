@@ -210,3 +210,8 @@ One search only; results were generic juice checklists (hit-stop, coyote time, c
 - Apple's onboarding guide: start play at once, teach in short pieces at the moment a mechanic matters, defer non-essentials, keep a replayable how-to-play, greet returning players with something that serves the main goal. https://developer.apple.com/app-store/onboarding-for-games/
 - Unity on rewarded ads: keep them opt-in and in-app, tied to progress the player already wants, never blocking play. https://unity.com/blog/rewarded-ads-how-value-exchange-shapes-mobile-monetization
 - Kept: new hazards are taught by the HUD chip when they first bite (spore haze reuses the breath chip with a SPORES label). Backlog: a welcome-back line about what base drones did while you were away (no streaks); how-to-play page stays queued. Dropped: daily login rewards (streak pressure).
+
+## 2026-12-10 run 141 (topic 5: story, quests and lore delivery)
+- Supergiant on Hades (one page read): lines are picked from the state of the run (low health at a meeting, which encounters came first) with weights, and the stated goal is to take the sting out of dying so a death still feels like time well spent. https://gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death
+- Other listings found but not read: https://gamedeveloper.com/design/weaving-narratives-into-procedural-worlds , https://gamedeveloper.com/design/design-postmortem-story-driven-roguelike-sproggiwood
+- Kept: a one-line return reaction chosen from how the dive ended, weighted to avoid repeats (P12-H). Fits the loop: it rewards a bank or a death without a timer or a wall of text. Dropped: nothing.

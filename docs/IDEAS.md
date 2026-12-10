@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-10 run 141
+
+- Done: the capling, a mushroom-capped hopper that lives only in spore gardens and springs off caps to drop on you (glowing spots so it reads in the dark).
+- Weakest graphics: spore caps still read as teal circuit tiles in 20f (carried; needs a round cap silhouette over the block edge). Weakest feel: the capling has no landing squash or spore puff when it springs. Weakest controls: no touch quick block wheel (carried).
+- Weakest progression: the bank card at the pad still lacks the next-upgrade bar. Weakest UI: first visit stacks goal, discovery and welcome cards (carried). Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-12-09 run 139
 
 - Done: spore gardens glow in dark caves (soft light pools), spore bounce has its own rubbery bloop.

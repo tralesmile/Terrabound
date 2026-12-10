@@ -79,3 +79,35 @@ function hazeCapBelow(world: World, tx: number, y: number): number {
 export function inHaze(world: World, x: number, y: number): boolean {
   return hazeCapBelow(world, Math.floor(x), y) >= 0;
 }
+
+/**
+ * The capling (Fungal Caverns slice 4, the garden native): a small cap-headed hopper that lives only in
+ * spore gardens. Off a spore cap its hop springs much higher, so it drops on you from above: watch the
+ * caps, not just the floor. It glows, so it reads in the dark garden it lights.
+ */
+export const CAPLING = {
+  /** Gardens within this many tiles of the player let caplings spawn. */
+  reach: 14,
+  /** Hop take-off speed (tiles/s) from a spore cap; a plain floor hop is 11. */
+  capHop: 17,
+  /** It never spawns closer than this to the player (tiles, horizontal). */
+  minGap: 6,
+};
+
+/** Spore caps with two open rows above, within `r` tiles of (cx, cy), nearest rows first. Pure. */
+export function gardenCaps(world: World, cx: number, cy: number, r: number): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  const x0 = Math.floor(cx);
+  const y0 = Math.floor(cy);
+  for (let y = y0 - r; y <= y0 + r; y++)
+    for (let x = x0 - r; x <= x0 + r; x++)
+      if (world.get(x, y) === T.SPORE && world.get(x, y - 1) === T.AIR && world.get(x, y - 2) === T.AIR) out.push({ x, y });
+  return out;
+}
+
+/** A cap for a capling to appear on: at least `CAPLING.minGap` from the player, picked by `roll` in 0..1. */
+export function caplingSpot(world: World, px: number, py: number, roll: number): { x: number; y: number } | null {
+  const caps = gardenCaps(world, px, py, CAPLING.reach).filter((c) => Math.abs(c.x + 0.5 - px) >= CAPLING.minGap);
+  if (caps.length === 0) return null;
+  return caps[Math.min(caps.length - 1, Math.floor(roll * caps.length))];
+}

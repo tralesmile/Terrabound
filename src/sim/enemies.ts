@@ -5,6 +5,7 @@ import { B } from './biomes';
 import { LURK, stepAmbush } from './ambush';
 import { LEAP, stepLeaper } from './leaper';
 import { stepMimic } from './mimic';
+import { CAPLING, sporeUnder } from './spores';
 import { daze } from './opening';
 import { stepCharger, endRush, RAM } from './charger';
 import { ELITES, type EliteMod } from './elite';
@@ -18,7 +19,7 @@ import { stepSkitter, type Ember } from './skitter';
 import { pieceHarmless } from './split';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare' | 'tender' | 'skitter' | 'howler' | 'lodestone';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare' | 'tender' | 'skitter' | 'howler' | 'lodestone' | 'capling';
 
 export interface EnemyDef {
   name: string;
@@ -64,6 +65,8 @@ export interface EnemyDef {
   mimic?: boolean;
   /** Never moves or gets knocked back (a growth on the floor). */
   rooted?: boolean;
+  /** Lives only in spore gardens: spawns on a cap near the player, and its hop springs higher off one (spores.ts). */
+  garden?: boolean;
   /** Breathes a lingering spore cloud when you come close (puffer.ts). */
   puffer?: boolean;
   /** Marks your spot, lashes it and drags you in (snare.ts). */
@@ -132,15 +135,17 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   snatcher: { name: 'Scrap snatcher', hp: 18, speed: 2.4, contact: 0, halfW: 0.4, h: 0.65, flying: false, minDepth: 14, biome: B.WASTES, snatch: true, rare: 0.4, loot: [['iron_scrap', 1], ['copper_wire', 1]] },
   heap: { name: 'Scrap heap', hp: 30, speed: 1.2, contact: 11, halfW: 0.5, h: 0.85, flying: false, minDepth: 18, biome: B.WASTES, splits: true, rare: 0.5, loot: [['iron_scrap', 3], ['copper_wire', 1]] },
   lodestone: { name: 'Lodestone crab', hp: 30, speed: 1.3, contact: 10, halfW: 0.5, h: 0.7, flying: false, minDepth: 14, biome: B.WASTES, magnet: true, rare: 0.45, loot: [['iron_scrap', 3], ['copper_wire', 2]] },
+  capling: { name: 'Capling', hp: 14, speed: 2.6, contact: 8, halfW: 0.35, h: 0.6, flying: false, minDepth: 12, hop: true, garden: true, rare: 0.6, loot: [['biomass', 2]] },
   bolt: { name: 'Loose bolt', hp: 7, speed: 3.2, contact: 6, halfW: 0.25, h: 0.4, flying: false, minDepth: 18, brood: true, loot: [] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
 /** Kinds allowed at this depth in this biome (biome kinds only in their biome). */
-export function spawnableKinds(depth: number, biome: number, flyingOnly = false): EnemyKind[] {
+export function spawnableKinds(depth: number, biome: number, flyingOnly = false, nearGarden = false): EnemyKind[] {
   return (Object.keys(ENEMIES) as EnemyKind[]).filter((k) => {
     const d = ENEMIES[k];
     if (d.passive || d.brood) return false;
+    if (d.garden && (!nearGarden || flyingOnly)) return false;
     if (flyingOnly && (!d.flying || d.deepOnly)) return false;
     if (!flyingOnly && depth < d.minDepth) return false;
     return d.biome === undefined || d.biome === biome;
@@ -585,7 +590,8 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
     return;
   }
   // Hoppers leap at a nearby player on a fixed rhythm (phase keeps a pack out of sync).
-  if (d.hop && grounded && near && Math.floor((e.age + e.phase) / HOP_PERIOD) !== Math.floor((e.age + e.phase - dt) / HOP_PERIOD)) e.vy = -11;
+  if (d.hop && grounded && near && Math.floor((e.age + e.phase) / HOP_PERIOD) !== Math.floor((e.age + e.phase - dt) / HOP_PERIOD))
+    e.vy = d.garden && sporeUnder(world, e.x, e.y, d.halfW) ? -CAPLING.capHop : -11;
   if (e.lift) e.lift = Math.max(0, e.lift - dt * ENEMY_STEP_EASE);
   const r = moveAxis(world, e, e.vx * dt, e.vy * dt);
   if (r.hitY) e.vy = 0;

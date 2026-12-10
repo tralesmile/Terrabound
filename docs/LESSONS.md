@@ -542,3 +542,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - The repo clone started on a detached HEAD with no local `dev`; `git checkout dev` failed. Use `git fetch origin && git checkout -B dev origin/dev`.
 - Drafting the new module, test and render file in the scratchpad during the baseline gate, then copying in, kept the gate clean and saved most of a gate's wait.
 - Full vitest alone takes about 6.5 minutes here: run only the touched test files while iterating, and leave the full run to `npm run ship`.
+
+## 2026-12-10 run 141
+- A unit test hall near real world-gen content picked up wild spore caps and gave nonsense numbers (rock hop "higher" than cap hop). Guard: test halls that measure a tile mechanic clear that tile type from the surrounding area first (`capling.test.ts` hall).
+- Building the whole slice in a `git worktree` (with node_modules symlinked) while the baseline gate ran in the main tree worked well: no gate pollution, and a probe e2e ran against the worktree build.

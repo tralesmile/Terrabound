@@ -2953,6 +2953,45 @@ try {
     const h = window.__hazeHome;
     if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
   });
+  // Capling: the garden native springs high off a spore cap toward you (screenshot 20f).
+  const capling = await page.evaluate(async () => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const w = g.world;
+    const home = { x: g.body.x, y: g.body.y };
+    // A garden of at least 3 caps in a row with 4 open rows above, and solid floor 4-6 tiles to the left for the player.
+    let spot = null;
+    for (let y = 0; y < w.h && !spot; y++)
+      for (let x = 30; x < w.w - 30; x++) {
+        if (y < w.surface[x] + 30 || ![0, 1, 2].every((k) => w.get(x + k, y) === 87 && [1, 2, 3, 4].every((r) => w.get(x + k, y - r) === 0))) continue;
+        spot = { x, y };
+        break;
+      }
+    if (!spot) return { spot };
+    Object.assign(g.body, { x: spot.x - 3.5, y: spot.y, vx: 0, vy: 0 });
+    for (let k = -6; k < 0; k++) { w.set(spot.x + k, spot.y, 1); for (let r = 1; r <= 4; r++) w.set(spot.x + k, spot.y - r, 0); }
+    g.enemies = [{ id: 141, kind: 'capling', x: spot.x + 1.5, y: spot.y - 0.001, vx: 0, vy: 0, hp: 14, dir: -1, iframes: 0, age: 1.2, phase: 0 }];
+    let top = 0;
+    const t0 = performance.now();
+    let shot = false;
+    while (performance.now() - t0 < 2600) {
+      await new Promise((r) => requestAnimationFrame(r));
+      g.hp = g.derived.maxHp;
+      const e = g.enemies.find((o) => o.kind === 'capling');
+      if (!e) break;
+      top = Math.max(top, spot.y - e.y);
+      if (!shot && spot.y - e.y > 1.6) { shot = true; window.__capShot = true; await new Promise((r) => setTimeout(r, 0)); break; }
+    }
+    window.__capHome = home;
+    return { spot, top };
+  });
+  await page.screenshot({ path: path.join(out, '20f-capling.png') });
+  check('a capling springs high off a spore cap (higher than a plain 1.4-tile hop)', !!capling.spot && capling.top > 1.6, JSON.stringify(capling));
+  await page.evaluate(() => {
+    const h = window.__capHome;
+    window.__terrabound.game.enemies = [];
+    if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+  });
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;

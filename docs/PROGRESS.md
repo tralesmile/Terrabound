@@ -1518,3 +1518,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** native fungal foe, fungal music mood; welcome-back drone line (P12-H); per-biome dig sound and chip colour; bank card next-upgrade bar.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container.
+
+## 2026-12-10 Scheduled run 141
+
+**Done:** Baseline green (1518 unit tests, all e2e). Fungal Caverns slice 4: the capling (`capling` kind, `CAPLING`, `gardenCaps`, `caplingSpot` in `sim/spores.ts`), a mushroom-capped hopper that spawns only on spore caps near the player (never in bare halls, never as a night flier) and whose hop springs to 17 tiles/s off a cap (11 on rock), so it drops on you from above. Own code-drawn sprite with glow-key spots, codex and teach lines. 5 new unit tests (1523 total), 1 new e2e check, screenshot 20f reviewed. No save change (new enemy kind; `met` is a list of names). Research topic 5, one page read.
+
+**Next:** fungal music mood (closes Fungal Caverns), then the next biome; return-reaction line from how the dive ended (P12-H, merges the run 133 item); capling landing squash; bank card next-upgrade bar.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; spore caps still look like circuit tiles.

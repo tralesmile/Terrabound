@@ -106,7 +106,7 @@ import { BASE_HALF, BASE_KEEP, BASE_ROWS, captureBase, captureWalls, isBuilt, st
 import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
-import { bounceSpeed, inHaze as hazeAt, sporeUnder } from './spores';
+import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, inHaze as hazeAt, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
 
 export const GRAVITY = 42;
@@ -3543,7 +3543,8 @@ export class Game {
     const nightSurface = this.depth < 8 && dark && Math.abs(this.body.x - this.world.padX) > NIGHT_SAFE;
     if (this.depth < 8 && !nightSurface) return null;
     const col = Math.min(this.world.w - 1, Math.max(0, Math.floor(this.body.x)));
-    const kinds = spawnableKinds(this.depth, this.world.biome[col], nightSurface);
+    const garden = !nightSurface && gardenCaps(this.world, this.body.x, this.body.y, CAPLING.reach).length > 0;
+    const kinds = spawnableKinds(this.depth, this.world.biome[col], nightSurface, garden);
     if (kinds.length === 0) return null;
     const kind = kinds[Math.floor(this.rng() * kinds.length)];
     const rare = ENEMIES[kind].rare;
@@ -3554,6 +3555,13 @@ export class Game {
       const x = b.x + side * (9 + this.rng() * 8);
       const y = b.y + (this.rng() - 0.5) * 10;
       const e = makeEnemy(this.nextEnemyId, kind, Math.floor(x) + 0.5, Math.floor(y) + 1, this.rng() * 6.28);
+      if (ENEMIES[kind].garden) {
+        // Garden natives appear on a spore cap, never in bare rock halls.
+        const cap = caplingSpot(this.world, b.x, b.y, this.rng());
+        if (cap === null) return null;
+        e.x = cap.x + 0.5;
+        e.y = cap.y - 0.001;
+      }
       if (ENEMIES[kind].ambush) {
         // Roof dwellers move up from the picked spot to the ceiling, or this spot will not do.
         const perch = ceilingPerch(this.world, Math.floor(e.x), Math.floor(y));

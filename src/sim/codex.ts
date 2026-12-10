@@ -26,7 +26,7 @@ export interface CodexRow {
 }
 
 /** Field notes per creature: one line, shown once you have destroyed one. */
-const CREATURE_NOTES: Record<EnemyKind, string> = {
+export const CREATURE_NOTES: Record<EnemyKind, string> = {
   crawler: 'Scuttles along tunnel floors in packs. Blade it before it closes in.',
   flyer: 'A stray survey drone gone feral. Fragile, but it dives at your lamp.',
   vine: 'Overgrown Ruins only. A cable vine that learned to hunt. Drops biomass.',
@@ -47,6 +47,7 @@ const CREATURE_NOTES: Record<EnemyKind, string> = {
   howler: 'Frozen Spires only. Jump its frost or get behind it. A block in the way stops it.',
   skitter: 'Ash Dunes only. Hit it while it rears to stop the dash. Its embers die with it.',
   snare: 'Overgrown Ruins only. Step out of its amber ring; if caught, hit the bloom or break sight.',
+  capling: 'Spore gardens only. Off a cap it springs high and drops on you: watch the caps. Drops biomass.',
   puffer: 'Overgrown Ruins only. Its spore cloud stings once and then hangs. Drops biomass.',
   nest: 'A rust mound below 28 m that breeds gnats. Break it to drop them all.',
   gnat: 'Born only from scrap nests. One swing is enough. Leaves nothing behind.',
