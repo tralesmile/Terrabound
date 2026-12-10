@@ -1,4 +1,5 @@
 import { placeSpores } from './spores';
+import { placeDunes } from './dunes';
 import { noiseGrid, valueNoise, hash2 } from './rng';
 import { T, TILES, type Inventory } from './tiles';
 import { BIOMES, biomeLayout, type BiomeId } from './biomes';
@@ -298,6 +299,7 @@ export function generateWorld(seed: number, w = WORLD_W, h = WORLD_H): World {
   placeGates(world);
   placeSpores(world, seed);
   decorate(world);
+  placeDunes(world);
   world.version = 0;
   world.changes.length = 0;
   world.changesOverflow = false;

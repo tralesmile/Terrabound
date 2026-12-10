@@ -553,3 +553,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - My new e2e block reused the name `garden`, already declared earlier in `smoke.mjs`; the whole e2e died at load and cost a build-and-run cycle. Guard: `node --check e2e/smoke.mjs` before every e2e run after editing it, and give new blocks a distinct prefix.
 - The new garden check assumed the previous check's "home" spot was outside any garden; it was inside one, so the walk-in was not an entry. Guard: checks that test an entry transition first move the player to the pad and wait for the state to settle.
 - The worktree's `node_modules` symlink was committed by `git add -A` (`.gitignore` had `node_modules/`, which only matches a directory, not a symlink) and the fast-forward replaced the main tree's real `node_modules` with a symlink loop; tsc then exited 216 with no message. Guard: `.gitignore` now says `node_modules` (no slash); in a worktree, stage files by path, never `git add -A`.
+
+## 2026-12-10 run 143
+- A sea placed by noise did not guarantee the mechanic it advertises (vault roofs had iron, not sand, over them). Guard: when a structure exists to show a mechanic, place the tiles that make it work explicitly and pin them in a test (`dunes.test.ts` checks every roof column is sand).
+- An ASCII dump test (temporary file in `tests/`, deleted after) showed the world gen result in seconds; faster than guessing from ratios.

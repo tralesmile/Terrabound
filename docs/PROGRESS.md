@@ -1534,3 +1534,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Dune Sea slice 1 (falling sand, buried vault) with the area title card; raid cue in the dive music (P12-H); return-reaction line; capling landing squash.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; spore caps still look like circuit tiles; music changes cut at the bar instead of crossfading.
+
+## 2026-12-10 Scheduled run 143
+
+**Done:** Baseline green (1529 unit tests, all e2e). Dune Sea slice 1 (`sim/dunes.ts`): two to four buried seas of loose crystal sand per world in layers 0-1 (never across the circuit gate, at least 70 tiles from the pad, a solid floor under the sand so nothing hangs over air), each with a buried vault in its heart (two chests, a torch) whose roof carries two rows of sand: break in from the side, or dig the roof and the sea pours in (existing `falling.ts`). Entering a sea shows a DUNE SEA area title card (`game.inDunes`, `duneArea` with hysteresis). 6 new unit tests (1535 total), 1 new e2e check, screenshot 20h reviewed. No save change (world gen only; tiles come from the seed). Research topic 7, two pages read (CrazyGames tech rules, Xbox input guideline).
+
+**Next:** Dune Sea slice 2 (sandstone palette for the sea sand, dry wind music mood), then the sandworm; accessible dig toggle (P12-H); raid cue in the dive music; return-reaction line.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; sea sand still uses the purple crystal-sand look; spore caps still look like circuit tiles.

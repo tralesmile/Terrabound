@@ -106,6 +106,7 @@ import { BASE_HALF, BASE_KEEP, BASE_ROWS, captureBase, captureWalls, isBuilt, st
 import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
+import { duneArea } from './dunes';
 import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, gardenMood, inHaze as hazeAt, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
 
@@ -527,6 +528,8 @@ export class Game {
   inHaze = false;
   /** Near a spore garden: the music switches to the fungal mood (`gardenMood`, checked twice a second). */
   inGarden = false;
+  /** Inside a buried dune sea (`duneArea`, checked with the garden check). */
+  inDunes = false;
   private gardenT = 0;
   /** Seconds of held breath spent (breath.ts). */
   breathSpent = 0;
@@ -1274,6 +1277,7 @@ export class Game {
     this.headUnder = false;
     this.inHaze = false;
     this.inGarden = false;
+    this.inDunes = false;
     this.gardenT = 0;
     this.scrubbersOn = false;
     this.debrisCd = 5;
@@ -1981,6 +1985,7 @@ export class Game {
     if (this.gardenT <= 0) {
       this.gardenT = 0.5;
       this.inGarden = gardenMood(this.world, b.x, b.y, this.inGarden);
+      this.inDunes = duneArea(this.world, b.x, b.y, this.inDunes);
     }
     this.stepScrubbers(dt);
     // Falling lava (Ash Dunes lavafalls) burns like the magma it pours into.

@@ -568,6 +568,7 @@ function boot(): void {
   /** Colour of the tile under the player's feet, for dust puffs. */
   const groundColor = (): string => TILE_COLORS[game.world.get(Math.floor(game.body.x), Math.floor(game.body.y + 0.05))] ?? '#9aa3b8';
   let wasGarden = false;
+  let wasDunes = false;
   // Splash on entering/leaving a pool and air bubbles from the helmet while under (cosmetic only).
   let prevLiquid = 0;
   const liquidKind = (t: number): 'water' | 'acid' | 'magma' => (t === T.ACID_POOL ? 'acid' : t === T.MAGMA ? 'magma' : 'water');
@@ -1212,6 +1213,8 @@ function boot(): void {
         // Walking into a spore garden names the place once (area title card, areatitle.ts).
         if (game.inGarden && !wasGarden) ui.areaTitle.show('Fungal Caverns', 'Spore garden: caps bounce, haze steals breath', '#b6f39a');
         wasGarden = game.inGarden;
+        if (game.inDunes && !wasDunes) ui.areaTitle.show('Dune Sea', 'Buried sand: break in from the side, or it pours in', '#f0d08a');
+        wasDunes = game.inDunes;
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));
         sfx.updateMusic({ biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden });
       }

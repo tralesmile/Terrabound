@@ -229,3 +229,9 @@
 - Idea: raid nights leak a low drone into the dive music as the warning nears (P12-H), so base danger is heard underground.
 - Idea: capling landing squash and a cap puff when it lands on a cap.
 - Weakest graphics: spore caps still read as tech tiles at a glance. Weakest feel: music changes cut at the bar instead of crossfading. Weakest progression: no Mk II gear. Weakest UI: two styles of area naming now (left DISCOVERED card for surface biomes, centred title for gardens); unify on first visits.
+
+## 2026-12-10 run 143
+- Done: Dune Sea buried seas with a vault whose sand roof punishes digging straight down: a new decision (side entry) out of an old mechanic.
+- Idea: a sandworm that swims through sea sand only (dust ripples telegraph it), so the sea is a place to cross fast; fits the battery clock.
+- Idea: an accessible dig toggle (tap to start and stop) for long holds (P12-H).
+- Weakest graphics: sea sand is the same purple crystal sand as the surface, so the sea does not read as its own biome yet; give it a warm sandstone ramp. Weakest UI: the left DISCOVERED card and the centred area title show at once on vault entry. Weakest controls: hold-to-dig with no toggle.

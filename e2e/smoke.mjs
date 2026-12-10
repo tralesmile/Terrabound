@@ -3027,6 +3027,35 @@ try {
     const h = window.__gardenMoodHome;
     if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
   });
+  // Dune Sea: stepping into a buried vault names the place (area title card, screenshot 20h).
+  const duneT = await page.evaluate(async () => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const w = g.world;
+    const home = { x: g.body.x, y: g.body.y };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    Object.assign(g.body, { x: w.padX + 0.5, y: w.padY, vx: 0, vy: 0 });
+    await wait(1200);
+    const offBefore = g.inDunes;
+    t.ui.areaTitle.age = -1;
+    t.ui.areaTitle.last.clear();
+    const v = w.structures.find((st) => st.kind === 'vault' && st.x1 - st.x0 === 8 && st.y1 - st.y0 === 4);
+    if (!v) return { v };
+    const sandRoof = w.get(v.x0 + 3, v.y0 - 1) === 16;
+    Object.assign(g.body, { x: v.x0 + 4.5, y: v.y1 - 0.001, vx: 0, vy: 0 });
+    g.enemies = [];
+    await wait(1400);
+    g.enemies = [];
+    g.hp = g.derived.maxHp;
+    window.__duneHome = home;
+    return { v, sandRoof, offBefore, on: g.inDunes, name: t.ui.areaTitle.name, alpha: t.ui.areaTitle.alpha() };
+  });
+  await page.screenshot({ path: path.join(out, '20h-dune-vault.png') });
+  check('a buried dune vault sits under sand and entering it shows the Dune Sea title card', !!duneT.v && duneT.sandRoof && duneT.offBefore === false && duneT.on && duneT.name === 'Dune Sea' && duneT.alpha > 0.9, JSON.stringify(duneT));
+  await page.evaluate(() => {
+    const h = window.__duneHome;
+    if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+  });
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;
