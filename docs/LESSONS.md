@@ -561,3 +561,8 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-10 run 144
 - Adding a tile id touches about ten tables (tiles, falling, autotile BLOCKS and SLOPED, terrain NATURAL, breakfx, sprites LOOK and minimap, tiletip, and any e2e that checks a raw id). Copy the latest similar tile (`grep -rn GRAVEL`) as the checklist, and grep `e2e/smoke.mjs` for the old numeric id (the dune check used `=== 16`).
 - Worktree plus research during the 22-minute baseline gate again kept the gate clean; ship from the main tree after a fast-forward.
+
+## 2026-12-11 run 145
+- `git add -p` with scripted answers staged the wrong hunk of `smoke.mjs` (hunks are in file order, not the order I wrote them). Guard: after any `add -p`, check `git diff --cached <file>` before committing; prefer separate commits per slice by writing the e2e change only when its slice is ready.
+- A 40-line probe script in `e2e/` (own server, two screenshots, crop with PIL) judged a subtle render change in under a minute, without the 12-minute full e2e. Reuse the pattern, delete it after.
+- A first-pass contact shadow centred on the surface line lost half its area against the dark backdrop; zoomed crops caught it. Centre ground decals slightly below the surface line.

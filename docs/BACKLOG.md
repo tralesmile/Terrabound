@@ -105,7 +105,7 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 - [ ] Steam and Steam Deck page once stable (needs the owner).
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
-- [ ] (2026-12-11 run 145) Soft contact shadow (a dark ellipse, alpha by height above ground) under the player and enemies; render-only depth cue from the xDasher devlog.
+- [x] (run 145, `footshadow.ts`) (2026-12-11 run 145) Soft contact shadow (a dark ellipse, alpha by height above ground) under the player and enemies; render-only depth cue from the xDasher devlog.
 - [ ] (2026-12-10 run 144) Platform-snap vertical camera: while airborne from a jump, hold the camera's vertical position and only rise after landing higher (or when the player nears the screen top); falls keep the existing lead. GMTK camera guide, DKC Tropical Freeze; render-only in `camlead.ts`.
 - [ ] (2026-12-10 run 144) Sand pour cue: when five or more dune grains start falling within a second, play a low rising hiss/rumble and kick light camera trauma, so a collapsing sea reads (and sounds) like a pour, not single blocks (Noita lesson: the pour must be readable).
 - [ ] (2026-12-10 run 143) Accessible digging: a settings toggle that turns hold-to-dig into tap-to-start, tap-to-stop (and auto-repeat for the jetpack), so no action needs a long hold; Xbox accessibility guideline 107 asks for toggles instead of sustained holds, and digging is our most held input.

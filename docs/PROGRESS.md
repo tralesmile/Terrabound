@@ -1550,3 +1550,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Dune Sea dry wind music mood, then the sandworm; sand pour cue and platform-snap camera (P12-H, new); accessible dig toggle; raid cue in the dive music.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; spore caps still look like circuit tiles; ripples are subtle in unlit sand.
+
+## 2026-12-11 Scheduled run 145
+
+**Done:** Baseline green (1540 unit tests, all e2e). Dune Sea slice 2b: inside a sea the music switches to a dry mood (`dunes` in `Mood`, `composeDunes`, D phrygian dominant, 72 bpm, root-and-fifth drone, band-filtered wind gusts that swell, a phrase that falls by step every other bar). Polish: spore caps now read as mushrooms (pale crown spots, gills fanning to the stem; the old parallel stripes read as a vent grille), screenshots 20d and 20f reviewed. Research-driven polish: soft contact shadow under the player and walking foes, shrinking and fading with height (`render/footshadow.ts`), checked in a probe screenshot. 7 new unit tests (1547 total), 2 new e2e checks (dune mood via `__terrabound.mood()`, shadow drawn). No save change. JS about 240 KB gzip (all assets summed). Research topic 1, two pages read (xDasher devlog, Celeste lighting).
+
+**Next:** the sandworm (closes the Dune Sea); sand pour cue and platform-snap camera (P12-H); torch-side rim on the player (P12-H, edge-pixel method); accessible dig toggle.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; spore cap blocks keep a square outline at their sides.
