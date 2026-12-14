@@ -1558,3 +1558,12 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** the sandworm (closes the Dune Sea); sand pour cue and platform-snap camera (P12-H); torch-side rim on the player (P12-H, edge-pixel method); accessible dig toggle.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; spore cap blocks keep a square outline at their sides.
+
+## 2026-12-14 Scheduled run 146
+
+**Done:** Baseline green (1548 unit tests, all e2e). Dune Sea closed with its native foe, the sandworm (`sim/sandworm.ts`, `render/wormfx.ts`): swims only in dune sand, bulges the sand 0.75 s before it lunges, dives back if it lands on sand, flops harmless with the opening-hit chevron if it lands on rock, tumbles out if its sand is dug away. Spawns buried near a sea, one at a time, never elite. Sand pour cue (`stepPour` in `falling.ts`): five drops in 2.5 s give one hiss and rumble, dust and a screen kick. 15 new unit tests (1563 total), 2 new e2e checks, screenshots 20i-20l and gallery reviewed. No save change (new enemy kind). Research topic 2, three pages read.
+
+**Next:** Flooded Ruins slice 1; platform-snap camera (P12-H); ragged falling-sand clumps (IDEAS run 146); boss wind-up sounds with the punish glow.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; falling blocks look like square crates in flight; music changes cut at the bar instead of crossfading.
+

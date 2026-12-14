@@ -235,3 +235,10 @@ One search only; results were generic juice checklists (hit-stop, coyote time, c
 - Noel Berry, remaking Celeste's lighting (one page read): each light draws its cone into one colour channel of a shared atlas cell (four lights per cell, 256 lights on one 2048 texture), walls cut shadows with quads, then one composite pass; little CPU and GPU cost. https://medium.com/@NoelFB/remaking-celestes-lighting-3478d6f10bf
 - Rim-light shader listings (not read): Godot 2D rim light, PixFX. https://godotshaders.com/shader/2d-rim-light/
 - Kept: rim light by edge pixels (sharpens the run 137 item, canvas: outline mask tinted by the nearest glow colour); soft contact shadow under the player and enemies on ground. Dropped for now: per-light occlusion atlas (needs WebGL, waits for the optional post-process item).
+
+## 2026-12-14 run 146 (topic 2: enemy, boss and weapon design)
+- Sunderfolk "how we made the wurm" (one page read): testers found the burrow rules confusing until thresholds were cut; dust on emergence and livelier motion made the dive and surface states readable. https://dreamhaven.com/sunderfolk/how-we-made-the-wurm
+- Necesse review summary (one page read): bosses praised for mechanics to dodge, faulted for difficulty spikes; melee widely called underpowered. https://vaporlens.app/app/1169040/necesse
+- Game Developer on telegraphing (one page read): a short delay plus animation, sound, effects or rumble. https://gamedeveloper.com/design/enemy-attacks-and-telegraphing
+- Kept: the worm has one rule (sand), dust on every surface and dive, a sound tell; boss wind-up sounds (P12-H). Blade audit already queued (run 131).
+

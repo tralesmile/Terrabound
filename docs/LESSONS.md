@@ -566,3 +566,9 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - `git add -p` with scripted answers staged the wrong hunk of `smoke.mjs` (hunks are in file order, not the order I wrote them). Guard: after any `add -p`, check `git diff --cached <file>` before committing; prefer separate commits per slice by writing the e2e change only when its slice is ready.
 - A 40-line probe script in `e2e/` (own server, two screenshots, crop with PIL) judged a subtle render change in under a minute, without the 12-minute full e2e. Reuse the pattern, delete it after.
 - A first-pass contact shadow centred on the surface line lost half its area against the dark backdrop; zoomed crops caught it. Centre ground decals slightly below the surface line.
+
+## 2026-12-14 run 146
+- The gate is longer than the 10-minute command limit: a foreground `npm run check` is killed and looks like an e2e failure ("page has been closed"). Guard: start gates with `nohup bash -c "... ; echo EXIT \$? >> log" &` and poll for `EXIT`.
+- `node --check e2e/smoke.mjs && npm run build && node probe` skipped the build when the check failed, so the next probe ran a stale `dist` and looked like a sim bug. Guard: after fixing the syntax, rebuild explicitly before trusting a probe.
+- `g.hitStop = 9` freezes the whole sim, which makes a screenshot of a 0.5 s pose exact (used for 20i-20k). Reset it to 0 after.
+

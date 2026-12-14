@@ -1,5 +1,12 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-14 run 146
+
+- Done: the sandworm (a foe you beat with the terrain: land it on rock) and the sand pour cue (a collapsing sea sounds and shakes like one).
+- Weakest graphics: falling blocks keep their square chunk outline in flight, so a pour looks like crates (draw falling sand as a ragged clump). Weakest feel: music still cuts at the bar. Weakest controls: no touch quick block wheel.
+- Weakest progression: Dune vaults give ordinary chest loot; a sea-only find would pay for the risk. Weakest UI: award toast and welcome line stack over the upper left. Weakest performance: world-generation hitch on death (carried).
+- Idea: a charge or bomb in a sea should stun a buried worm up to the surface, so explosives become a worm hunting tool.
+
 ## 2026-12-11 run 145
 
 - Done: spore caps finally read as mushrooms (pale spots on the crown, gills that fan in to the stem; parallel stripes read as a vent grille); the Dune Sea has its own dry music (drone, wind gusts that swell, a phrase that slides downhill).
