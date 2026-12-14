@@ -107,6 +107,7 @@ import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
 import { duneArea } from './dunes';
+import { drownedArea } from './drowned';
 import { WORM, sandNear, wormHarmless, wormSpot } from './sandworm';
 import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, gardenMood, inHaze as hazeAt, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
@@ -535,6 +536,8 @@ export class Game {
   inGarden = false;
   /** Inside a buried dune sea (`duneArea`, checked with the garden check). */
   inDunes = false;
+  /** Inside a drowned hall's surroundings (`drownedArea`). */
+  inDrowned = false;
   private gardenT = 0;
   /** Seconds of held breath spent (breath.ts). */
   breathSpent = 0;
@@ -1284,6 +1287,7 @@ export class Game {
     this.inHaze = false;
     this.inGarden = false;
     this.inDunes = false;
+    this.inDrowned = false;
     this.gardenT = 0;
     this.scrubbersOn = false;
     this.debrisCd = 5;
@@ -1992,6 +1996,7 @@ export class Game {
       this.gardenT = 0.5;
       this.inGarden = gardenMood(this.world, b.x, b.y, this.inGarden);
       this.inDunes = duneArea(this.world, b.x, b.y, this.inDunes);
+      this.inDrowned = drownedArea(this.world, b.x, b.y, this.inDrowned);
     }
     this.stepScrubbers(dt);
     // Falling lava (Ash Dunes lavafalls) burns like the magma it pours into.

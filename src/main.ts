@@ -570,6 +570,7 @@ function boot(): void {
   const groundColor = (): string => TILE_COLORS[game.world.get(Math.floor(game.body.x), Math.floor(game.body.y + 0.05))] ?? '#9aa3b8';
   let wasGarden = false;
   let wasDunes = false;
+  let wasDrowned = false;
   /** The music mood last sent to the synth (exposed to e2e). */
   let musicMood: Mood | null = null;
   // Splash on entering/leaving a pool and air bubbles from the helmet while under (cosmetic only).
@@ -613,6 +614,13 @@ function boot(): void {
       case 'break':
         fx.addParticles(breakDebris(e.x + 0.5, e.y + 0.5, e.tile, TILE_COLORS[e.tile] ?? '#888888', Math.random), breakStyle(e.tile));
         fx.addShake(0.12);
+        if (e.tile === T.SLUICE) {
+          // The hatch gives way: one gush, a kick and a line, so opening it reads as a plan working.
+          sfx.splash(1);
+          fx.burst(e.x + 0.5, e.y + 0.5, '#8fd4ff', 18, 6);
+          fx.addShake(0.35);
+          ui.toast('Sluice open: the water is draining', '#8fd4ff', 2.6, 'sluice');
+        }
         break;
       case 'enemyhit':
         if (e.open) fx.opening(e.x, e.y, e.dmg);
@@ -1223,6 +1231,8 @@ function boot(): void {
         wasGarden = game.inGarden;
         if (game.inDunes && !wasDunes) ui.areaTitle.show('Dune Sea', 'Buried sand: break in from the side, or it pours in', '#f0d08a');
         wasDunes = game.inDunes;
+        if (game.inDrowned && !wasDrowned) ui.areaTitle.show('Flooded Ruins', 'Drowned hall: swim, or dig the sluice to drain it', '#8fd4ff');
+        wasDrowned = game.inDrowned;
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));
         musicMood = { biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden, dunes: game.inDunes };
         sfx.updateMusic(musicMood);

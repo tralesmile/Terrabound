@@ -80,6 +80,7 @@ const POI_NAMES: Record<StructureKind, string> = {
   lava: 'Lava pool',
   lavafall: 'Lavafall',
   cone: 'Cinder cone',
+  drowned: 'Drowned hall',
 };
 
 const POI_REWARD: Record<StructureKind, Inventory> = {
@@ -95,6 +96,7 @@ const POI_REWARD: Record<StructureKind, Inventory> = {
   lava: { crystal: 2, iron_scrap: 4 },
   lavafall: { crystal: 3, iron_scrap: 3 },
   cone: { crystal: 2, iron_scrap: 3, torch: 2 },
+  drowned: { crystal: 3, copper_wire: 3 },
 };
 
 /** Field-guide lines: what each place is good for, or how not to die there. */
@@ -111,9 +113,10 @@ export const POI_NOTES: Record<StructureKind, string> = {
   lava: 'Burns and chars the suit. Swim out fast.',
   lavafall: 'A burning sheet. A block in its path stops it.',
   cone: 'Erupts: when the glow swells, run. A block in the crater plugs it.',
+  drowned: 'A flooded store room. Dig the sluice grate to drain it.',
 };
 
-/** Every discoverable entry: the five biomes and seven kinds of point of interest. */
+/** Every discoverable entry: the five biomes and every kind of point of interest. */
 export const CODEX: CodexEntry[] = [
   ...BIOME_IDS.map((b) => ({ id: `biome:${b}`, name: BIOMES[b as BiomeId].name, reward: { crystal: 2, iron_scrap: 3 } as Inventory })),
   ...(Object.keys(POI_NAMES) as StructureKind[]).map((k) => ({ id: `poi:${k}`, name: POI_NAMES[k], reward: POI_REWARD[k], note: POI_NOTES[k] })),

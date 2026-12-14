@@ -34,7 +34,7 @@ interface Look {
   speckCount?: number;
   /** Bright pixel on each speck (ore glint). */
   glint?: string;
-  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills' | 'dunes';
+  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills' | 'dunes' | 'sluice';
   /** Built-metal frame on exposed sides: bright band, inner shadow line, a bolt in each exposed corner. */
   trim?: Trim;
 }
@@ -84,6 +84,7 @@ const LOOK: Record<number, Look> = {
   [T.HAZARD]: { base: '#2b2d33', light: '#e8b82a', dark: '#1a1b20', detail: 'hazard', trim: { hi: '#f4d25a', lo: '#14151a', bolt: '#e8b82a' } },
   [T.BRICK]: { base: '#8a4434', light: '#b06048', dark: '#5c2c22', detail: 'bricks' },
   [T.GRATE]: { base: '#2a303c', light: '#8a96a8', dark: '#161a22', detail: 'grate' },
+  [T.SLUICE]: { base: '#4a3a26', light: '#d89a3c', dark: '#241a10', detail: 'sluice' },
   [T.NEON_CYAN]: { base: '#0f3a44', light: '#7ff6ff', dark: '#082228', detail: 'neon', trim: { hi: '#c8ffff', lo: '#0a2a32', bolt: '#36e0e8' } },
   [T.NEON_PINK]: { base: '#44102f', light: '#ff9ae0', dark: '#2a081c', detail: 'neon', trim: { hi: '#ffd0f0', lo: '#2a081c', bolt: '#ff5ac8' } },
   [T.WRECK]: { base: '#3a3f4a', light: '#6b7080', dark: '#22252c', speck: '#e8a33d', speckCount: 2, glint: '#36e0e8', detail: 'rivets' },
@@ -229,6 +230,16 @@ export function tileTexture(id: number, v: number): (string | null)[] {
         else if (x % 4 === 2 || y % 4 === 2) put(x, y, look.dark);
         else put(x, y, '#0c0f15');
       }
+      break;
+    case 'sluice':
+      // A rusted hatch: amber frame rails top and bottom, drain slots with water showing below.
+      for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) {
+        if (y < 2 || y >= TS - 2) put(x, y, y === 0 || y === TS - 2 ? look.light : look.dark);
+        else if (x % 4 === 1 || x % 4 === 2) put(x, y, y >= TS - 6 ? '#1d5a8a' : '#0c0f15');
+        else put(x, y, x % 4 === 3 ? look.light : look.base);
+      }
+      put(1, 1, '#ffe0a0');
+      put(TS - 2, 1, '#ffe0a0');
       break;
     case 'neon':
       for (let y = 3; y < TS - 3; y++) for (let x = 3; x < TS - 3; x++) put(x, y, look.light);
@@ -466,6 +477,7 @@ export const TILE_COLORS: Record<number, string> = {
   [T.HAZARD]: '#e8b82a',
   [T.BRICK]: '#a8503c',
   [T.GRATE]: '#8a96a8',
+  [T.SLUICE]: '#ffb648',
   [T.NEON_CYAN]: '#36e0e8',
   [T.NEON_PINK]: '#ff5ac8',
 };

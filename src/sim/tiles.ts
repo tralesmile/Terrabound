@@ -281,6 +281,8 @@ export const T = {
   SPORE: 87,
   /** Dune sand (dunes.ts): the buried seas' warm sandstone grain; loose, falls like crystal sand. */
   DUNE: 88,
+  /** Sluice grate (drowned.ts): the drain hatch in a drowned hall's floor; dig it and the hall empties. */
+  SLUICE: 89,
 } as const;
 
 export interface TileDef {
@@ -400,6 +402,7 @@ export const TILES: TileDef[] = [
   { name: 'Zipline anchor', hardness: 0.4, solid: false, drop: 'zipline', minable: true },
   { name: 'Spore cap', hardness: 0.3, solid: true, drop: 'biomass', glow: true },
   { name: 'Dune sand', hardness: 0.3, solid: true, drop: 'rust' },
+  { name: 'Sluice grate', hardness: 0.6, solid: true, drop: 'metal' },
 ];
 
 export interface ItemDef {

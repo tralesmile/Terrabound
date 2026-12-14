@@ -3172,6 +3172,67 @@ try {
     const h = window.__pourHome;
     if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
   });
+  // Flooded Ruins: a drowned hall names itself, and digging its sluice grate (real mouse) drains it.
+  const hall = await page.evaluate(async () => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const w = g.world;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const s = w.structures.find((st) => st.kind === 'drowned');
+    if (!s) return { s };
+    window.__hallHome = { x: g.body.x, y: g.body.y };
+    t.ui.areaTitle.age = -1;
+    t.ui.areaTitle.last.clear();
+    Object.assign(g.body, { x: s.x0 + 6.5, y: s.y0 + 6 - 0.001, vx: 0, vy: 0 });
+    g.enemies = [];
+    g.selected = 'drill';
+    await wait(1400);
+    g.enemies = [];
+    let water = 0;
+    for (let y = s.y0 + 1; y < s.y0 + 6; y++) for (let x = s.x0 + 1; x < s.x1; x++) if (w.get(x, y) === 25) water++;
+    return { s, water, on: g.inDrowned, name: t.ui.areaTitle.name, tx: s.x0 + 7, ty: s.y0 + 6, grate: w.get(s.x0 + 7, s.y0 + 6) };
+  });
+  await page.screenshot({ path: path.join(out, '20m-drowned-hall.png') });
+  check(
+    'a drowned hall is full of water, names itself and has a sluice grate in its floor',
+    !!hall.s && hall.water > 60 && hall.on && hall.name === 'Flooded Ruins' && hall.grate === 89,
+    JSON.stringify(hall),
+  );
+  if (hall.s) {
+    const grate = await tileToCss(page, hall.tx, hall.ty);
+    await page.mouse.move(grate.x, grate.y);
+    await page.mouse.down();
+    await page.waitForFunction(([x, y]) => window.__terrabound.game.world.get(x, y) !== 89, [hall.tx, hall.ty], { timeout: 5000 }).catch(() => {});
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: path.join(out, '20n-drowned-draining.png') });
+    const drained = await page.evaluate(async ([tx, ty]) => {
+      const g = window.__terrabound.game;
+      const s = g.world.structures.find((st) => st.kind === 'drowned');
+      // The rest of the grate goes too, then give the water a few seconds to run down.
+      for (let x = s.x0 + 7; x < s.x0 + 10; x++) g.world.set(x, ty, 0);
+      const t0 = performance.now();
+      const left = () => {
+        let n = 0;
+        for (let x = s.x0 + 1; x < s.x1; x++) if (g.world.get(x, s.y0 + 4) === 25) n++;
+        return n;
+      };
+      while (performance.now() - t0 < 12000 && left() > 0) {
+        g.enemies = [];
+        g.hp = g.derived.maxHp;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      return { opened: g.world.get(tx, ty) !== 89, left: left(), ms: performance.now() - t0 };
+    }, [hall.tx, hall.ty]);
+    await page.screenshot({ path: path.join(out, '20o-drowned-drained.png') });
+    check('digging the sluice grate drains the hall into the cistern', drained.opened && drained.left === 0, JSON.stringify(drained));
+    await page.evaluate(() => {
+      const h = window.__hallHome;
+      const g = window.__terrabound.game;
+      g.hp = g.derived.maxHp;
+      Object.assign(g.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+    });
+  }
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;
