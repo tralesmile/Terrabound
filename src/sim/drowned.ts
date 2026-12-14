@@ -91,6 +91,11 @@ function build(world: World, s: HallSite): void {
   world.structures.push({ kind: 'drowned', ...s });
 }
 
+/** True when (x, y) is inside a drowned hall (its chests are the ones that count as salvage). */
+export function inHall(world: World, x: number, y: number): boolean {
+  return world.structures.some((s) => s.kind === 'drowned' && x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1);
+}
+
 /** Area naming: inside a hall's box (with a margin), with hysteresis. */
 export const DROWNED_AREA = { enter: 1, leave: 6 };
 

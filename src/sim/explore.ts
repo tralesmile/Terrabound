@@ -113,7 +113,7 @@ export const POI_NOTES: Record<StructureKind, string> = {
   lava: 'Burns and chars the suit. Swim out fast.',
   lavafall: 'A burning sheet. A block in its path stops it.',
   cone: 'Erupts: when the glow swells, run. A block in the crater plugs it.',
-  drowned: 'A flooded store room. Dig the sluice grate to drain it.',
+  drowned: 'Flooded store room: drain it at the sluice. A suit paint inside.',
 };
 
 /** Every discoverable entry: the five biomes and every kind of point of interest. */

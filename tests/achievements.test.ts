@@ -18,7 +18,7 @@ describe('awards (achievements)', () => {
   it('every counter an award uses is fed by some event or the depth high-water mark', () => {
     const fed = newAwards();
     const evs = [
-      { t: 'break', x: 0, y: 0, tile: 1 }, { t: 'enemykill', x: 0, y: 0, kind: 'crawler' }, { t: 'chest', x: 0, y: 0, items: 1 },
+      { t: 'break', x: 0, y: 0, tile: 1 }, { t: 'enemykill', x: 0, y: 0, kind: 'crawler' }, { t: 'chest', x: 0, y: 0, items: 1, hall: true },
       { t: 'discover', id: 'a', name: 'A' }, { t: 'lore', text: 'x' }, { t: 'bossdown', id: 'colossus', first: true },
       { t: 'victory', first: true }, { t: 'bank', total: 3 }, { t: 'raidclear', n: 1, reward: {}, blueprint: null, chewed: 0, secs: 30, turrets: 0, spikes: 0 },
       { t: 'roomready', x: 0, y: 0 }, { t: 'npcarrive', kind: 'trader' }, { t: 'trade', id: 'x' }, { t: 'research', id: 'x' },

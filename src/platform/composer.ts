@@ -13,6 +13,8 @@ export interface Mood {
   fungal?: boolean;
   /** Inside a buried Dune Sea: a dry, open mood with a held drone, wind gusts and a slow falling phrase. */
   dunes?: boolean;
+  /** In a drowned hall (Flooded Ruins): slow and submerged, with sonar pings that echo away. */
+  drowned?: boolean;
 }
 
 export type Voice = 'pad' | 'bass' | 'lead' | 'drum';
@@ -42,6 +44,9 @@ export const FUNGAL_SCALE = { root: 53, steps: [0, 2, 4, 6, 8, 10] };
 /** Dune Sea: D phrygian dominant (the raised third over a flat second gives the dry, open desert colour). */
 export const DUNE_SCALE = { root: 50, steps: [0, 1, 4, 5, 7, 8, 10] };
 
+/** Flooded Ruins: E-flat lydian, very slow; the raised fourth keeps the still water uneasy but calm. */
+export const DROWNED_SCALE = { root: 51, steps: [0, 2, 4, 6, 7, 9, 11] };
+
 export const BEATS_PER_BAR = 4;
 
 export function midiToFreq(m: number): number {
@@ -59,6 +64,7 @@ export function tempo(m: Mood): number {
   if (m.boss) return m.bossId === 'warden' ? 144 : 132;
   if (m.fungal) return 66;
   if (m.dunes) return 72;
+  if (m.drowned) return 58;
   return Math.max(56, 84 - m.layer * 8 - (m.night ? 6 : 0));
 }
 
@@ -66,6 +72,7 @@ export function tempo(m: Mood): number {
 export function composeBar(m: Mood, bar: number): Note[] {
   if (m.fungal && !m.boss) return composeFungal(m, bar);
   if (m.dunes && !m.boss) return composeDunes(m, bar);
+  if (m.drowned && !m.boss) return composeDrowned(m, bar);
   const sc = SCALES[m.biome] ?? SCALES[0];
   const root = sc.root - m.layer * 5 - (m.boss ? 12 : 0);
   const deg = (i: number): number => {
@@ -158,6 +165,33 @@ function composeDunes(m: Mood, bar: number): Note[] {
       const last = i === len - 1;
       out.push({ beat: i * 0.75, len: last ? 1.5 : 0.6, freq: midiToFreq(deg(top - i)), voice: 'lead', vol: last ? 0.04 : 0.05 });
     }
+  }
+  return out;
+}
+
+/**
+ * Drowned hall bar: a low swell that rocks between two chords every other bar, one sonar ping with two
+ * fading echoes a beat apart, and on odd bars a few drips falling from the roof. No drums: under water
+ * nothing is sharp. Same layer shift as the rest.
+ */
+function composeDrowned(m: Mood, bar: number): Note[] {
+  const root = DROWNED_SCALE.root - Math.min(2, m.layer) * 2;
+  const deg = (i: number): number => {
+    const n = DROWNED_SCALE.steps.length;
+    return root + DROWNED_SCALE.steps[((i % n) + n) % n] + Math.floor(i / n) * 12;
+  };
+  const chordRoot = Math.floor(bar / 2) % 2;
+  const out: Note[] = [];
+  for (const k of [0, 2, 4]) out.push({ beat: 0, len: BEATS_PER_BAR, freq: midiToFreq(deg(chordRoot + k)), voice: 'pad', vol: m.night ? 0.028 : 0.038 });
+  out.push({ beat: 0, len: 3.6, freq: midiToFreq(deg(chordRoot) - 12), voice: 'bass', vol: 0.065 });
+  // Sonar: one high ping on the first or second beat, then the same note twice more, each quieter.
+  const at = h(bar, 401) < 0.5 ? 0 : 1;
+  const ping = midiToFreq(deg(chordRoot + 7 + (h(bar, 409) < 0.5 ? 4 : 3)));
+  [0.05, 0.024, 0.011].forEach((vol, i) => out.push({ beat: at + i, len: 0.7, freq: ping, voice: 'lead', vol }));
+  // Drips: short falling pairs on odd bars.
+  if (bar % 2) {
+    const top = 9 + Math.floor(h(bar, 419) * 3);
+    for (let i = 0; i < 2; i++) out.push({ beat: 3 + i * 0.5, len: 0.15, freq: midiToFreq(deg(top - i * 2)), voice: 'lead', vol: 0.025 });
   }
   return out;
 }

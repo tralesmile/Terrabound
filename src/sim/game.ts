@@ -107,7 +107,7 @@ import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
 import { duneArea } from './dunes';
-import { drownedArea } from './drowned';
+import { drownedArea, inHall } from './drowned';
 import { WORM, sandNear, wormHarmless, wormSpot } from './sandworm';
 import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, gardenMood, inHaze as hazeAt, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
@@ -181,7 +181,7 @@ export type GameEvent =
   | { t: 'pickup'; item: ItemId; x: number; y: number }
   | { t: 'place'; x: number; y: number }
   | { t: 'full' }
-  | { t: 'chest'; x: number; y: number; items: number }
+  | { t: 'chest'; x: number; y: number; items: number; hall?: boolean }
   | { t: 'discover'; id: string; name: string }
   /** First sight of an enemy kind this save never met: the HUD names its pattern (teach.ts). */
   | { t: 'teach'; kind: EnemyKind; x: number; y: number }
@@ -3721,7 +3721,7 @@ export class Game {
     if (this.world.get(tx, ty) !== T.CHEST) return false;
     this.chestContents(tx, ty);
     this.chestOpen = { x: tx, y: ty };
-    this.emit({ t: 'chest', x: tx, y: ty, items: invTotal(this.chestContents(tx, ty)) });
+    this.emit({ t: 'chest', x: tx, y: ty, items: invTotal(this.chestContents(tx, ty)), ...(inHall(this.world, tx, ty) ? { hall: true } : {}) });
     return true;
   }
 

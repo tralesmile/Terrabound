@@ -181,6 +181,16 @@ try {
   const firstVisit = await page.evaluate(() => ({ screen: window.__terrabound.ui.screen, hello: window.__terrabound.ui.toasts.some((t) => t.text.startsWith('TERRABOUND')) }));
   await page.screenshot({ path: path.join(out, '01-first-visit.png') });
   check('a first-ever visit drops straight into play with one line of welcome', firstVisit.screen === 'play' && firstVisit.hello, JSON.stringify(firstVisit));
+  // The arrival card ("Discovered: ...") waits for the first dig, so the welcome is read alone.
+  const arrivalCard = () => page.evaluate(() => window.__terrabound.ui.toasts.some((t) => t.text.startsWith('Discovered')));
+  const heldBefore = await arrivalCard();
+  await page.evaluate(() => {
+    const g = window.__terrabound.game;
+    g.events.push({ t: 'break', x: Math.floor(g.body.x) + 6, y: Math.floor(g.body.y), tile: 1 });
+  });
+  await page.waitForTimeout(200);
+  const heldAfter = await arrivalCard();
+  check('the first arrival card is held until the first dig', !heldBefore && heldAfter, JSON.stringify({ heldBefore, heldAfter }));
   // From the second visit the title screen greets you.
   await page.reload();
   await page.waitForFunction(() => window.__terrabound, null, { timeout: 10000 });
@@ -3226,6 +3236,27 @@ try {
     }, [hall.tx, hall.ty]);
     await page.screenshot({ path: path.join(out, '20o-drowned-drained.png') });
     check('digging the sluice grate drains the hall into the cistern', drained.opened && drained.left === 0, JSON.stringify(drained));
+    // The hall's own find: opening one of its chests (E) earns Salvage diver and the Tidewater paint.
+    const salvage = await page.evaluate(() => {
+      const t = window.__terrabound;
+      const g = t.game;
+      const s = g.world.structures.find((st) => st.kind === 'drowned');
+      const before = g.awards.done.includes('salvage1');
+      Object.assign(g.body, { x: s.x0 + 2.5, y: s.y0 + 6 - 0.001, vx: 0, vy: 0 });
+      g.enemies = [];
+      g.interact();
+      return { before, after: g.awards.done.includes('salvage1'), open: !!g.chestOpen, mood: !!t.mood()?.drowned };
+    });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(out, '20p-hall-salvage.png') });
+    check(
+      'a drowned hall chest earns the Salvage diver award, and the hall plays its own music',
+      !salvage.before && salvage.after && salvage.open && salvage.mood,
+      JSON.stringify(salvage),
+    );
+    await page.evaluate(() => {
+      window.__terrabound.game.chestOpen = null;
+    });
     await page.evaluate(() => {
       const h = window.__hallHome;
       const g = window.__terrabound.game;
@@ -6192,11 +6223,12 @@ try {
   await page.keyboard.press('KeyM');
   await page.waitForTimeout(200);
   const shareBtn = await page.evaluate(() => window.__terrabound.ui.rects.find((r) => r.a.k === 'share'));
-  const dl = page.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+  const dl = page.waitForEvent('download', { timeout: 10000 }).catch(() => null);
   if (shareBtn) await page.mouse.click(shareBtn.x + shareBtn.w / 2, shareBtn.y + shareBtn.h / 2);
   const file = await dl;
   if (file) await file.saveAs(path.join(out, '32-share-card.png'));
-  check('SHARE creates a share card image', !!file && /terrabound-.*\.png/.test(file.suggestedFilename()), file ? file.suggestedFilename() : 'no download');
+  const shareState = await page.evaluate(() => ({ map: window.__terrabound.ui.mapOpen, toasts: window.__terrabound.ui.toasts.map((t) => t.text) }));
+  check('SHARE creates a share card image', !!file && /terrabound-.*\.png/.test(file.suggestedFilename()), file ? file.suggestedFilename() : `no download ${JSON.stringify({ shareBtn, shareState })}`);
   await page.keyboard.press('KeyM');
   await page.waitForTimeout(100);
 

@@ -1031,7 +1031,7 @@ export class UI {
     this.text(ctx, 'SIGNAL LOST', w / 2, py + u * 1.6, Math.round(u * 1.5), '#ff6a6a', 'center', pw - u);
     this.text(ctx, `Dive report: ${diveTitle(r)}`, w / 2, py + u * 3.1, Math.round(u * 0.95), '#ffcf4a', 'center', pw - u);
     if (r.best) {
-      const glow = 0.65 + Math.sin(time * 4) * 0.35;
+      const glow = 0.85 + Math.sin(time * 4) * 0.15;
       this.text(ctx, 'NEW DEPTH RECORD!', w / 2, py + u * 4.4, Math.round(u * 0.85), `rgba(127,255,154,${glow.toFixed(2)})`, 'center', pw - u);
     }
     const colW = (pw - u * 2) / 2;
@@ -1613,7 +1613,7 @@ export class UI {
         ctx.fillRect(bx + u * 0.25, pby + u * 1.48, sbw - u * 0.5, u * 0.1);
       }
     });
-    if (earned === 0 && !narrow) this.text(ctx, 'Earn gold awards to unlock paints', cx + cw / 2, pby + u * 2.4, Math.round(u * 0.55), '#6c7388', 'center', cw - u);
+    if (earned === 0 && !narrow) this.text(ctx, 'Earn gold awards or rare finds to unlock paints', cx + cw / 2, pby + u * 2.4, Math.round(u * 0.55), '#6c7388', 'center', cw - u);
     const up = game.upgrades;
     const gearLines: [string, number][] = [
       ['Helmet lamp', up.lamp ?? 0],

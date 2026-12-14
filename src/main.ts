@@ -1,4 +1,6 @@
 import type { Mood } from './platform/composer';
+import { HeldCards } from './ui/heldcards';
+import { paintNews } from './sim/paints';
 import { ELITES, eliteNotice } from './sim/elite';
 import { ENEMIES } from './sim/enemies';
 import { SQUAD_COLOR } from './render/squadfx';
@@ -100,6 +102,7 @@ function boot(): void {
     ui.screen = 'play';
     ui.toast(FIRST_WORDS, '#36e0e8', 7);
   }
+  const arrivals = new HeldCards(raw === null);
   const away = game.applyOffline(Date.now());
   if (away) {
     const h = Math.floor(away.seconds / 3600);
@@ -612,6 +615,7 @@ function boot(): void {
         ui.toast(`${TILES[e.tile]?.name ?? 'This block'} needs Drill bit Lv ${e.need}: upgrade it at the pad workshop`, '#ff9a3c', 2.6, 'toohard');
         break;
       case 'break':
+        arrivals.release();
         fx.addParticles(breakDebris(e.x + 0.5, e.y + 0.5, e.tile, TILE_COLORS[e.tile] ?? '#888888', Math.random), breakStyle(e.tile));
         fx.addShake(0.12);
         if (e.tile === T.SLUICE) {
@@ -674,7 +678,7 @@ function boot(): void {
         break;
       }
       case 'award':
-        ui.toast(`Award: ${e.name}! Gift in stash: ${giftText(e.gift)}`, e.tier === 3 ? '#ffd23a' : e.tier === 2 ? '#d8e4f0' : '#e0a060', 3.5, 'award');
+        ui.toast(`Award: ${e.name}! Gift in stash: ${giftText(e.gift)}${paintNews(e.id)}`, e.tier === 3 ? '#ffd23a' : e.tier === 2 ? '#d8e4f0' : '#e0a060', 3.5, 'award');
         ui.awardFlash(e.id);
         saveNow();
         break;
@@ -959,9 +963,11 @@ function boot(): void {
       case 'discover': {
         const entry = codexEntry(e.id);
         const gift = entry ? Object.entries(entry.reward).map(([k, n]) => `${n} ${ITEMS[k as ItemId].name}`).join(', ') : '';
-        ui.toast(`Discovered: ${e.name}`, '#ffcf4a');
-        if (gift) ui.toast(`Codex reward: ${gift}`, '#9ff6a0');
-        fx.burst(game.body.x, game.body.y - 1.5, '#ffcf4a', 16, 6);
+        arrivals.show(() => {
+          ui.toast(`Discovered: ${e.name}`, '#ffcf4a');
+          if (gift) ui.toast(`Codex reward: ${gift}`, '#9ff6a0');
+          fx.burst(game.body.x, game.body.y - 1.5, '#ffcf4a', 16, 6);
+        });
         saveNow();
         break;
       }
@@ -1234,7 +1240,7 @@ function boot(): void {
         if (game.inDrowned && !wasDrowned) ui.areaTitle.show('Flooded Ruins', 'Drowned hall: swim, or dig the sluice to drain it', '#8fd4ff');
         wasDrowned = game.inDrowned;
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));
-        musicMood = { biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden, dunes: game.inDunes };
+        musicMood = { biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden, dunes: game.inDunes, drowned: game.inDrowned };
         sfx.updateMusic(musicMood);
       }
       renderer.zipLabel = ui.touch ? 'RIDE' : `${input.padMode ? 'L3' : capLabel(game.keys.interact)} RIDE`;

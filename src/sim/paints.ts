@@ -1,5 +1,6 @@
 /**
- * Suit paints: cosmetic suit colours, one per gold award (Terraria-style vanity for long goals).
+ * Suit paints: cosmetic suit colours, one per gold award (Terraria-style vanity for long goals),
+ * plus set-piece finds that only one place gives (Tidewater: the drowned halls).
  * Pure data. Nothing is sold here and nothing expires; a paint is earned once and kept.
  * Saved as SaveData.paint (v25): a paint id, or null for the default look (colour follows armour tier).
  */
@@ -8,7 +9,7 @@ import type { Awards } from './achievements';
 export interface PaintDef {
   id: string;
   name: string;
-  /** Gold award that unlocks it. */
+  /** Award that unlocks it (gold, or a set-piece find). */
   award: string;
   /** Suit main and shade colours. */
   c1: string;
@@ -22,6 +23,7 @@ export const PAINTS: readonly PaintDef[] = [
   { id: 'scholar', name: 'Scholar', award: 'sci2', c1: '#36d0d8', c2: '#1f8a90' },
   { id: 'gilded', name: 'Gilded', award: 'up2', c1: '#ffd23a', c2: '#c9961a' },
   { id: 'hollow', name: 'Hollow', award: 'win', c1: '#f2eeff', c2: '#b88cff' },
+  { id: 'tidewater', name: 'Tidewater', award: 'salvage1', c1: '#3f7fe0', c2: '#234a96' },
 ];
 
 /** What a paint can be applied to: the suit, the helmet shell, or every vehicle hull. */
@@ -44,6 +46,12 @@ export function unlockedPaints(aw: Readonly<Awards>): PaintDef[] {
 export function activePaint(aw: Readonly<Awards>, chosen: string | null): PaintDef | null {
   const p = paintDef(chosen);
   return p && aw.done.includes(p.award) ? p : null;
+}
+
+/** What an award toast adds when the award also unlocks a paint, so the reward is not missed. */
+export function paintNews(award: string): string {
+  const p = PAINTS.find((q) => q.award === award);
+  return p ? `. ${p.name} paint unlocked (inventory)` : '';
 }
 
 /** Next choice in the cycle default -> each earned paint -> default. */
