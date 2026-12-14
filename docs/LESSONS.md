@@ -583,3 +583,8 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-14 run 148
 - `a && b && (nohup ...) &` backgrounded the whole chain again and hid its output (an earlier lesson already said so). Start background gates on their own line.
 - A foreground `npm run check` was killed twice at the 10-minute tool limit before this lesson was read. Read docs/LESSONS.md before running the baseline.
+
+## 2026-12-14 run 149
+- The baseline `npm run check` takes over 10 minutes here (unit tests alone 5). Run it and `npm run ship` with `setsid nohup ... &` on their own line and poll the log.
+- A test used a tile name that does not exist (`T.STONE`); `world.set(..., undefined)` failed silently. Run `npm run typecheck` before vitest on new tests.
+- A new enemy kind needs a `GALLERY_SPOTS` entry inside 1100x1040 (tests/gallery.test.ts).

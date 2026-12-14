@@ -31,6 +31,8 @@ import { drawPrismGem, drawWardBeam, drawWardShell } from './tenderfx';
 import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
 import { drawSandWake, drawWormBody, wormTilt } from './wormfx';
+import { drawEelAim, drawEelBody, drawEelGlow } from './eelfx';
+import { eelShare } from '../sim/sluiceeel';
 import { wormShare } from '../sim/sandworm';
 import { drawEmber, drawRear, drawShellGlow } from './skitterfx';
 import { SKITTER, rearShare } from '../sim/skitter';
@@ -271,6 +273,8 @@ export class Renderer {
   boughsDrawn = 0;
   /** Snare bloom tells and vines drawn last frame (e2e). */
   wakesShown = 0;
+  /** Sluice eel dart lines drawn last frame (e2e). */
+  aimsShown = 0;
   snaresShown = 0;
   /** Skitter embers and rear rings drawn last frame (e2e). */
   embersShown = 0;
@@ -660,6 +664,7 @@ export class Renderer {
       // A borer inside the rock is only a faint shape under its dust mound (drawFoeSigns).
       if (e.buried) ctx.globalAlpha = 0.3;
       // A lunging worm pulls its long body out behind it.
+      if (d.water) drawEelBody(ctx, ex, ey - h / 2, ts, scale, e.dir, this.reduceFlash ? 0 : time, e.id, e.dry === true);
       if (d.sand && e.leaping) drawWormBody(ctx, ex, ey - h / 2, ts, scale, e.vx, e.vy);
       if (e.disguised) {
         const lift = lidLift(mimicTwitch(e.age, e.phase));
@@ -694,7 +699,7 @@ export class Renderer {
         ctx.scale(sq.sx, sq.sy);
         drawEnemySprite(ctx, e.kind, 0, 0, scale * ENEMY_SCALE, e.dir, time, !this.reduceFlash && e.iframes > HIT_SQUASH_TIME * 0.4, !!e.raid, this.ambientAt(e.y));
         ctx.restore();
-      } else if (d.sand && e.leaping) {
+      } else if ((d.sand || d.water) && e.leaping) {
         // The head tips along its arc: up as it bursts out, down as it dives back.
         ctx.save();
         ctx.translate(ex, ey - h / 2);
@@ -3818,6 +3823,7 @@ export class Renderer {
     let paired = 0;
     this.snaresShown = 0;
     this.wakesShown = 0;
+    this.aimsShown = 0;
     this.embersShown = 0;
     this.howlsShown = 0;
     this.fieldsShown = 0;
@@ -3839,6 +3845,12 @@ export class Renderer {
         drawBurrowMound(ctx, x, y - (d.h * ts) / 2, u, time, e.id);
         signs++;
         continue;
+      }
+      if (d.water && !e.dry) drawEelGlow(ctx, x, y - (d.h * ts) / 2, ts, u, e.dir, this.reduceFlash ? 0 : time, e.id);
+      if (d.water && e.markT !== undefined && e.markX !== undefined && e.markY !== undefined) {
+        drawEelAim(ctx, x, y - (d.h * ts) / 2, this.sx(e.markX, shakeX), this.sy(e.markY, shakeY), u, this.reduceFlash ? 0 : time, eelShare(e));
+        this.aimsShown++;
+        signs++;
       }
       if (d.ambush && e.dropT !== undefined) {
         drawDropWarning(ctx, x, y - d.h * ts, this.sy(floorUnder(game.world, e.x, e.y), shakeY), u, time, Math.min(1, e.dropT / LURK.shake), e.id);

@@ -1583,3 +1583,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Flooded Ruins water native (closes the biome); running-water sound while a hall drains; dune-vault find (P12-H); platform-snap camera; boss wind-up sounds.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; the share-card e2e check failed once in a standalone run (no download) and now prints the button and toast state if it recurs.
+
+## 2026-12-14 Scheduled run 149
+
+**Done:** Flooded Ruins closed with its native, the sluice eel (`sim/sluiceeel.ts`, `render/eelfx.ts`): lives only in drowned-hall water, coils 0.65 s with a bubble line to the marked spot, darts straight there, never leaves the water; draining the hall beaches it (harmless, opening hit). Lit fin and eye drawn over the dark, codex and teach lines, coil sound. 6 new unit tests (1585 total), 1 new e2e check (screenshots 20q, 20r), gallery updated. No save change. JS about 251 KB gzip. No review or research (lean budget).
+
+**Next:** running-water sound while a hall drains; dune-vault find (P12-H); platform-snap camera; boss wind-up sounds; next biome.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; 20r in one full run showed 18 damage on the player that an isolated replay of the same steps did not (not the eel: it bites for 11 and was beached).

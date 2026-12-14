@@ -236,6 +236,10 @@ export class Sfx {
           this.tone(48, 0.75, 'sawtooth', 0.11, 96);
         }
         break;
+      case 'eelcoil':
+        // Bubbles rising in pitch: it is drawing back to strike.
+        if (this.ok('eelcoil', 300)) [260, 340, 440, 580].forEach((f, i) => this.tone(f, 0.07, 'sine', 0.07, f * 1.6, i * 0.13));
+        break;
       case 'lurkwake':
         // A dry creak and two falling pebbles: look up.
         if (this.ok('lurkwake', 200)) [220, 170, 130].forEach((f, i) => this.tone(f, 0.08, 'sawtooth', 0.05, undefined, i * 0.14));

@@ -3257,6 +3257,55 @@ try {
     await page.evaluate(() => {
       window.__terrabound.game.chestOpen = null;
     });
+    // Sluice eel, the hall's native: coils with a bubble line to its mark, and is helpless once drained.
+    const eelShot = await page.evaluate(async () => {
+      const t = window.__terrabound;
+      const g = t.game;
+      const w = g.world;
+      const s = w.structures.find((st) => st.kind === 'drowned');
+      for (let x = s.x0 + 1; x < s.x1; x++) {
+        for (let y = s.y0 + 1; y <= s.y0 + 5; y++) w.set(x, y, 25);
+        w.set(x, s.y0 + 6, 18);
+      }
+      Object.assign(g.body, { x: s.x0 + 5.5, y: s.y0 + 6 - 0.001, vx: 0, vy: 0 });
+      g.enemies = [];
+      g.spawnCd = 99;
+      await new Promise((r) => setTimeout(r, 900));
+      g.spawnCd = 99;
+      g.enemies = [{ id: 149, kind: 'eel', x: s.x0 + 11.5, y: s.y0 + 4, vx: 0, vy: 0, hp: 30, dir: 1, iframes: 0, age: 0, phase: 0 }];
+      const t0 = performance.now();
+      while (performance.now() - t0 < 4000) {
+        await new Promise((r) => requestAnimationFrame(r));
+        g.hp = g.derived.maxHp;
+        g.spawnCd = 99;
+        const e = g.enemies.find((o) => o.kind === 'eel');
+        if (e && (e.markT ?? 0) > 0.4) {
+          g.hitStop = 9;
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          return { ok: true, aims: t.renderer.aimsShown };
+        }
+      }
+      return { ok: false };
+    });
+    await page.screenshot({ path: path.join(out, '20q-eel-coil.png') });
+    const beached = await page.evaluate(async () => {
+      const g = window.__terrabound.game;
+      const w = g.world;
+      const s = w.structures.find((st) => st.kind === 'drowned');
+      for (let x = s.x0 + 1; x < s.x1; x++) for (let y = s.y0 + 1; y <= s.y0 + 5; y++) if (w.get(x, y) === 25) w.set(x, y, 0);
+      g.hitStop = 0;
+      await new Promise((r) => setTimeout(r, 900));
+      g.hitStop = 9;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const e = g.enemies.find((o) => o.kind === 'eel');
+      return { dry: e?.dry, stun: e?.stunT, y: e ? s.y0 + 6 - e.y : null };
+    });
+    await page.screenshot({ path: path.join(out, '20r-eel-beached.png') });
+    check('a sluice eel coils along a bubble line and is beached when its hall is drained', eelShot.ok && eelShot.aims > 0 && beached.dry === true && beached.stun > 0, JSON.stringify({ eelShot, beached }));
+    await page.evaluate(() => {
+      window.__terrabound.game.hitStop = 0;
+      window.__terrabound.game.enemies = [];
+    });
     await page.evaluate(() => {
       const h = window.__hallHome;
       const g = window.__terrabound.game;
