@@ -1575,3 +1575,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Flooded Ruins slice 2 (music mood, a hall-only find, then a water native); running-water sound while a hall drains; platform-snap camera (P12-H); boss wind-up sounds.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; first entry stacks title, discovery and goal cards.
+
+## 2026-12-14 Scheduled run 148
+
+**Done:** Baseline green (1572 unit tests, all e2e). Flooded Ruins slice 2: drowned halls play their own slow sonar mood (`composeDrowned`), and opening a hall chest earns the Salvage diver award and the Tidewater suit paint (`salvage1`, chest event `hall` flag); award toasts now name the paint they unlock. Onboarding polish: on a first-ever visit the arrival card waits for the first dig (`ui/heldcards.ts`), and NEW DEPTH RECORD no longer fades almost out. 7 new unit tests (1579 total), 2 new e2e checks, screenshot 20p reviewed. No save change (a new award id and counter only). Research topic 4, two pages read.
+
+**Next:** Flooded Ruins water native (closes the biome); running-water sound while a hall drains; dune-vault find (P12-H); platform-snap camera; boss wind-up sounds.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; the share-card e2e check failed once in a standalone run (no download) and now prints the button and toast state if it recurs.

@@ -260,3 +260,9 @@
 - Idea: a sandworm that swims through sea sand only (dust ripples telegraph it), so the sea is a place to cross fast; fits the battery clock.
 - Idea: an accessible dig toggle (tap to start and stop) for long holds (P12-H).
 - Weakest graphics: sea sand is the same purple crystal sand as the surface, so the sea does not read as its own biome yet; give it a warm sandstone ramp. Weakest UI: the left DISCOVERED card and the centred area title show at once on vault entry. Weakest controls: hold-to-dig with no toggle.
+
+## 2026-12-14 run 148
+- Done: drowned halls have their own music and a paint only they give; first visit reads welcome and goal alone.
+- Idea: dune vaults give a second set-piece paint or a log, so each buried place has its own reason to visit.
+- Idea: a water native in halls that is only dangerous while the hall is full, so draining is also a fight decision.
+- Weakest graphics: hall water is one flat blue field; add a slow caustic shimmer on the back wall. Weakest feel: draining is silent after the first gush. Weakest UI: on mobile the hint line, hotbar and six square buttons crowd a first visit. Weakest controls: hold-to-dig with no toggle. Weakest progression: no Mk II gear. Performance: world-generation hitch on phones.

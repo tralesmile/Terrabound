@@ -247,3 +247,8 @@ One search only; results were generic juice checklists (hit-stop, coyote time, c
 - Dome Keeper review summary (one page read): praised for pixel art and music; most repeated complaints are repetition, thin content and weak unlocks. https://vaporlens.app/app/1637320/dome_keeper
 - Terraria State of the Game, April 2026 (one page read): planned combat fixes name unclear hitboxes, boss attacks and off-screen shooters (already queued, run 98). https://www.pcgamesn.com/terraria/state-of-the-game-april-2026-combat-fixes
 - Kept: set-pieces should pay a find of their own (P12-H). Core Keeper search gave nothing specific.
+
+## 2026-12-14 run 148 (topic 4: retention and onboarding)
+- CrazyGames basic launch now measures click-through, conversion (a visit that reaches one minute of play), play time and day-1 retention: goals must be clear at once and mechanics paced. Login bonuses are suggested there; we skip them (no-pressure rule). https://docs.crazygames.com/resources/basic-launch-metrics/
+- Poki: no title screen for first-timers, teach by showing rather than text, reveal buttons gradually, portrait support. https://developers.poki.com/guide/easy-access
+- Applied: first-visit arrival card waits for the first dig.
