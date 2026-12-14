@@ -47,6 +47,7 @@ export const CREATURE_NOTES: Record<EnemyKind, string> = {
   howler: 'Frozen Spires only. Jump its frost or get behind it. A block in the way stops it.',
   skitter: 'Ash Dunes only. Hit it while it rears to stop the dash. Its embers die with it.',
   snare: 'Overgrown Ruins only. Step out of its amber ring; if caught, hit the bloom or break sight.',
+  sandworm: 'Dune seas only. It bulges the sand before it lunges: land it on rock and it flops. Drops crystal and copper wire.',
   capling: 'Spore gardens only. Off a cap it springs high and drops on you: watch the caps. Drops biomass.',
   puffer: 'Overgrown Ruins only. Its spore cloud stings once and then hangs. Drops biomass.',
   nest: 'A rust mound below 28 m that breeds gnats. Break it to drop them all.',

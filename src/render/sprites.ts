@@ -896,6 +896,32 @@ const MITE_BODY = [
 ];
 export const MITE_ROWS: string[][] = LEGS2('  oo oo  oo oo', ' o  o o  o  o').map((l) => [...MITE_BODY, ...l]);
 
+/** Sandworm (Dune Sea native): ringed body, toothed maw, cyan eye; faces right. 16x9. */
+export const SANDWORM_ROWS: string[][] = [
+  [
+    '         ooooo',
+    '   ooo  oddddco',
+    '  odddoodccceEco',
+    ' odccCodccccccohh',
+    'odcccCocccccCoo',
+    'occcCCocccccCohh',
+    'oCCCCooCccccccco',
+    ' oCCo  oCCCCCCo',
+    '  oo    oooooo',
+  ],
+  [
+    '         ooooo',
+    '        oddddco',
+    '   ooooodccceEcco',
+    '  oddcCodccccccco',
+    ' odccCCocccccCooo',
+    'odccCCooccccCohh',
+    'occCCo oCccccccco',
+    'oCCoo  oCCCCCCo',
+    ' oo     oooooo',
+  ],
+].map((f) => f.map((r) => r.slice(0, 16)));
+
 /** Capling (Fungal Caverns native): a cap-headed hopper with glowing spots and gill stripes. 15x12; eye faces right. */
 const CAPLING_TOP = [
   '     oooooo',
@@ -1325,7 +1351,7 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'heap' | 'bolt' | 'snatcher' | 'siphon' | 'lobber' | 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'capling' | 'nest' | 'gnat' | 'leaper' | 'ram' | 'snare' | 'tender' | 'skitter' | 'howler' | 'lodestone';
+export type EnemySpriteKind = 'heap' | 'bolt' | 'snatcher' | 'siphon' | 'lobber' | 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'capling' | 'nest' | 'gnat' | 'leaper' | 'ram' | 'snare' | 'tender' | 'skitter' | 'howler' | 'lodestone' | 'sandworm';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
@@ -1346,6 +1372,7 @@ export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: numb
   gnat: { rows: GNAT_ROWS, fps: 18 },
   puffer: { rows: PUFFER_ROWS, fps: 3 },
   capling: { rows: CAPLING_ROWS, fps: 5 },
+  sandworm: { rows: SANDWORM_ROWS, fps: 6 },
   snare: { rows: SNARE_ROWS, fps: 3 },
   lobber: { rows: LOBBER_ROWS, fps: 4 },
   siphon: { rows: SIPHON_ROWS, fps: 4 },
@@ -1671,6 +1698,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   skitter: { sprite: 'skitter', remap: { c: '#4a3a40', C: '#241a20', d: '#7a626a', v: '#ff7a2a', V: '#ffd24a', e: '#ffd24a', E: '#fff2b0', h: '#c86a3a', H: '#6a3220' }, size: 1.15, burst: '#ff7a2a' },
   tender: { sprite: 'tender', remap: { c: '#9a6ee0', C: '#56368c', d: '#d8bcff', v: '#f0e4ff', V: '#ffffff', e: '#ffcf4a', E: '#fff2b0', h: '#7ff4ff', H: '#2f9ab0' }, size: 1.2, burst: '#d8bcff' },
   snare: { sprite: 'snare', remap: { c: '#d8486a', C: '#7a2244', d: '#ff8aa0', v: '#c8e06a', V: '#fff4c0', e: '#e9ff5a', E: '#fdffd0', h: '#5fae45', H: '#2a5e2b' }, size: 1.15, burst: '#ff8aa0' },
+  sandworm: { sprite: 'sandworm', remap: { c: '#b0566a', C: '#6a2e44', d: '#e89a8a', h: '#fff2d8', e: '#5af0ff', E: '#e0fdff' }, size: 1.35, burst: '#e89a8a' },
   capling: { sprite: 'capling', remap: { c: '#a862c0', C: '#5a2e70', d: '#e2b0f0', h: '#e8dcc0', H: '#a89870', b: '#b4ff5a', e: '#9aff5a', E: '#f4ffd0' }, size: 1.2, burst: '#c8ff7a' },
   puffer: { sprite: 'puffer', remap: { c: '#7a4a8a', C: '#46285a', d: '#c47ab0', v: '#c8e06a', V: '#f4ffb0', e: '#e9ff5a', E: '#fdffd0', h: '#4f9a3f', H: '#2a5e2b' }, size: 1.2, burst: '#c8e06a' },
   hulk: { sprite: 'hulk', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#d6ecfa', h: '#ffffff', e: '#36e0e8', E: '#c8ffff' }, size: 1.4, burst: '#cfe8ff' },
@@ -1737,6 +1765,7 @@ export const GALLERY_SPOTS: Partial<Record<EnemyKind, [number, number]>> = {
   heap: [390, 1010],
   bolt: [150, 1010],
   capling: [540, 660],
+  sandworm: [1040, 880],
 };
 
 /** Gallery: every tile, the player frames and enemies at 4x. Used by `?gallery=1` and the e2e screenshot. */

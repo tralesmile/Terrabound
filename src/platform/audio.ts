@@ -224,6 +224,13 @@ export class Sfx {
         this.tone(1400, 0.14, 'sawtooth', 0.08, 180);
         this.noise(0.05, 0.14);
         break;
+      case 'wormrumble':
+        // A rising growl under a hiss of sand: something is coming up.
+        if (this.ok('wormrumble', 300)) {
+          this.noise(0.7, 0.1);
+          this.tone(48, 0.75, 'sawtooth', 0.11, 96);
+        }
+        break;
       case 'lurkwake':
         // A dry creak and two falling pebbles: look up.
         if (this.ok('lurkwake', 200)) [220, 170, 130].forEach((f, i) => this.tone(f, 0.08, 'sawtooth', 0.05, undefined, i * 0.14));

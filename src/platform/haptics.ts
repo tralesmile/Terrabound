@@ -24,6 +24,7 @@ export function hapticFor(e: GameEvent): number | number[] | null {
       return [18, 40, 18];
     case 'death':
       return [60, 50, 90];
+    case 'wormrumble':
     case 'lurkwake':
     case 'leapcoil':
     case 'rampaw':

@@ -3072,6 +3072,64 @@ try {
     const h = window.__duneHome;
     if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
   });
+  // Sandworm: the Dune Sea native bulges the sand, lunges out and flops on rock (screenshots 20i, 20j).
+  const wormSet = await page.evaluate(async () => {
+    const g = window.__terrabound.game;
+    const w = g.world;
+    const home = { x: g.body.x, y: g.body.y };
+    const x = w.padX + 150;
+    const y = w.padY + 60;
+    for (let i = -14; i <= 14; i++) {
+      for (let r = 1; r <= 9; r++) w.set(x + i, y - r, 0);
+      for (let r = 0; r < 6; r++) w.set(x + i, y + r, i >= -9 && i <= -1 && r < 4 ? 88 : 1);
+    }
+    for (const i of [-7, 6]) w.set(x + i, y - 1, 7);
+    Object.assign(g.body, { x: x + 2.5, y, vx: 0, vy: 0 });
+    g.enemies = [];
+    g.spawnCd = 99;
+    await new Promise((r) => setTimeout(r, 900));
+    g.spawnCd = 99;
+    g.enemies = [{ id: 146, kind: 'sandworm', x: x - 2.5, y: y + 0.85, vx: 0, vy: 0, hp: 34, dir: 1, iframes: 0, age: 0, phase: 0, buried: true }];
+    window.__worm = { x, y, home };
+    return { x, y };
+  });
+  const wormUntil = (cond) =>
+    page.evaluate(async (c) => {
+      const t = window.__terrabound;
+      const g = t.game;
+      const t0 = performance.now();
+      while (performance.now() - t0 < 4000) {
+        await new Promise((r) => requestAnimationFrame(r));
+        g.spawnCd = 99;
+        g.hp = g.derived.maxHp;
+        const e = g.enemies.find((o) => o.kind === 'sandworm');
+        if (!e) break;
+        const hit = c === 'bulge' ? (e.markT ?? 0) > 0.45 : c === 'lunge' ? !!e.leaping && e.vy > -4 : !e.buried && !e.leaping && (e.stunT ?? 0) > 0;
+        if (hit) {
+          // Freeze the sim (hit-stop) so the picture is taken at this instant.
+          g.hitStop = 9;
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          return { ok: true, wakes: t.renderer.wakesShown, x: e.x - window.__worm.x, y: e.y - window.__worm.y };
+        }
+      }
+      return { ok: false };
+    }, cond);
+  const wormThaw = () => page.evaluate(() => void (window.__terrabound.game.hitStop = 0));
+  const bulge = await wormUntil('bulge');
+  await page.screenshot({ path: path.join(out, '20i-sandworm-bulge.png') });
+  await wormThaw();
+  const lunge = await wormUntil('lunge');
+  await page.screenshot({ path: path.join(out, '20j-sandworm-lunge.png') });
+  await wormThaw();
+  const flop = await wormUntil('flop');
+  await page.screenshot({ path: path.join(out, '20k-sandworm-flop.png') });
+  await wormThaw();
+  check('a sandworm bulges the sand, lunges out and flops on rock', !!wormSet && bulge.ok && bulge.wakes > 0 && lunge.ok && lunge.y < -0.3 && flop.ok, JSON.stringify({ bulge, lunge, flop }));
+  await page.evaluate(() => {
+    const h = window.__worm?.home;
+    window.__terrabound.game.enemies = [];
+    if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+  });
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;

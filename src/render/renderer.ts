@@ -29,6 +29,8 @@ import { drawCoreGlow, drawThread } from './siphonfx';
 import { drawPrismGem, drawWardBeam, drawWardShell } from './tenderfx';
 import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
+import { drawSandWake, drawWormBody, wormTilt } from './wormfx';
+import { wormShare } from '../sim/sandworm';
 import { drawEmber, drawRear, drawShellGlow } from './skitterfx';
 import { SKITTER, rearShare } from '../sim/skitter';
 import { drawBreath, drawChill, drawInhale, drawMane } from './howlerfx';
@@ -267,6 +269,7 @@ export class Renderer {
   /** Frost pine boughs painted into chunks so far (read by e2e). */
   boughsDrawn = 0;
   /** Snare bloom tells and vines drawn last frame (e2e). */
+  wakesShown = 0;
   snaresShown = 0;
   /** Skitter embers and rear rings drawn last frame (e2e). */
   embersShown = 0;
@@ -651,8 +654,12 @@ export class Renderer {
       const stoke = d.lob && hit.sx === 1 ? lobberScale(stokeShare(e)) : null;
       const sq = bloat ?? spores ?? stoke ?? crouch ?? hit;
       const blink = !this.reduceFlash && d.fuse !== undefined && fuseFlash(e.fuseT, d.fuse.fuse);
+      // Under the sand a worm is only its wake (drawFoeSigns).
+      if (e.buried && d.sand) continue;
       // A borer inside the rock is only a faint shape under its dust mound (drawFoeSigns).
       if (e.buried) ctx.globalAlpha = 0.3;
+      // A lunging worm pulls its long body out behind it.
+      if (d.sand && e.leaping) drawWormBody(ctx, ex, ey - h / 2, ts, scale, e.vx, e.vy);
       if (e.disguised) {
         const lift = lidLift(mimicTwitch(e.age, e.phase));
         drawDisguise(ctx, this.decor.chest, this.sx(e.x - 0.5, shakeX), this.sy(e.y - 1, shakeY), ts, lift);
@@ -685,6 +692,13 @@ export class Renderer {
         ctx.translate(ex, ey);
         ctx.scale(sq.sx, sq.sy);
         drawEnemySprite(ctx, e.kind, 0, 0, scale * ENEMY_SCALE, e.dir, time, !this.reduceFlash && e.iframes > HIT_SQUASH_TIME * 0.4, !!e.raid, this.ambientAt(e.y));
+        ctx.restore();
+      } else if (d.sand && e.leaping) {
+        // The head tips along its arc: up as it bursts out, down as it dives back.
+        ctx.save();
+        ctx.translate(ex, ey - h / 2);
+        ctx.rotate(wormTilt(e.vx, e.vy));
+        drawEnemySprite(ctx, e.kind, 0, h / 2, scale * ENEMY_SCALE, e.dir, time, blink, false, this.ambientAt(e.y));
         ctx.restore();
       } else drawEnemySprite(ctx, e.kind, ex, ey, scale * ENEMY_SCALE, e.dir, time, blink, !!e.raid, this.ambientAt(e.y));
       ctx.globalAlpha = 1;
@@ -3796,6 +3810,7 @@ export class Renderer {
     let elites = 0;
     let paired = 0;
     this.snaresShown = 0;
+    this.wakesShown = 0;
     this.embersShown = 0;
     this.howlsShown = 0;
     this.fieldsShown = 0;
@@ -3804,6 +3819,15 @@ export class Renderer {
       const x = this.sx(e.x, shakeX);
       const y = this.sy(e.y, shakeY);
       if (e.disguised || x < -ts * 12 || y < -ts * 12 || x > this.w + ts * 12 || y > this.h + ts * 12) continue;
+      if (e.buried && d.sand) {
+        // The wake rides the surface of the sand above the worm.
+        let top = Math.floor(e.y - d.h / 2);
+        for (let i = 0; i < 6 && game.world.isSolid(Math.floor(e.x), top - 1); i++) top--;
+        drawSandWake(ctx, x, this.sy(top, shakeY), ts, u, time, e.id, wormShare(e));
+        this.wakesShown++;
+        signs++;
+        continue;
+      }
       if (e.buried) {
         drawBurrowMound(ctx, x, y - (d.h * ts) / 2, u, time, e.id);
         signs++;
@@ -3825,7 +3849,7 @@ export class Renderer {
       }
       // Hooves tear grit loose all through the run (cosmetic).
       if (d.charge && e.rushT !== undefined && Math.random() < 0.6) this.fx?.dust(e.x - e.dir * d.halfW, e.y, '#b9a6d8', 1, 1.5);
-      if ((d.ambush || d.leap || d.charge) && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time, isOpen(e));
+      if ((d.ambush || d.leap || d.charge || d.sand) && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time, isOpen(e));
       if (this.light) {
         const lit = brightness(levelAt(this.light, Math.floor(e.x), Math.floor(e.y - d.h / 2)));
         const b = game.body;

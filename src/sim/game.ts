@@ -107,6 +107,7 @@ import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
 import { duneArea } from './dunes';
+import { WORM, sandNear, wormHarmless, wormSpot } from './sandworm';
 import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, gardenMood, inHaze as hazeAt, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
 
@@ -183,6 +184,8 @@ export type GameEvent =
   | { t: 'discover'; id: string; name: string }
   /** First sight of an enemy kind this save never met: the HUD names its pattern (teach.ts). */
   | { t: 'teach'; kind: EnemyKind; x: number; y: number }
+  /** A sandworm bulges the sand: its lunge comes in `WORM.windup` seconds. */
+  | { t: 'wormrumble'; x: number; y: number }
   /** A loose block (sand, ash) lost its support and wobbles before it drops (falling.ts). */
   | { t: 'fallwarn'; x: number; y: number; tile: number }
   /** A falling block came to rest at tile (x, y). */
@@ -3077,6 +3080,10 @@ export class Game {
         this.emit({ t: 'lobthrow', x: e.x, y: e.y - LOB.mouth });
       }
       if (e.splat) this.resolveSplat(e, e.splat, atBase);
+      if (ENEMIES[e.kind].sand && e.marked) {
+        e.marked = false;
+        this.emit({ t: 'wormrumble', x: e.x, y: e.y - ENEMIES[e.kind].h });
+      }
       if (e.surfaced) {
         e.surfaced = false;
         this.emit({ t: 'surface', x: e.x, y: e.y });
@@ -3109,7 +3116,7 @@ export class Game {
       if (e.fired) this.resolveBeam(e, atBase);
       if (e.burst && e.hp > 0) this.resolveFuse(e, atBase);
       // A borer in the rock cannot bite; a tick only hurts with its blast.
-      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && !(ENEMIES[e.kind].leap && leapHarmless(e)) && !(ENEMIES[e.kind].charge && chargeHarmless(e)) && !pieceHarmless(e) && ENEMIES[e.kind].contact > 0;
+      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && !(ENEMIES[e.kind].leap && leapHarmless(e)) && !(ENEMIES[e.kind].charge && chargeHarmless(e)) && !pieceHarmless(e) && !(ENEMIES[e.kind].sand && wormHarmless(e)) && ENEMIES[e.kind].contact > 0;
       if (bites && !atBase && this.iframes === 0 && enemyOverlapsBox(e, b.x, b.y, HALF_W, BODY_H) && e.teach) {
         // A teacher's first touch shows the move without the damage, then it fights for real.
         this.teachTouch(e);
@@ -3559,9 +3566,12 @@ export class Game {
     if (this.depth < 8 && !nightSurface) return null;
     const col = Math.min(this.world.w - 1, Math.max(0, Math.floor(this.body.x)));
     const garden = !nightSurface && gardenCaps(this.world, this.body.x, this.body.y, CAPLING.reach).length > 0;
-    const kinds = spawnableKinds(this.depth, this.world.biome[col], nightSurface, garden);
+    const sea = !nightSurface && sandNear(this.world, this.body.x, this.body.y);
+    const kinds = spawnableKinds(this.depth, this.world.biome[col], nightSurface, garden, sea);
     if (kinds.length === 0) return null;
-    const kind = kinds[Math.floor(this.rng() * kinds.length)];
+    // A sea has its own hunter: while none is about, it gets the first claim on a spawn.
+    const hunt = kinds.includes('sandworm') && !this.enemies.some((o) => o.kind === 'sandworm') && this.rng() < WORM.spawnShare;
+    const kind = hunt ? 'sandworm' : kinds[Math.floor(this.rng() * kinds.length)];
     const rare = ENEMIES[kind].rare;
     if (rare !== undefined && (this.enemies.some((o) => o.kind === kind) || this.rng() >= rare)) return null;
     const b = this.body;
@@ -3577,6 +3587,14 @@ export class Game {
         e.x = cap.x + 0.5;
         e.y = cap.y - 0.001;
       }
+      if (ENEMIES[kind].sand) {
+        // A sandworm starts under the sand of the sea around you.
+        const spot = wormSpot(this.world, b.x, b.y, () => this.rng());
+        if (spot === null) return null;
+        e.x = spot.x + 0.5;
+        e.y = spot.y + 0.5 + ENEMIES[kind].h / 2;
+        e.buried = true;
+      }
       if (ENEMIES[kind].ambush) {
         // Roof dwellers move up from the picked spot to the ceiling, or this spot will not do.
         const perch = ceilingPerch(this.world, Math.floor(e.x), Math.floor(y));
@@ -3584,7 +3602,8 @@ export class Game {
         e.y = perch + ENEMIES[kind].h;
         e.hang = true;
       }
-      if (!this.spawnFits(e, nightSurface)) continue;
+      // A buried worm has no floor or head room to check: its sand tile was checked, only depth matters.
+      if (e.buried ? e.y < this.world.padY + 6 : !this.spawnFits(e, nightSurface)) continue;
       // Deeper layers breed tougher enemies.
       e.hp *= LAYERS[layerAt(e.y - this.world.padY)].enemyHp * weatherEnemy(this.weather).hp;
       // The first wild one of a kind this save never met teaches its pattern before it can hurt.
