@@ -1,4 +1,5 @@
 import { SPIRE_MAX, SPIRE_SPACING, drawSpire, spireAt } from './spires';
+import { clumpPieces } from './clumpfx';
 import { aoRects } from './ao';
 import { drawFoeRim, edgePixels, foeRimAlpha } from './foerim';
 import { computeRims, floorGlowBands, rimColor, type Rim } from './rimlight';
@@ -732,7 +733,13 @@ export class Renderer {
       const t = world.get(fw.x, fw.y);
       ctx.drawImage(this.atlas, atlasCol(0, edgeMask(getTile, fw.x, fw.y)) * TS, t * TS, TS, TS, this.sx(fw.x, shakeX) + jx, this.sy(fw.y, shakeY), ts, ts);
     }
-    for (const fb of game.fallBodies) ctx.drawImage(this.atlas, atlasCol(0, MASKS - 1) * TS, fb.tile * TS, TS, TS, this.sx(fb.x, shakeX), this.sy(fb.y, shakeY), ts, ts);
+    for (const fb of game.fallBodies) {
+      const col = atlasCol(0, MASKS - 1) * TS;
+      const x = this.sx(fb.x, shakeX);
+      const y = this.sy(fb.y, shakeY);
+      const u = ts / TS;
+      for (const p of clumpPieces(fb.x, time)) ctx.drawImage(this.atlas, col + p.sx, fb.tile * TS + p.sy, p.w, p.h, x + p.dx * u, y + p.dy * u, p.w * u, p.h * u);
+    }
     this.fallsShown = game.fallWarns.length + game.fallBodies.length;
     if (game.swing > 0) {
       // Swing trail in the weapon's own colours; a rare or epic prefix adds a rarity glow and sparkles.
