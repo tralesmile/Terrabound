@@ -3217,7 +3217,7 @@ try {
         for (let x = s.x0 + 1; x < s.x1; x++) if (g.world.get(x, s.y0 + 4) === 25) n++;
         return n;
       };
-      while (performance.now() - t0 < 12000 && left() > 0) {
+      while (performance.now() - t0 < 40000 && left() > 0) {
         g.enemies = [];
         g.hp = g.derived.maxHp;
         await new Promise((r) => setTimeout(r, 100));

@@ -1567,3 +1567,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; falling blocks look like square crates in flight; music changes cut at the bar instead of crossfading.
 
+
+## 2026-12-14 Scheduled run 147
+
+**Done:** Baseline green (1563 unit tests, all e2e). Flooded Ruins slice 1 (`sim/drowned.ts`): buried halls full of water over a dry cistern, a `T.SLUICE` grate between them (id 89); swim for two chests on battery (breath rule) or dig the grate and drain the hall (about 12 s with one tile open, faster with three). First hall is shallow (layer 0). New structure kind `drowned` (map pin, codex entry, 18 entries now), area title card, sluice gush cue and toast. Polish: falling loose blocks draw as ragged clumps with trailing grains (`render/clumpfx.ts`). 9 new unit tests (1572 total), 2 new e2e checks (real mouse dig of the grate), screenshots 20l-20o reviewed. No save change (new tile id and structure; worldgen additions apply to existing saves as with earlier biomes). JS about 248 KB gzip. Research topic 3, two pages read.
+
+**Next:** Flooded Ruins slice 2 (music mood, a hall-only find, then a water native); running-water sound while a hall drains; platform-snap camera (P12-H); boss wind-up sounds.
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; first entry stacks title, discovery and goal cards.

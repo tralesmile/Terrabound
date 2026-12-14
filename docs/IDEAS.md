@@ -1,5 +1,11 @@
 # Ideas (creative review log; newest first, keep short)
 
+## 2026-12-14 run 147
+
+- Done: drowned halls (swim on the battery, or dig the sluice and let the water do the work); falling sand draws as a ragged clump with trailing grains, not a square crate.
+- Weakest graphics: hall interiors are one flat blue gradient (sunken shelves, pipes and broken pillars behind the water would sell a ruin). Weakest feel: the drain is silent after the first gush (a running-water loop while it flows). Weakest controls: no touch quick block wheel (carried).
+- Weakest progression: hall chests give ordinary loot (give halls their own find). Weakest UI: title card, discovery card and goal stack at once on first entry. Weakest performance: world-generation hitch on death (carried).
+
 ## 2026-12-14 run 146
 
 - Done: the sandworm (a foe you beat with the terrain: land it on rock) and the sand pour cue (a collapsing sea sounds and shakes like one).

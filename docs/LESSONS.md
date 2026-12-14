@@ -573,3 +573,8 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - `g.hitStop = 9` freezes the whole sim, which makes a screenshot of a 0.5 s pose exact (used for 20i-20k). Reset it to 0 after.
 
 - A blanket `sed s/const pour = .../` on `smoke.mjs` also renamed an older lava check's variable; `node --check` passed and only the full gate caught it, costing a ship cycle. Guard: rename with the Edit tool (unique match), and after any scripted edit of `smoke.mjs` read `git diff` for hunks outside your own block.
+
+## 2026-12-14 run 147
+- A non-solid tile that is not air (a chest, a torch) is a wall to liquids (`open()` in `liquids.ts`): a chest one cell in from the wall trapped a full cell of water behind it. Guard: chests in pools stand against the walls, and `drowned.test.ts` runs the drain and checks every hall cell ends below swim depth.
+- Flow tests on a generated world count other liquids in the default 48x32 window. Pass a narrow `rx, ry` to `flowLiquids` in set-piece tests.
+- Vitest hides `console.log` from passing tests here; use `process.stdout.write` with `--disableConsoleIntercept` for quick probes.

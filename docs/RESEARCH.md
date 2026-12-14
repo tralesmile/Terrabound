@@ -242,3 +242,8 @@ One search only; results were generic juice checklists (hit-stop, coyote time, c
 - Game Developer on telegraphing (one page read): a short delay plus animation, sound, effects or rumble. https://gamedeveloper.com/design/enemy-attacks-and-telegraphing
 - Kept: the worm has one rule (sand), dust on every surface and dive, a sound tell; boss wind-up sounds (P12-H). Blade audit already queued (run 131).
 
+
+## 2026-12-14 run 147 (topic 3: reviews and complaints)
+- Dome Keeper review summary (one page read): praised for pixel art and music; most repeated complaints are repetition, thin content and weak unlocks. https://vaporlens.app/app/1637320/dome_keeper
+- Terraria State of the Game, April 2026 (one page read): planned combat fixes name unclear hitboxes, boss attacks and off-screen shooters (already queued, run 98). https://www.pcgamesn.com/terraria/state-of-the-game-april-2026-combat-fixes
+- Kept: set-pieces should pay a find of their own (P12-H). Core Keeper search gave nothing specific.
