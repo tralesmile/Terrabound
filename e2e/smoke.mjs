@@ -4571,7 +4571,7 @@ try {
       await page.screenshot({ path: path.join(out, '27b2-magma-close.png') });
     }
     // Pouring lava (frozen mid-fall) is a streaked ribbon, not a flat orange bar.
-    const sandPour = await page.evaluate(async () => {
+    const pour = await page.evaluate(async () => {
       const { game: g, renderer, ui } = window.__terrabound;
       const w = g.world;
       const fx = Math.floor(g.body.x);

@@ -572,3 +572,4 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - `node --check e2e/smoke.mjs && npm run build && node probe` skipped the build when the check failed, so the next probe ran a stale `dist` and looked like a sim bug. Guard: after fixing the syntax, rebuild explicitly before trusting a probe.
 - `g.hitStop = 9` freezes the whole sim, which makes a screenshot of a 0.5 s pose exact (used for 20i-20k). Reset it to 0 after.
 
+- A blanket `sed s/const pour = .../` on `smoke.mjs` also renamed an older lava check's variable; `node --check` passed and only the full gate caught it, costing a ship cycle. Guard: rename with the Edit tool (unique match), and after any scripted edit of `smoke.mjs` read `git diff` for hunks outside your own block.
