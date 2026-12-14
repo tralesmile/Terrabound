@@ -578,3 +578,4 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - A non-solid tile that is not air (a chest, a torch) is a wall to liquids (`open()` in `liquids.ts`): a chest one cell in from the wall trapped a full cell of water behind it. Guard: chests in pools stand against the walls, and `drowned.test.ts` runs the drain and checks every hall cell ends below swim depth.
 - Flow tests on a generated world count other liquids in the default 48x32 window. Pass a narrow `rx, ry` to `flowLiquids` in set-piece tests.
 - Vitest hides `console.log` from passing tests here; use `process.stdout.write` with `--disableConsoleIntercept` for quick probes.
+- A new structure kind broke `cinder.test.ts`, which compares footprints by column against every surface kind; touched test files alone did not show it and it cost a ship cycle. Guard: after adding a `StructureKind`, run the full `npm test` before `npm run ship`.
