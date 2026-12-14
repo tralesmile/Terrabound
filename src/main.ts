@@ -978,6 +978,11 @@ function boot(): void {
         // Grains trickle from under a loose block before it drops (the telegraph).
         fx.dust(e.x + 0.5, e.y + 1, TILE_COLORS[e.tile] ?? '#c9b48a', 4, 0.8);
         break;
+      case 'pour':
+        // A whole drift is coming down: a cloud at the lip and one rolling kick.
+        fx.dust(e.x, e.y + 1, TILE_COLORS[e.tile] ?? '#c9b48a', 24, 3.5);
+        fx.addShake(0.3);
+        break;
       case 'falland':
         fx.dust(e.x + 0.5, e.y + 1, TILE_COLORS[e.tile] ?? '#c9b48a', 6, 2.5);
         fx.addShake(0.12);

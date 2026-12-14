@@ -20,6 +20,27 @@ export const FALL = {
   dmg: 8,
 };
 
+/** A pour: this many blocks dropping within `window` seconds reads as one collapse, not single blocks. */
+export const POUR = { grains: 5, window: 2.5, cooldown: 5 };
+
+export interface PourMeter {
+  /** Ages (s) of the recent drops. */
+  ages: number[];
+  /** Seconds before another pour can be announced. */
+  quiet: number;
+}
+
+/** Count `dropped` new falls over `dt`. True on the step the trickle turns into a pour. */
+export function stepPour(m: PourMeter, dropped: number, dt: number): boolean {
+  m.quiet = Math.max(0, m.quiet - dt);
+  m.ages = m.ages.map((a) => a + dt).filter((a) => a <= POUR.window);
+  for (let i = 0; i < dropped; i++) m.ages.push(0);
+  if (m.quiet > 0 || m.ages.length < POUR.grains) return false;
+  m.quiet = POUR.cooldown;
+  m.ages = [];
+  return true;
+}
+
 /** A loose block still in the world, about to drop. */
 export interface FallWarn {
   x: number;

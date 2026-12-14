@@ -204,6 +204,11 @@ export class Sfx {
         // A dry crumble: the block above is coming loose.
         if (this.ok('fallwarn', 120)) this.noise(0.18, 0.1);
         break;
+      case 'pour':
+        // A long hiss of sand over a low rising rumble.
+        this.noise(1.1, 0.14);
+        this.tone(42, 1.1, 'triangle', 0.12, 70);
+        break;
       case 'falland':
         if (this.ok('falland', 60)) {
           this.noise(0.08, 0.22);

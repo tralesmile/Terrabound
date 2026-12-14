@@ -3130,6 +3130,48 @@ try {
     window.__terrabound.game.enemies = [];
     if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
   });
+  // Sand pour: undermining a tall drift announces itself as one pour (screenshot 20l).
+  const sandPour = await page.evaluate(async () => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const w = g.world;
+    const home = { x: g.body.x, y: g.body.y };
+    const x = w.padX + 150;
+    const y = w.padY + 60;
+    for (let i = -8; i <= 8; i++) for (let r = -5; r <= 12; r++) w.set(x + i, y - r, r <= -1 ? 1 : 0);
+    for (let i = 0; i <= 2; i++) {
+      w.set(x + i, y - 2, 1);
+      for (let r = 3; r <= 11; r++) w.set(x + i, y - r, 88);
+    }
+    Object.assign(g.body, { x: x - 3.5, y: y + 1, vx: 0, vy: 0 });
+    g.enemies = [];
+    await new Promise((r) => setTimeout(r, 700));
+    let pours = 0;
+    const drain = g.drainEvents.bind(g);
+    g.drainEvents = () => {
+      const ev = drain();
+      pours += ev.filter((e) => e.t === 'pour').length;
+      return ev;
+    };
+    for (let i = 0; i <= 2; i++) {
+      w.set(x + i, y - 2, 0);
+      g.loosen(x + i, y - 2);
+    }
+    const t0 = performance.now();
+    while (performance.now() - t0 < 5000 && pours === 0) {
+      await new Promise((r) => requestAnimationFrame(r));
+      g.spawnCd = 99;
+    }
+    delete g.drainEvents;
+    window.__pourHome = home;
+    return { pours };
+  });
+  await page.screenshot({ path: path.join(out, '20l-sand-pour.png') });
+  check('undermining a tall drift of dune sand is announced as one pour', sandPour.pours === 1, JSON.stringify(sandPour));
+  await page.evaluate(() => {
+    const h = window.__pourHome;
+    if (h) Object.assign(window.__terrabound.game.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+  });
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;
@@ -4529,7 +4571,7 @@ try {
       await page.screenshot({ path: path.join(out, '27b2-magma-close.png') });
     }
     // Pouring lava (frozen mid-fall) is a streaked ribbon, not a flat orange bar.
-    const pour = await page.evaluate(async () => {
+    const sandPour = await page.evaluate(async () => {
       const { game: g, renderer, ui } = window.__terrabound;
       const w = g.world;
       const fx = Math.floor(g.body.x);

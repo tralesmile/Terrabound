@@ -38,7 +38,7 @@ import { blastBreaks } from './blastreach';
 import { stepRide, zipOffer, type Ride } from './zipline';
 import { CHARGE, igniteWithin, pressPlates, stepFuses, type Fuse } from './charges';
 import { COLLAPSE, isCollapseDepth, pickCollapse, stepCollapse, type CollapseWarn } from './collapse';
-import { FALL, FALLS, disturb, stepFalling, type FallBody, type FallWarn } from './falling';
+import { FALL, FALLS, disturb, stepFalling, stepPour, type PourMeter, type FallBody, type FallWarn } from './falling';
 import { TEACH_RANGE, TEACH_SHOVE, firstMeet, sanitizeMet, shouldTeach } from './teach';
 import { EYE_UP, beamLine, borerHarmless, clearSight, hitsShield, segmentHitsBox } from './enemyai';
 import { SQUAD, SQUADS, squadMate, squadsFor } from './squad';
@@ -188,6 +188,8 @@ export type GameEvent =
   | { t: 'wormrumble'; x: number; y: number }
   /** A loose block (sand, ash) lost its support and wobbles before it drops (falling.ts). */
   | { t: 'fallwarn'; x: number; y: number; tile: number }
+  /** Many blocks are coming down at once (falling.ts `POUR`). */
+  | { t: 'pour'; x: number; y: number; tile: number }
   /** A falling block came to rest at tile (x, y). */
   | { t: 'falland'; x: number; y: number; tile: number }
   /** A falling block broke (on the player, in water, on a torch) into a pickup. */
@@ -577,6 +579,7 @@ export class Game {
   /** Loose blocks wobbling before they drop, and blocks in flight (falling.ts); transient, not saved. */
   fallWarns: FallWarn[] = [];
   fallBodies: FallBody[] = [];
+  private readonly pour: PourMeter = { ages: [], quiet: 0 };
   collapseWarns: CollapseWarn[] = [];
   private collapseCd = COLLAPSE.period;
   private lowWarned = false;
@@ -3328,11 +3331,15 @@ export class Game {
   /** Drop wobbling loose blocks and move falling ones; one landing on the player hurts a little and breaks. */
   private stepFalls(dt: number): void {
     this.stepCollapses(dt);
-    if (this.fallWarns.length === 0 && this.fallBodies.length === 0) return;
+    if (this.fallWarns.length === 0 && this.fallBodies.length === 0) {
+      stepPour(this.pour, 0, dt);
+      return;
+    }
     const b = this.body;
     const hits = (x: number, y: number): boolean => x + 1 > b.x - HALF_W && x < b.x + HALF_W && y + 1 > b.y - BODY_H && y < b.y;
     const r = stepFalling(this.world, this.fallWarns, this.fallBodies, dt, hits);
     for (const w of r.warned) this.emit({ t: 'fallwarn', x: w.x, y: w.y, tile: this.world.get(w.x, w.y) });
+    if (stepPour(this.pour, r.started.length, dt)) this.emit({ t: 'pour', x: r.started[0].x + 0.5, y: r.started[0].y, tile: r.started[0].tile });
     for (const l of r.landed) this.emit({ t: 'falland', x: l.x, y: l.y, tile: l.tile });
     for (const k of r.broke) {
       if (k.player && this.iframes === 0 && !this.isAtBase()) {
