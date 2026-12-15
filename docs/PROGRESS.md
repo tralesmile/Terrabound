@@ -1599,3 +1599,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Corrupted Zone slice 2 (cleanser machine, bloom music, a native); running-water sound while a hall drains; dune-vault find (P12-H).
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; unit tests alone now take about 7 minutes, so run `npm run ship` in the background (a 10-minute tool call kills it).
+
+## 2026-12-15 Scheduled run 151
+
+**Done:** Corrupted Zone slice 2a: near a living bloom heart the music turns to a slow heartbeat (two low thumps) under a clashing flat-second pad (`composeBloom`, `BLOOM_SCALE`, `Mood.bloom`). 3 new unit tests (1595 total). No save change. No review or research (lean budget; not Monday).
+
+**Next:** Corrupted Zone slice 2b (cleanser machine, a native); running-water sound while a hall drains; dune-vault find.
+
+**Known issues:** unit tests take about 7 minutes, ship runs in the background; music changes cut at the bar instead of crossfading.

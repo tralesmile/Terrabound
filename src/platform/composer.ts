@@ -13,6 +13,8 @@ export interface Mood {
   fungal?: boolean;
   /** Inside a buried Dune Sea: a dry, open mood with a held drone, wind gusts and a slow falling phrase. */
   dunes?: boolean;
+  /** Near a living Hollow bloom heart (Corrupted Zone): a slow heartbeat under a clashing pad. */
+  bloom?: boolean;
   /** In a drowned hall (Flooded Ruins): slow and submerged, with sonar pings that echo away. */
   drowned?: boolean;
 }
@@ -47,6 +49,9 @@ export const DUNE_SCALE = { root: 50, steps: [0, 1, 4, 5, 7, 8, 10] };
 /** Flooded Ruins: E-flat lydian, very slow; the raised fourth keeps the still water uneasy but calm. */
 export const DROWNED_SCALE = { root: 51, steps: [0, 2, 4, 6, 7, 9, 11] };
 
+/** Corrupted Zone: C-sharp locrian-leaning cluster; the flat second and tritone never settle. */
+export const BLOOM_SCALE = { root: 49, steps: [0, 1, 3, 6, 7, 8, 11] };
+
 export const BEATS_PER_BAR = 4;
 
 export function midiToFreq(m: number): number {
@@ -65,6 +70,7 @@ export function tempo(m: Mood): number {
   if (m.fungal) return 66;
   if (m.dunes) return 72;
   if (m.drowned) return 58;
+  if (m.bloom) return 62;
   return Math.max(56, 84 - m.layer * 8 - (m.night ? 6 : 0));
 }
 
@@ -73,6 +79,7 @@ export function composeBar(m: Mood, bar: number): Note[] {
   if (m.fungal && !m.boss) return composeFungal(m, bar);
   if (m.dunes && !m.boss) return composeDunes(m, bar);
   if (m.drowned && !m.boss) return composeDrowned(m, bar);
+  if (m.bloom && !m.boss) return composeBloom(m, bar);
   const sc = SCALES[m.biome] ?? SCALES[0];
   const root = sc.root - m.layer * 5 - (m.boss ? 12 : 0);
   const deg = (i: number): number => {
@@ -193,5 +200,24 @@ function composeDrowned(m: Mood, bar: number): Note[] {
     const top = 9 + Math.floor(h(bar, 419) * 3);
     for (let i = 0; i < 2; i++) out.push({ beat: 3 + i * 0.5, len: 0.15, freq: midiToFreq(deg(top - i * 2)), voice: 'lead', vol: 0.025 });
   }
+  return out;
+}
+
+/**
+ * Bloom bar: a pad on the root and its flat second (they rub), a heartbeat (two low thumps at beats 0 and
+ * 0.6, then silence), and on every fourth bar a thin high note that bends nowhere. No drums.
+ */
+function composeBloom(m: Mood, bar: number): Note[] {
+  const root = BLOOM_SCALE.root - Math.min(2, m.layer) * 2;
+  const deg = (i: number): number => {
+    const n = BLOOM_SCALE.steps.length;
+    return root + BLOOM_SCALE.steps[((i % n) + n) % n] + Math.floor(i / n) * 12;
+  };
+  const c = bar % 2 ? 3 : 0;
+  const out: Note[] = [];
+  for (const k of [0, 1, 3]) out.push({ beat: 0, len: BEATS_PER_BAR, freq: midiToFreq(deg(c + k)), voice: 'pad', vol: m.night ? 0.026 : 0.034 });
+  out.push({ beat: 0, len: 0.4, freq: midiToFreq(deg(c) - 24), voice: 'bass', vol: 0.11 });
+  out.push({ beat: 0.6, len: 0.4, freq: midiToFreq(deg(c) - 24), voice: 'bass', vol: 0.075 });
+  if (bar % 4 === 3) out.push({ beat: 2 + Math.floor(h(bar, 431) * 2), len: 1.6, freq: midiToFreq(deg(c + 8)), voice: 'lead', vol: 0.02 });
   return out;
 }

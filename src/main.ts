@@ -1252,7 +1252,7 @@ function boot(): void {
         if (game.inBloom && !wasBloom) ui.areaTitle.show('Corrupted Zone', 'Hollow bloom: it creeps and drains. Break the heart', '#e79cff');
         wasBloom = game.inBloom;
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));
-        musicMood = { biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden, dunes: game.inDunes, drowned: game.inDrowned };
+        musicMood = { biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden, dunes: game.inDunes, drowned: game.inDrowned, bloom: game.inBloom };
         sfx.updateMusic(musicMood);
       }
       renderer.zipLabel = ui.touch ? 'RIDE' : `${input.padMode ? 'L3' : capLabel(game.keys.interact)} RIDE`;
