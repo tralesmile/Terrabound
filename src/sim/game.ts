@@ -193,6 +193,8 @@ export type GameEvent =
   | { t: 'eelcoil'; x: number; y: number }
   /** Hollow bloom took new rock (bloom.ts). */
   | { t: 'bloomgrow'; x: number; y: number }
+  /** A Cleanser at (cx, cy) turned the growth at (x, y) back to rock. */
+  | { t: 'bloomclean'; x: number; y: number; cx: number; cy: number }
   /** A bloom heart died at (x, y) and these tiles turned back to rock. */
   | { t: 'bloomwither'; x: number; y: number; cells: Cell[] }
   /** A loose block (sand, ash) lost its support and wobbles before it drops (falling.ts). */
@@ -2357,6 +2359,7 @@ export class Game {
     this.bloom ??= bloomField(this.world);
     const step = stepBloom(this.world, this.bloom, b.x, b.y - BODY_H / 2, dt);
     for (const c of step.grown) this.emit({ t: 'bloomgrow', x: c.x, y: c.y });
+    for (const c of step.cleaned) this.emit({ t: 'bloomclean', x: c.x, y: c.y, cx: c.from.x, cy: c.from.y });
     for (const w of step.withered) {
       this.emit({ t: 'bloomwither', x: w.x, y: w.y, cells: w.cells });
       this.gain('crystal', BLOOM.yield, w.x, w.y, this.derived.packCap);

@@ -25,3 +25,16 @@ export function drawHeartBeat(ctx: CanvasRenderingContext2D, px: number, py: num
   ctx.stroke();
   ctx.restore();
 }
+
+/** A working Cleanser: a thin ring that sweeps out to its reach, centred on the tile at (px, py). Still when flashing is reduced. */
+export function drawCleanseRing(ctx: CanvasRenderingContext2D, px: number, py: number, ts: number, radius: number, time: number, still: boolean): void {
+  const k = still ? 1 : (time % 1.6) / 1.6;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = `rgba(106,255,216,${(still ? 0.22 : 0.45 * (1 - k)).toFixed(3)})`;
+  ctx.lineWidth = Math.max(1, ts * 0.08);
+  ctx.beginPath();
+  ctx.arc(px + ts / 2, py + ts / 2, ts * radius * k, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}

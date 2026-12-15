@@ -244,6 +244,9 @@ export class Sfx {
         // A wet little knot tightening.
         if (this.ok('bloomgrow', 900)) this.tone(130, 0.12, 'sawtooth', 0.04, 70);
         break;
+      case 'bloomclean':
+        if (this.ok('bloomclean', 450)) this.tone(520, 0.09, 'sine', 0.04, 880);
+        break;
       case 'bloomwither':
         // One long falling sigh over dry rustle.
         this.noise(0.8, 0.12);

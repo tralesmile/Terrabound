@@ -32,8 +32,8 @@ import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
 import { drawSandWake, drawWormBody, wormTilt } from './wormfx';
 import { drawEelAim, drawEelBody, drawEelGlow } from './eelfx';
-import { drawHeartBeat, heartBeat } from './bloomfx';
-import { heartOf } from '../sim/bloom';
+import { drawCleanseRing, drawHeartBeat, heartBeat } from './bloomfx';
+import { BLOOM, CLEANSE, cleansersNear, heartOf } from '../sim/bloom';
 import { eelShare } from '../sim/sluiceeel';
 import { wormShare } from '../sim/sandworm';
 import { drawEmber, drawRear, drawShellGlow } from './skitterfx';
@@ -279,6 +279,8 @@ export class Renderer {
   aimsShown = 0;
   /** Bloom hearts beating on screen last frame (e2e). */
   bloomBeats = 0;
+  /** Cleanser sweep rings drawn last frame (e2e). */
+  cleanseRings = 0;
   snaresShown = 0;
   /** Skitter embers and rear rings drawn last frame (e2e). */
   embersShown = 0;
@@ -2260,14 +2262,21 @@ export class Renderer {
   /** Living bloom hearts beat over the darkness, so the way to them reads. */
   private drawHearts(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
     this.bloomBeats = 0;
+    this.cleanseRings = 0;
     const ts = TS * this.scale;
     for (const st of game.world.structures) {
       if (st.kind !== 'bloom') continue;
       const h = heartOf(st);
       const px = this.sx(h.x, shakeX);
       const py = this.sy(h.y, shakeY);
-      if (px < -2 * ts || py < -2 * ts || px > ctx.canvas.width + ts || py > ctx.canvas.height + ts) continue;
+      // Cleansers sweep while their pocket still lives, even with the heart just off screen.
+      const reach = (BLOOM.maxR + CLEANSE.radius) * ts;
+      if (px < -reach || py < -reach || px > ctx.canvas.width + reach || py > ctx.canvas.height + reach) continue;
       if (game.world.get(h.x, h.y) !== T.BLOOM_HEART) continue;
+      for (const c of cleansersNear(game.world, h)) {
+        drawCleanseRing(ctx, this.sx(c.x, shakeX), this.sy(c.y, shakeY), ts, CLEANSE.radius, time, this.reduceFlash);
+        this.cleanseRings++;
+      }
       drawHeartBeat(ctx, px, py, ts, heartBeat(time, game.bloomTouch, this.reduceFlash));
       this.bloomBeats++;
     }

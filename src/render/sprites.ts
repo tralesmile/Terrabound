@@ -34,7 +34,7 @@ interface Look {
   speckCount?: number;
   /** Bright pixel on each speck (ore glint). */
   glint?: string;
-  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills' | 'dunes' | 'sluice' | 'bloom' | 'heart';
+  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills' | 'dunes' | 'sluice' | 'bloom' | 'heart' | 'cleanser';
   /** Built-metal frame on exposed sides: bright band, inner shadow line, a bolt in each exposed corner. */
   trim?: Trim;
 }
@@ -76,6 +76,7 @@ const LOOK: Record<number, Look> = {
   [T.OBSIDIAN]: { base: '#1a1030', light: '#6a4aa8', dark: '#0a0618', speck: '#b89aff', speckCount: 3, glint: '#ffffff', detail: 'facets' },
   [T.BLOOM]: { base: '#3a1446', light: '#c85ae8', dark: '#1c0824', speck: '#ff9cf0', speckCount: 0, detail: 'bloom' },
   [T.BLOOM_HEART]: { base: '#2a0c34', light: '#ff7ad8', dark: '#12041a', speck: '#fff0fc', speckCount: 0, detail: 'heart' },
+  [T.CLEANSER]: { base: '#46566c', light: '#8fa2bc', dark: '#232c3a', speck: '#6affd8', speckCount: 0, detail: 'cleanser' },
   [T.SPORE]: { base: '#2a6a5a', light: '#5ae8b8', dark: '#143a34', speck: '#e8fff0', speckCount: 0, detail: 'gills' },
   [T.CHARGE]: { base: '#6a2a1a', light: '#ff8a4a', dark: '#2a0e08', speck: '#ffd23a', speckCount: 2, detail: 'hazard' },
   // Dune sand: warm sandstone with wind-ripple crests (lit top, shadowed lee) so a sea reads as desert, not crystal.
@@ -327,6 +328,14 @@ export function tileTexture(id: number, v: number): (string | null)[] {
     case 'bloom':
       for (const [x, y, c] of bloomMarks(v)) put(x, y, c === 'hi' ? look.light : c === 'lo' ? look.dark : (look.speck ?? look.light));
       break;
+    case 'cleanser':
+      // A squat tank with a lit intake vial and a nozzle on top.
+      for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) {
+        if (y < 2 || y > TS - 3) put(x, y, look.dark);
+        else if (x >= 5 && x <= 10 && y >= 4 && y <= 11) put(x, y, x === 5 || x === 10 || y === 4 || y === 11 ? look.dark : (look.speck ?? look.light));
+        else if (x === 2 || x === TS - 3) put(x, y, look.light);
+      }
+      break;
     case 'heart':
       // A swollen knot: dark rim, pink flesh, a white-hot core and four roots to the corners.
       for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) {
@@ -502,6 +511,7 @@ export const TILE_COLORS: Record<number, string> = {
   [T.SPORE]: '#5ae8b8',
   [T.BLOOM]: '#c85ae8',
   [T.BLOOM_HEART]: '#ff7ad8',
+  [T.CLEANSER]: '#6affd8',
   [T.DUNE]: '#d0a86e',
   [T.OBSIDIAN]: '#6a4aa8',
   [T.TILLED]: '#5e4a34',

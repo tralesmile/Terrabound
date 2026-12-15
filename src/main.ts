@@ -1001,6 +1001,11 @@ function boot(): void {
       case 'bloomgrow':
         fx.burst(e.x + 0.5, e.y + 0.5, '#d86cff', 6, 2);
         break;
+      case 'bloomclean':
+        // A green spark where the growth goes, and a puff at the machine that ate it.
+        fx.burst(e.x + 0.5, e.y + 0.5, '#6affd8', 7, 2.5);
+        fx.burst(e.cx + 0.5, e.cy, '#d8fff4', 2, 1.5);
+        break;
       case 'bloomwither':
         // The heart gives out: every strand bursts to dust at once.
         for (const c of e.cells) fx.burst(c.x + 0.5, c.y + 0.5, '#d86cff', 3, 3);

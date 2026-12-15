@@ -30,6 +30,35 @@ export const BLOOM = {
   tries: 24,
 };
 
+/** A placed Cleanser: eats one growth tile per `step` within `radius`, and nothing regrows inside it. */
+export const CLEANSE = { radius: 6, step: 0.5 };
+
+const inReach = (c: Cell, x: number, y: number): boolean => (c.x - x) ** 2 + (c.y - y) ** 2 <= CLEANSE.radius ** 2;
+
+/** Cleansers close enough to matter to the pocket around heart `h`. */
+export function cleansersNear(world: World, h: Cell): Cell[] {
+  const R = BLOOM.maxR + CLEANSE.radius;
+  const out: Cell[] = [];
+  for (let y = h.y - R; y <= h.y + R; y++) for (let x = h.x - R; x <= h.x + R; x++) if (world.get(x, y) === T.CLEANSER) out.push({ x, y });
+  return out;
+}
+
+/** The growth tile nearest a cleanser (inside its reach and the pocket), or null. */
+export function cleanseTarget(world: World, h: Cell, c: Cell): Cell | null {
+  const R = CLEANSE.radius;
+  let best: Cell | null = null;
+  let bd = Infinity;
+  for (let y = c.y - R; y <= c.y + R; y++) {
+    for (let x = c.x - R; x <= c.x + R; x++) {
+      const d = (x - c.x) ** 2 + (y - c.y) ** 2;
+      if (d >= bd || d > R * R || (x - h.x) ** 2 + (y - h.y) ** 2 > BLOOM.maxR ** 2 || world.get(x, y) !== T.BLOOM) continue;
+      best = { x, y };
+      bd = d;
+    }
+  }
+  return best;
+}
+
 /** Rock the growth can take over. */
 export const BLOOM_SOFT: ReadonlySet<number> = new Set<number>([T.METAL, T.RUST, T.CIRCUIT]);
 
@@ -88,18 +117,22 @@ export interface BloomField {
   hearts: Cell[];
   t: number;
   ticks: number;
+  /** Time towards the next cleanse. */
+  c: number;
   /** Hearts already withered this session. */
   done: boolean[];
 }
 
 export function bloomField(world: World): BloomField {
   const hearts = world.structures.filter((s) => s.kind === 'bloom').map(heartOf);
-  return { hearts, t: 0, ticks: 0, done: hearts.map(() => false) };
+  return { hearts, t: 0, ticks: 0, c: 0, done: hearts.map(() => false) };
 }
 
 export interface BloomStep {
   /** Tiles the growth took this step. */
   grown: Cell[];
+  /** Tiles cleansers turned back to rock this step, with the cleanser that did it. */
+  cleaned: { x: number; y: number; from: Cell }[];
   /** Hearts that died this step, with the tiles that turned back to rock. */
   withered: { x: number; y: number; cells: Cell[] }[];
 }
@@ -109,12 +142,13 @@ const NEAR: readonly [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const isBloom = (t: number): boolean => t === T.BLOOM || t === T.BLOOM_HEART;
 
 /** The next tile heart `h` takes, or null when its pocket is full. */
-export function growthTarget(world: World, h: Cell, tick: number): Cell | null {
+export function growthTarget(world: World, h: Cell, tick: number, guards: readonly Cell[] = []): Cell | null {
   const R = BLOOM.maxR;
   const open: Cell[] = [];
   for (let y = h.y - R; y <= h.y + R; y++) {
     for (let x = h.x - R; x <= h.x + R; x++) {
       if ((x - h.x) ** 2 + (y - h.y) ** 2 > R * R || !BLOOM_SOFT.has(world.get(x, y))) continue;
+      if (guards.some((g) => inReach(g, x, y))) continue;
       if (NEAR.some(([dx, dy]) => isBloom(world.get(x + dx, y + dy)))) open.push({ x, y });
     }
   }
@@ -138,13 +172,16 @@ export function wither(world: World, h: Cell): Cell[] {
 
 /** Advance the pockets near the player at tile (px, py). */
 export function stepBloom(world: World, f: BloomField, px: number, py: number, dt: number): BloomStep {
-  const out: BloomStep = { grown: [], withered: [] };
+  const out: BloomStep = { grown: [], cleaned: [], withered: [] };
   f.t += dt;
   const grow = f.t >= BLOOM.step;
   if (grow) {
     f.t -= BLOOM.step;
     f.ticks++;
   }
+  f.c += dt;
+  const scrub = f.c >= CLEANSE.step;
+  if (scrub) f.c %= CLEANSE.step;
   f.hearts.forEach((h, i) => {
     if (f.done[i] || Math.abs(px - h.x) > BLOOM.active || Math.abs(py - h.y) > BLOOM.active) return;
     if (world.get(h.x, h.y) !== T.BLOOM_HEART) {
@@ -153,8 +190,26 @@ export function stepBloom(world: World, f: BloomField, px: number, py: number, d
       if (cells.length) out.withered.push({ x: h.x, y: h.y, cells });
       return;
     }
+    if (!grow && !scrub) return;
+    const guards = cleansersNear(world, h);
+    if (scrub) {
+      const rock = LAYERS[layerAt(h.y - world.padY)].rock;
+      for (const g of guards) {
+        const t = cleanseTarget(world, h, g);
+        if (t) {
+          world.set(t.x, t.y, rock);
+          out.cleaned.push({ ...t, from: g });
+        } else if (inReach(g, h.x, h.y)) {
+          // Nothing left to eat and the heart in reach: the machine finishes it.
+          world.set(h.x, h.y, T.AIR);
+          f.done[i] = true;
+          out.withered.push({ x: h.x, y: h.y, cells: wither(world, h) });
+          return;
+        }
+      }
+    }
     if (!grow) return;
-    const c = growthTarget(world, h, f.ticks);
+    const c = growthTarget(world, h, f.ticks, guards);
     // Never close over the player.
     if (!c || (Math.abs(c.x + 0.5 - px) < 1.5 && Math.abs(c.y + 0.5 - py) < 2)) return;
     world.set(c.x, c.y, T.BLOOM);

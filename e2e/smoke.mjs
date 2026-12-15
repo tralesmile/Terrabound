@@ -3349,6 +3349,29 @@ try {
     JSON.stringify(bloom),
   );
   if (bloom.s) {
+    const clean = await page.evaluate(async ([hx, hy]) => {
+      const t = window.__terrabound;
+      const g = t.game;
+      const count = () => g.world.tiles.reduce((n, v) => n + (v === 90 ? 1 : 0), 0);
+      const n0 = count();
+      // A machine off to the side, too far from the heart to finish it.
+      const cx = hx - 7;
+      const keep = g.world.get(cx, hy);
+      g.world.set(cx, hy, 92);
+      const t0 = performance.now();
+      let rings = 0;
+      while (performance.now() - t0 < 2600) {
+        await new Promise((r) => setTimeout(r, 200));
+        g.enemies = [];
+        g.spawnCd = 99;
+        rings = Math.max(rings, t.renderer.cleanseRings);
+      }
+      const eaten = n0 - count();
+      return { eaten, rings, keep, cx };
+    }, [bloom.hx, bloom.hy]);
+    await page.screenshot({ path: path.join(out, '20u-bloom-cleanser.png') });
+    check('a placed cleanser sweeps and eats the bloom around it', clean.eaten >= 1 && clean.rings >= 1, JSON.stringify(clean));
+    await page.evaluate(([x, y, keep]) => window.__terrabound.game.world.set(x, y, keep), [clean.cx, bloom.hy, clean.keep]);
     const heart = await tileToCss(page, bloom.hx, bloom.hy);
     await page.mouse.move(heart.x, heart.y);
     await page.mouse.down();

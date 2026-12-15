@@ -20,6 +20,7 @@ export type ItemId =
   | 'aquarium'
   | 'pressure_plate'
   | 'zipline'
+  | 'cleanser'
   | 'hare_meat'
   | 'prime_meat'
   | 'lunker'
@@ -102,6 +103,7 @@ export const ITEM_IDS: ItemId[] = [
   'aquarium',
   'pressure_plate',
   'zipline',
+  'cleanser',
   'hare_meat',
   'prime_meat',
   'lunker',
@@ -287,6 +289,8 @@ export const T = {
   BLOOM: 90,
   /** Bloom heart: break it and its whole pocket withers back to rock. */
   BLOOM_HEART: 91,
+  /** Cleanser (bloom.ts): a machine that eats the growth around it, stops it coming back and can finish the heart. */
+  CLEANSER: 92,
 } as const;
 
 export interface TileDef {
@@ -409,6 +413,7 @@ export const TILES: TileDef[] = [
   { name: 'Sluice grate', hardness: 0.6, solid: true, drop: 'metal' },
   { name: 'Hollow bloom', hardness: 0.45, solid: true, drop: 'biomass', glow: true },
   { name: 'Bloom heart', hardness: 2.4, solid: true, drop: 'crystal', glow: true },
+  { name: 'Cleanser', hardness: 0.4, solid: true, drop: 'cleanser', glow: true },
 ];
 
 export interface ItemDef {
@@ -438,6 +443,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   curry: { name: 'Ember curry', color: '#ff9a3a', places: null, kit: true },
   gravel: { name: 'Gravel', color: '#9a9488', places: T.GRAVEL, kit: true },
   zipline: { name: 'Zipline anchor', color: '#5ae0d0', places: T.ZIP, kit: true },
+  cleanser: { name: 'Cleanser', color: '#6affd8', places: T.CLEANSER, kit: true },
   pressure_plate: { name: 'Pressure plate', color: '#c9a23a', places: T.PLATE, kit: true },
   charge: { name: 'Blast charge', color: '#ff6a3a', places: T.CHARGE, kit: true },
   hut_kit: { name: 'Hut kit', color: '#c9a35a', places: null, kit: true },
@@ -509,7 +515,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   neon_pink: { name: 'Pink neon', color: '#ff5ac8', places: T.NEON_PINK, kit: true },
 };
 
-export const PLACEABLE: ItemId[] = ['rust', 'metal', 'torch', 'ladder', 'scaffold', 'platform', 'door', 'wall', 'chest', 'seed', 'solar', 'smelter', 'battery', 'miner', 'drone', 'turret', 'spikes', 'reinforced', 'shield', 'table', 'lamp', 'screen', 'potplant', 'banner', 'bed', 'chair', 'window', 'lift', 'corn_seed', 'root_seed', 'berry_seed', 'sprinkler', 'pot', 'garage_kit', 'jump_pad', 'panel', 'hazard', 'brick', 'grate', 'neon_cyan', 'neon_pink', 'wall_panel', 'wall_brick', 'wall_stripe', 'hut_kit', 'gravel', 'charge', 'pepper_seed', 'aquarium', 'pressure_plate', 'zipline'];
+export const PLACEABLE: ItemId[] = ['rust', 'metal', 'torch', 'ladder', 'scaffold', 'platform', 'door', 'wall', 'chest', 'seed', 'solar', 'smelter', 'battery', 'miner', 'drone', 'turret', 'spikes', 'reinforced', 'shield', 'table', 'lamp', 'screen', 'potplant', 'banner', 'bed', 'chair', 'window', 'lift', 'corn_seed', 'root_seed', 'berry_seed', 'sprinkler', 'pot', 'garage_kit', 'jump_pad', 'panel', 'hazard', 'brick', 'grate', 'neon_cyan', 'neon_pink', 'wall_panel', 'wall_brick', 'wall_stripe', 'hut_kit', 'gravel', 'charge', 'pepper_seed', 'aquarium', 'pressure_plate', 'zipline', 'cleanser'];
 
 /**
  * Full build-bar order: the player's arranged order first (unknown and duplicate ids dropped),

@@ -483,6 +483,23 @@ export const ICONS: Record<string, IconDef> = {
       '    oooooooo',
     ],
   },
+  cleanser: {
+    pal: { a: '#3a4658', b: '#8fa2bc', c: '#6affd8' },
+    rows: [
+      '            ',
+      '     cc     ',
+      '    cccc    ',
+      '     cc     ',
+      '     ab     ',
+      '  oooooooo  ',
+      '  obbbbbbo  ',
+      '  obcbbcbo  ',
+      '  obbccbbo  ',
+      '  oaaaaaao  ',
+      ' oooooooooo ',
+      '            ',
+    ],
+  },
   pressure_plate: {
     pal: { a: '#6a5418', b: '#e8c64a', c: '#ff5a2a' },
     rows: [

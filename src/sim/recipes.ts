@@ -62,6 +62,7 @@ export const RECIPES: Recipe[] = [
   { id: 'charge', name: 'Blast charge x2 (a blast or bolt lights it; chains)', out: 'charge', qty: 2, cost: { iron_scrap: 2, rust: 2 } },
   { id: 'zipline', name: 'Zipline anchor x2 (two with a clear run make a cable)', out: 'zipline', qty: 2, cost: { rust: 3, iron_scrap: 2, copper_wire: 1 } },
   { id: 'pressure_plate', name: 'Pressure plate x2 (stepped on, it lights charges nearby)', out: 'pressure_plate', qty: 2, cost: { iron_scrap: 2, copper_wire: 1 } },
+  { id: 'cleanser', name: 'Cleanser x1 (eats Hollow bloom around it; dig it up to reuse)', out: 'cleanser', qty: 1, cost: { iron_scrap: 4, copper_wire: 2, crystal: 2 } },
   { id: 'aquarium', name: 'Aquarium x2', out: 'aquarium', qty: 2, cost: { crystal: 2, metal: 2, fish: 1 }, fab: 1 },
   { id: 'lift', name: 'Lift shaft x4', out: 'lift', qty: 4, cost: { metal: 2, copper_wire: 1 }, fab: 1 },
   { id: 'pot', name: 'Cooking pot x1', out: 'pot', qty: 1, cost: { rust: 4, iron_scrap: 2 } },

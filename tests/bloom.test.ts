@@ -1,8 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { BLOOM, BLOOM_SOFT, bloomArea, bloomField, growthTarget, heartOf, stepBloom, touchingBloom, wither } from '../src/sim/bloom';
+import { BLOOM, BLOOM_SOFT, CLEANSE, bloomArea, bloomField, growthTarget, heartOf, stepBloom, touchingBloom, wither } from '../src/sim/bloom';
 import { duneSites } from '../src/sim/dunes';
 import { generateWorld, type World } from '../src/sim/world';
 import { T, TILES } from '../src/sim/tiles';
+import { recipeById } from '../src/sim/recipes';
+import { BASE_KEEP } from '../src/sim/base';
+import { ITEMS, PLACEABLE } from '../src/sim/tiles';
 import { heartBeat } from '../src/render/bloomfx';
 import { bloomMarks } from '../src/render/sprites';
 import type { Structure } from '../src/sim/structures';
@@ -120,5 +123,57 @@ describe('corrupted zone: hollow bloom (slice 1)', () => {
     for (let i = 0; i < 30; i++) g.step(1 / 30, NO_CONTROLS);
     expect(g.bloomTouch).toBe(false);
     expect(b1 - g.battery).toBeLessThan(touching - 1);
+  });
+
+  it('a cleanser eats growth in reach, one tile at a time, and stops it coming back', () => {
+    const w = generateWorld(42);
+    const h = heartOf(pockets(w)[0]);
+    run(w, 2000);
+    // Set out to one side, just too far to reach the heart: the side with the most growth.
+    const inCircle = (x0: number, y0: number): number => {
+      let n = 0;
+      for (let y = y0 - 6; y <= y0 + 6; y++) for (let x = x0 - 6; x <= x0 + 6; x++) if (w.get(x, y) === T.BLOOM && Math.hypot(x - x0, y - y0) <= CLEANSE.radius && Math.hypot(x - h.x, y - h.y) <= BLOOM.maxR) n++;
+      return n;
+    };
+    const o = CLEANSE.radius + 1;
+    const c = [{ x: h.x - o, y: h.y }, { x: h.x + o, y: h.y }, { x: h.x, y: h.y - o }, { x: h.x, y: h.y + o }].sort((p, q) => inCircle(q.x, q.y) - inCircle(p.x, p.y))[0];
+    w.set(c.x, c.y, T.CLEANSER);
+    const near = (): number => inCircle(c.x, c.y);
+    const before = near();
+    expect(before).toBeGreaterThan(3);
+    const f = bloomField(w);
+    const first = stepBloom(w, f, h.x + 12, h.y, CLEANSE.step);
+    expect(first.cleaned.length).toBe(1);
+    expect(near()).toBe(before - 1);
+    for (let i = 0; i < 200; i++) stepBloom(w, f, h.x + 12, h.y, CLEANSE.step);
+    expect(near()).toBe(0);
+    expect(w.get(h.x, h.y)).toBe(T.BLOOM_HEART);
+  });
+
+  it('a cleanser beside the heart finishes the pocket and the game pays out once', () => {
+    const g = new Game(defaultSave());
+    const h = heartOf(pockets(g.world)[0]);
+    g.world.set(h.x + 2, h.y, T.CLEANSER);
+    Object.assign(g.body, { x: h.x + 14, y: h.y + 1 });
+    let withered = 0;
+    let cleaned = 0;
+    const b = bloomField(g.world);
+    for (let i = 0; i < 400; i++) {
+      const out = stepBloom(g.world, b, h.x + 14, h.y, CLEANSE.step);
+      withered += out.withered.length;
+      cleaned += out.cleaned.length;
+    }
+    expect(cleaned).toBeGreaterThan(5);
+    expect(withered).toBe(1);
+    expect(g.world.get(h.x, h.y)).toBe(T.AIR);
+    expect(g.world.get(h.x + 2, h.y)).toBe(T.CLEANSER);
+  });
+
+  it('the cleanser is craftable, placeable, kept in a base and drops itself', () => {
+    expect(recipeById('cleanser')?.out).toBe('cleanser');
+    expect(ITEMS.cleanser.places).toBe(T.CLEANSER);
+    expect(PLACEABLE).toContain('cleanser');
+    expect(TILES[T.CLEANSER].drop).toBe('cleanser');
+    expect(BASE_KEEP.has(T.CLEANSER)).toBe(true);
   });
 });
