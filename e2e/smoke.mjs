@@ -3313,6 +3313,64 @@ try {
       Object.assign(g.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
     });
   }
+  // Corrupted Zone: a bloom pocket names itself, creeps, drains on touch and withers when its heart is dug (real mouse).
+  const bloom = await page.evaluate(async () => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const w = g.world;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const s = w.structures.find((st) => st.kind === 'bloom');
+    if (!s) return { s };
+    window.__bloomHome = { x: g.body.x, y: g.body.y };
+    t.ui.areaTitle.age = -1;
+    t.ui.areaTitle.last.clear();
+    const hx = s.x0 + 5;
+    const hy = s.y0 + 5;
+    Object.assign(g.body, { x: hx - 0.5, y: hy + 1 - 0.001, vx: 0, vy: 0 });
+    g.enemies = [];
+    g.selected = 'drill';
+    g.battery = g.derived.maxBattery;
+    let n0 = 0;
+    for (const v of w.tiles) if (v === 90) n0++;
+    const t0 = performance.now();
+    while (performance.now() - t0 < 3200) {
+      await wait(200);
+      g.enemies = [];
+      g.spawnCd = 99;
+    }
+    let n1 = 0;
+    for (const v of w.tiles) if (v === 90) n1++;
+    return { s, hx, hy, grew: n1 - n0, touch: g.bloomTouch, on: g.inBloom, name: t.ui.areaTitle.name, beats: t.renderer.bloomBeats };
+  });
+  await page.screenshot({ path: path.join(out, '20s-bloom.png') });
+  check(
+    'a bloom pocket names itself, beats, creeps and touches the suit',
+    !!bloom.s && bloom.grew >= 1 && bloom.touch && bloom.on && bloom.name === 'Corrupted Zone' && bloom.beats >= 1,
+    JSON.stringify(bloom),
+  );
+  if (bloom.s) {
+    const heart = await tileToCss(page, bloom.hx, bloom.hy);
+    await page.mouse.move(heart.x, heart.y);
+    await page.mouse.down();
+    await page.waitForFunction(([x, y]) => window.__terrabound.game.world.get(x, y) !== 91, [bloom.hx, bloom.hy], { timeout: 12000 }).catch(() => {});
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(out, '20t-bloom-withered.png') });
+    const gone = await page.evaluate(([x, y]) => {
+      const g = window.__terrabound.game;
+      let left = 0;
+      for (let yy = y - 9; yy <= y + 9; yy++) for (let xx = x - 9; xx <= x + 9; xx++) if (g.world.get(xx, yy) === 90) left++;
+      return { heart: g.world.get(x, y), left };
+    }, [bloom.hx, bloom.hy]);
+    check('digging the bloom heart withers the whole pocket', gone.heart !== 91 && gone.left === 0, JSON.stringify(gone));
+    await page.evaluate(() => {
+      const h = window.__bloomHome;
+      const g = window.__terrabound.game;
+      g.hp = g.derived.maxHp;
+      g.battery = g.derived.maxBattery;
+      Object.assign(g.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+    });
+  }
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;

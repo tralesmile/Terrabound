@@ -240,6 +240,15 @@ export class Sfx {
         // Bubbles rising in pitch: it is drawing back to strike.
         if (this.ok('eelcoil', 300)) [260, 340, 440, 580].forEach((f, i) => this.tone(f, 0.07, 'sine', 0.07, f * 1.6, i * 0.13));
         break;
+      case 'bloomgrow':
+        // A wet little knot tightening.
+        if (this.ok('bloomgrow', 900)) this.tone(130, 0.12, 'sawtooth', 0.04, 70);
+        break;
+      case 'bloomwither':
+        // One long falling sigh over dry rustle.
+        this.noise(0.8, 0.12);
+        this.tone(520, 0.9, 'triangle', 0.1, 60);
+        break;
       case 'lurkwake':
         // A dry creak and two falling pebbles: look up.
         if (this.ok('lurkwake', 200)) [220, 170, 130].forEach((f, i) => this.tone(f, 0.08, 'sawtooth', 0.05, undefined, i * 0.14));

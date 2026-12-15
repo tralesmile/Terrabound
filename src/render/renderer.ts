@@ -32,6 +32,8 @@ import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
 import { drawSandWake, drawWormBody, wormTilt } from './wormfx';
 import { drawEelAim, drawEelBody, drawEelGlow } from './eelfx';
+import { drawHeartBeat, heartBeat } from './bloomfx';
+import { heartOf } from '../sim/bloom';
 import { eelShare } from '../sim/sluiceeel';
 import { wormShare } from '../sim/sandworm';
 import { drawEmber, drawRear, drawShellGlow } from './skitterfx';
@@ -275,6 +277,8 @@ export class Renderer {
   wakesShown = 0;
   /** Sluice eel dart lines drawn last frame (e2e). */
   aimsShown = 0;
+  /** Bloom hearts beating on screen last frame (e2e). */
+  bloomBeats = 0;
   snaresShown = 0;
   /** Skitter embers and rear rings drawn last frame (e2e). */
   embersShown = 0;
@@ -1292,6 +1296,7 @@ export class Renderer {
 
     this.drawDarkness(ctx, game, px, py - 14 * scale, time, shakeX, shakeY);
     this.drawFoeSigns(ctx, game, shakeX, shakeY, time);
+    this.drawHearts(ctx, game, shakeX, shakeY, time);
     // Bolts are light sources: drawn over the darkness with an additive glow so they read in deep caves.
     this.drawBolts(ctx, game, shakeX, shakeY, time);
     this.drawUnderwater(ctx, game);
@@ -2249,6 +2254,22 @@ export class Renderer {
         drawHaze(ctx, this.sx(x, shakeX), this.sy(y, shakeY), ts, time, x * 7 + y, this.reduceMotion);
         this.hazesDrawn++;
       }
+    }
+  }
+
+  /** Living bloom hearts beat over the darkness, so the way to them reads. */
+  private drawHearts(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
+    this.bloomBeats = 0;
+    const ts = TS * this.scale;
+    for (const st of game.world.structures) {
+      if (st.kind !== 'bloom') continue;
+      const h = heartOf(st);
+      const px = this.sx(h.x, shakeX);
+      const py = this.sy(h.y, shakeY);
+      if (px < -2 * ts || py < -2 * ts || px > ctx.canvas.width + ts || py > ctx.canvas.height + ts) continue;
+      if (game.world.get(h.x, h.y) !== T.BLOOM_HEART) continue;
+      drawHeartBeat(ctx, px, py, ts, heartBeat(time, game.bloomTouch, this.reduceFlash));
+      this.bloomBeats++;
     }
   }
 
@@ -4133,6 +4154,8 @@ export class Renderer {
           else if (tt === T.AIR && this.fallCells.has(yy * world.w + xx)) sources.push({ x: xx, y: yy, level: 24 });
           else if (tt === T.CRYSTAL && !world.isSolid(xx, yy - 1) || tt === T.CRYSTAL && !world.isSolid(xx, yy + 1)) sources.push({ x: xx, y: yy, level: 18 });
           else if (tt === T.PLANT && yy > world.surface[xx] + 1) sources.push({ x: xx, y: yy, level: 14 });
+          else if (tt === T.BLOOM_HEART) sources.push({ x: xx, y: yy, level: 24 });
+          else if (tt === T.BLOOM && !world.isSolid(xx, yy - 1)) sources.push({ x: xx, y: yy, level: 12 });
           else if (tt === T.SPORE && sporeGlow(world, xx, yy) > 0) sources.push({ x: xx, y: yy, level: sporeGlow(world, xx, yy) });
         }
       }

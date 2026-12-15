@@ -34,7 +34,7 @@ interface Look {
   speckCount?: number;
   /** Bright pixel on each speck (ore glint). */
   glint?: string;
-  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills' | 'dunes' | 'sluice';
+  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills' | 'dunes' | 'sluice' | 'bloom' | 'heart';
   /** Built-metal frame on exposed sides: bright band, inner shadow line, a bolt in each exposed corner. */
   trim?: Trim;
 }
@@ -74,6 +74,8 @@ const LOOK: Record<number, Look> = {
   [T.ICE]: { base: '#8fc4e0', light: '#e6f6ff', dark: '#5a8cb0', speck: '#ffffff', speckCount: 3, glint: '#ffffff', detail: 'cracks' },
   [T.AQUARIUM]: { base: '#1c6a9a', light: '#6ac8f0', dark: '#0f3f66', detail: 'tank', trim: { hi: '#c8eaff', lo: '#0a2a44', bolt: '#9ad8ff' } },
   [T.OBSIDIAN]: { base: '#1a1030', light: '#6a4aa8', dark: '#0a0618', speck: '#b89aff', speckCount: 3, glint: '#ffffff', detail: 'facets' },
+  [T.BLOOM]: { base: '#3a1446', light: '#c85ae8', dark: '#1c0824', speck: '#ff9cf0', speckCount: 0, detail: 'bloom' },
+  [T.BLOOM_HEART]: { base: '#2a0c34', light: '#ff7ad8', dark: '#12041a', speck: '#fff0fc', speckCount: 0, detail: 'heart' },
   [T.SPORE]: { base: '#2a6a5a', light: '#5ae8b8', dark: '#143a34', speck: '#e8fff0', speckCount: 0, detail: 'gills' },
   [T.CHARGE]: { base: '#6a2a1a', light: '#ff8a4a', dark: '#2a0e08', speck: '#ffd23a', speckCount: 2, detail: 'hazard' },
   // Dune sand: warm sandstone with wind-ripple crests (lit top, shadowed lee) so a sea reads as desert, not crystal.
@@ -114,6 +116,21 @@ export function prismMarks(v: number): readonly (readonly [number, number, numbe
  * The crest wave has a 16 px period so ripples run on across neighbouring tiles; variants shift the phase
  * and break one crest so a sea does not read as wallpaper. [x, y, shade]. Pure.
  */
+/** Bloom veins: two wandering strands and a few lit pustules, different per variant. */
+export function bloomMarks(v: number): [number, number, 'hi' | 'lo' | 'bud'][] {
+  const out: [number, number, 'hi' | 'lo' | 'bud'][] = [];
+  for (let s = 0; s < 2; s++) {
+    let y = 3 + s * 7 + Math.floor(hash2(s, v, 61) * 4);
+    for (let x = 0; x < TS; x++) {
+      if (hash2(x, v + s * 7, 62) > 0.6) y += hash2(x, v + s, 63) > 0.5 ? 1 : -1;
+      y = Math.max(1, Math.min(TS - 2, y));
+      out.push([x, y, 'hi'], [x, y + 1, 'lo']);
+    }
+  }
+  for (let i = 0; i < 3; i++) out.push([1 + Math.floor(hash2(i, v, 64) * (TS - 2)), 1 + Math.floor(hash2(i, v, 65) * (TS - 2)), 'bud']);
+  return out;
+}
+
 export function duneMarks(v: number): [number, number, 'hi' | 'lo'][] {
   const out: [number, number, 'hi' | 'lo'][] = [];
   const wave = [0, 0, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 0, 0, 0, 0];
@@ -307,6 +324,19 @@ export function tileTexture(id: number, v: number): (string | null)[] {
     case 'dunes':
       for (const [x, y, c] of duneMarks(v)) put(x, y, c === 'hi' ? look.light : look.dark);
       break;
+    case 'bloom':
+      for (const [x, y, c] of bloomMarks(v)) put(x, y, c === 'hi' ? look.light : c === 'lo' ? look.dark : (look.speck ?? look.light));
+      break;
+    case 'heart':
+      // A swollen knot: dark rim, pink flesh, a white-hot core and four roots to the corners.
+      for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) {
+        const d = Math.hypot(x - (TS - 1) / 2, y - (TS - 1) / 2);
+        if (d < 2) put(x, y, look.speck ?? look.light);
+        else if (d < 4.5) put(x, y, look.light);
+        else if (d < 6) put(x, y, look.dark);
+        else if (Math.abs(Math.abs(x - (TS - 1) / 2) - Math.abs(y - (TS - 1) / 2)) < 1) put(x, y, '#8a2a9a');
+      }
+      break;
     case 'gills':
       for (const [x, y, c] of gillMarks(v)) put(x, y, c === 'hi' ? look.light : c === 'lo' ? look.dark : c === 'spot' ? (look.speck ?? look.light) : look.base);
       break;
@@ -470,6 +500,8 @@ export const TILE_COLORS: Record<number, string> = {
   [T.PLATE]: '#c9a23a',
   [T.ZIP]: '#5ae0d0',
   [T.SPORE]: '#5ae8b8',
+  [T.BLOOM]: '#c85ae8',
+  [T.BLOOM_HEART]: '#ff7ad8',
   [T.DUNE]: '#d0a86e',
   [T.OBSIDIAN]: '#6a4aa8',
   [T.TILLED]: '#5e4a34',

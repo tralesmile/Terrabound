@@ -574,6 +574,7 @@ function boot(): void {
   let wasGarden = false;
   let wasDunes = false;
   let wasDrowned = false;
+  let wasBloom = false;
   /** The music mood last sent to the synth (exposed to e2e). */
   let musicMood: Mood | null = null;
   // Splash on entering/leaving a pool and air bubbles from the helmet while under (cosmetic only).
@@ -997,6 +998,15 @@ function boot(): void {
         fx.dust(e.x, e.y + 1, TILE_COLORS[e.tile] ?? '#c9b48a', 24, 3.5);
         fx.addShake(0.3);
         break;
+      case 'bloomgrow':
+        fx.burst(e.x + 0.5, e.y + 0.5, '#d86cff', 6, 2);
+        break;
+      case 'bloomwither':
+        // The heart gives out: every strand bursts to dust at once.
+        for (const c of e.cells) fx.burst(c.x + 0.5, c.y + 0.5, '#d86cff', 3, 3);
+        fx.addShake(0.45);
+        ui.toast('Heart broken: the bloom withers', '#e79cff', 2.8, 'bloom');
+        break;
       case 'falland':
         fx.dust(e.x + 0.5, e.y + 1, TILE_COLORS[e.tile] ?? '#c9b48a', 6, 2.5);
         fx.addShake(0.12);
@@ -1239,6 +1249,8 @@ function boot(): void {
         wasDunes = game.inDunes;
         if (game.inDrowned && !wasDrowned) ui.areaTitle.show('Flooded Ruins', 'Drowned hall: swim, or dig the sluice to drain it', '#8fd4ff');
         wasDrowned = game.inDrowned;
+        if (game.inBloom && !wasBloom) ui.areaTitle.show('Corrupted Zone', 'Hollow bloom: it creeps and drains. Break the heart', '#e79cff');
+        wasBloom = game.inBloom;
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));
         musicMood = { biome: game.world.biome[col] ?? 0, layer: game.depth > 8 ? game.layer : 0, night: isNight(game.time), boss: !!game.boss, bossId: game.boss?.id, fungal: game.inGarden, dunes: game.inDunes, drowned: game.inDrowned };
         sfx.updateMusic(musicMood);

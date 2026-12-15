@@ -45,9 +45,9 @@ describe('fog map', () => {
 });
 
 describe('codex', () => {
-  it('has eighteen unique entries, each with a reward', () => {
-    expect(CODEX.length).toBe(18);
-    expect(new Set(CODEX.map((c) => c.id)).size).toBe(18);
+  it('has nineteen unique entries, each with a reward', () => {
+    expect(CODEX.length).toBe(19);
+    expect(new Set(CODEX.map((c) => c.id)).size).toBe(19);
     for (const c of CODEX) expect(Object.values(c.reward).reduce((a, n) => a + (n ?? 0), 0)).toBeGreaterThan(0);
   });
 

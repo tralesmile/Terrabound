@@ -48,6 +48,8 @@ const NOTES: Partial<Record<number, string>> = {
   [T.CHARGE]: 'Lit by a blast or bolt; chains to neighbouring charges.',
   [T.GRAVEL]: 'Loose: falls when nothing holds it up.',
   [T.DUNE]: 'Dune sand: a whole sea of it falls when you dig under. Break in from the side.',
+  [T.BLOOM]: 'Hollow bloom: it spreads from a heart and drains the suit on touch. Dig to the heart.',
+  [T.BLOOM_HEART]: 'Bloom heart: break it and the whole growth withers.',
   [T.SLUICE]: 'Sluice grate: dig it and the water above drains into the space below.',
   [T.TILLED]: 'Crops here grow faster and give more.',
   [T.PANEL]: 'Smooth hull plating for walls and floors.',

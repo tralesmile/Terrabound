@@ -108,6 +108,7 @@ import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
 import { duneArea } from './dunes';
 import { drownedArea, inHall } from './drowned';
+import { BLOOM, bloomArea, bloomField, stepBloom, touchingBloom, type BloomField, type Cell } from './bloom';
 import { WORM, sandNear, wormHarmless, wormSpot } from './sandworm';
 import { EEL, eelHarmless, eelSpot, waterNear } from './sluiceeel';
 import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, gardenMood, inHaze as hazeAt, sporeUnder } from './spores';
@@ -190,6 +191,10 @@ export type GameEvent =
   | { t: 'wormrumble'; x: number; y: number }
   /** A sluice eel coils: its dart comes in `EEL.windup` seconds. */
   | { t: 'eelcoil'; x: number; y: number }
+  /** Hollow bloom took new rock (bloom.ts). */
+  | { t: 'bloomgrow'; x: number; y: number }
+  /** A bloom heart died at (x, y) and these tiles turned back to rock. */
+  | { t: 'bloomwither'; x: number; y: number; cells: Cell[] }
   /** A loose block (sand, ash) lost its support and wobbles before it drops (falling.ts). */
   | { t: 'fallwarn'; x: number; y: number; tile: number }
   /** Many blocks are coming down at once (falling.ts `POUR`). */
@@ -541,6 +546,10 @@ export class Game {
   inDunes = false;
   /** Inside a drowned hall's surroundings (`drownedArea`). */
   inDrowned = false;
+  /** Near a living bloom heart (`bloomArea`), and against its growth this frame. */
+  inBloom = false;
+  bloomTouch = false;
+  private bloom: BloomField | null = null;
   private gardenT = 0;
   /** Seconds of held breath spent (breath.ts). */
   breathSpent = 0;
@@ -1291,6 +1300,9 @@ export class Game {
     this.inGarden = false;
     this.inDunes = false;
     this.inDrowned = false;
+    this.inBloom = false;
+    this.bloomTouch = false;
+    this.bloom = null;
     this.gardenT = 0;
     this.scrubbersOn = false;
     this.debrisCd = 5;
@@ -2000,8 +2012,10 @@ export class Game {
       this.inGarden = gardenMood(this.world, b.x, b.y, this.inGarden);
       this.inDunes = duneArea(this.world, b.x, b.y, this.inDunes);
       this.inDrowned = drownedArea(this.world, b.x, b.y, this.inDrowned);
+      this.inBloom = bloomArea(this.world, b.x, b.y, this.inBloom);
     }
     this.stepScrubbers(dt);
+    this.stepGrowth(dt);
     // Falling lava (Ash Dunes lavafalls) burns like the magma it pours into.
     this.fallBurn = Math.max(0, this.fallBurn - dt);
     if (this.fallBurn <= 0 && inLavafall(this.world, b.x, b.y, HALF_W, BODY_H)) {
@@ -2335,6 +2349,21 @@ export class Game {
     if (on && !this.scrubbersOn) this.emit({ t: 'scrubbers' });
     this.scrubbersOn = on;
     if (on) this.battery = Math.max(0, this.battery - BREATH.drain * this.gear.drainMul * dt);
+  }
+
+  /** Hollow bloom (bloom.ts): pockets creep while you are near, drain you on touch and wither with their heart. */
+  private stepGrowth(dt: number): void {
+    const b = this.body;
+    this.bloom ??= bloomField(this.world);
+    const step = stepBloom(this.world, this.bloom, b.x, b.y - BODY_H / 2, dt);
+    for (const c of step.grown) this.emit({ t: 'bloomgrow', x: c.x, y: c.y });
+    for (const w of step.withered) {
+      this.emit({ t: 'bloomwither', x: w.x, y: w.y, cells: w.cells });
+      this.gain('crystal', BLOOM.yield, w.x, w.y, this.derived.packCap);
+      this.inBloom = false;
+    }
+    this.bloomTouch = !this.riding && !this.isAtBase() && touchingBloom(this.world, b.x, b.y, HALF_W, BODY_H);
+    if (this.bloomTouch) this.battery = Math.max(0, this.battery - BLOOM.drain * this.gear.drainMul * dt);
   }
 
   private blade(): void {

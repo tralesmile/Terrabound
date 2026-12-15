@@ -588,3 +588,5 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - The baseline `npm run check` takes over 10 minutes here (unit tests alone 5). Run it and `npm run ship` with `setsid nohup ... &` on their own line and poll the log.
 - A test used a tile name that does not exist (`T.STONE`); `world.set(..., undefined)` failed silently. Run `npm run typecheck` before vitest on new tests.
 - A new enemy kind needs a `GALLERY_SPOTS` entry inside 1100x1040 (tests/gallery.test.ts).
+
+- 2026-12-15 (run 150): `npm ci && npm run check` in one foreground call was killed at the 10-minute tool limit (unit tests ~7 min, then build and e2e). Guard: run check and ship in the background with output to a log file ending in `EXIT n`, and do not edit `src` while the gate runs.

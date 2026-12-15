@@ -1591,3 +1591,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** running-water sound while a hall drains; dune-vault find (P12-H); platform-snap camera; boss wind-up sounds; next biome.
 
 **Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; 20r in one full run showed 18 damage on the player that an isolated replay of the same steps did not (not the eel: it bites for 11 and was beached).
+
+## 2026-12-15 Scheduled run 150
+
+**Done:** Corrupted Zone slice 1 (`sim/bloom.ts`, `render/bloomfx.ts`): pockets of Hollow bloom (tiles 90, 91) around a beating heart. While you are within 48 tiles a heart takes one plain-rock tile every 2.4 s, out to radius 9; touching growth drains 1.6 battery/s; digging the heart withers the whole pocket and pays 6 crystals. New structure kind `bloom` (map pin, codex entry, 19 now), area title card, grow and wither cues. No save change (growth is ordinary tile edits). 7 new unit tests (1592 total), 2 new e2e checks (real mouse dig of the heart), screenshots 20s, 20t reviewed. No review or research (lean budget).
+
+**Next:** Corrupted Zone slice 2 (cleanser machine, bloom music, a native); running-water sound while a hall drains; dune-vault find (P12-H).
+
+**Known issues:** the walking frame-time e2e check is noisy on this 2-core container; music changes cut at the bar instead of crossfading; unit tests alone now take about 7 minutes, so run `npm run ship` in the background (a 10-minute tool call kills it).

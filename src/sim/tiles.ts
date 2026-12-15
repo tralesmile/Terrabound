@@ -283,6 +283,10 @@ export const T = {
   DUNE: 88,
   /** Sluice grate (drowned.ts): the drain hatch in a drowned hall's floor; dig it and the hall empties. */
   SLUICE: 89,
+  /** Hollow bloom (bloom.ts): growth that creeps out from a heart; touching it drains the battery. */
+  BLOOM: 90,
+  /** Bloom heart: break it and its whole pocket withers back to rock. */
+  BLOOM_HEART: 91,
 } as const;
 
 export interface TileDef {
@@ -403,6 +407,8 @@ export const TILES: TileDef[] = [
   { name: 'Spore cap', hardness: 0.3, solid: true, drop: 'biomass', glow: true },
   { name: 'Dune sand', hardness: 0.3, solid: true, drop: 'rust' },
   { name: 'Sluice grate', hardness: 0.6, solid: true, drop: 'metal' },
+  { name: 'Hollow bloom', hardness: 0.45, solid: true, drop: 'biomass', glow: true },
+  { name: 'Bloom heart', hardness: 2.4, solid: true, drop: 'crystal', glow: true },
 ];
 
 export interface ItemDef {
