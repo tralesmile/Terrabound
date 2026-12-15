@@ -590,3 +590,5 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - A new enemy kind needs a `GALLERY_SPOTS` entry inside 1100x1040 (tests/gallery.test.ts).
 
 - 2026-12-15 (run 150): `npm ci && npm run check` in one foreground call was killed at the 10-minute tool limit (unit tests ~7 min, then build and e2e). Guard: run check and ship in the background with output to a log file ending in `EXIT n`, and do not edit `src` while the gate runs.
+
+- 2026-12-15 (run 152): a new placeable tile is invisible underground unless it has a light source in `renderer.ts` (`TileDef.glow` does not light it); check a screenshot of it in the dark. Do not edit tests while a baseline `npm run check` is still running: it picks up half-made edits and reads as a red baseline.

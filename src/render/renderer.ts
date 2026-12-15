@@ -32,7 +32,7 @@ import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
 import { drawSandWake, drawWormBody, wormTilt } from './wormfx';
 import { drawEelAim, drawEelBody, drawEelGlow } from './eelfx';
-import { drawCleanseRing, drawHeartBeat, heartBeat } from './bloomfx';
+import { drawCleanseRing, drawHeartBeat, drawHuskFeed, heartBeat } from './bloomfx';
 import { BLOOM, CLEANSE, cleansersNear, heartOf } from '../sim/bloom';
 import { eelShare } from '../sim/sluiceeel';
 import { wormShare } from '../sim/sandworm';
@@ -281,6 +281,8 @@ export class Renderer {
   bloomBeats = 0;
   /** Cleanser sweep rings drawn last frame (e2e). */
   cleanseRings = 0;
+  /** Fed husks drawn last frame (e2e). */
+  husksFed = 0;
   snaresShown = 0;
   /** Skitter embers and rear rings drawn last frame (e2e). */
   embersShown = 0;
@@ -3856,6 +3858,7 @@ export class Renderer {
     this.aimsShown = 0;
     this.embersShown = 0;
     this.howlsShown = 0;
+    this.husksFed = 0;
     this.fieldsShown = 0;
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
@@ -3875,6 +3878,10 @@ export class Renderer {
         drawBurrowMound(ctx, x, y - (d.h * ts) / 2, u, time, e.id);
         signs++;
         continue;
+      }
+      if (d.blight && e.fed) {
+        drawHuskFeed(ctx, x, y, ts, this.reduceFlash ? 0 : time, e.id);
+        this.husksFed++;
       }
       if (d.water && !e.dry) drawEelGlow(ctx, x, y - (d.h * ts) / 2, ts, u, e.dir, this.reduceFlash ? 0 : time, e.id);
       if (d.water && e.markT !== undefined && e.markX !== undefined && e.markY !== undefined) {
@@ -4157,6 +4164,7 @@ export class Renderer {
           if (tt === T.TERMINAL) sources.push({ x: xx, y: yy, level: 22 });
           else if (tt === T.ZIP) sources.push({ x: xx, y: yy, level: 12 });
           else if (tt === T.CHARGE || tt === T.PLATE) sources.push({ x: xx, y: yy, level: tt === T.CHARGE ? 14 : 10 });
+          else if (tt === T.CLEANSER) sources.push({ x: xx, y: yy, level: 24 });
           else if ((tt === T.GATE || tt === T.CIRCUIT_ORE || tt === T.PLASMA_ORE || tt === T.CORE_ORE) && !world.isSolid(xx, yy - 1)) sources.push({ x: xx, y: yy, level: tt === T.GATE ? 16 : 12 });
           else if (tt === T.ACID_POOL && world.get(xx, yy - 1) !== T.ACID_POOL) sources.push({ x: xx, y: yy, level: 14 });
           else if (tt === T.MAGMA) sources.push({ x: xx, y: yy, level: world.get(xx, yy - 1) !== T.MAGMA ? 28 : 22 });

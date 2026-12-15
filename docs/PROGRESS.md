@@ -1607,3 +1607,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Corrupted Zone slice 2b (cleanser machine, a native); running-water sound while a hall drains; dune-vault find.
 
 **Known issues:** unit tests take about 7 minutes, ship runs in the background; music changes cut at the bar instead of crossfading.
+
+## 2026-12-15 Scheduled run 152
+
+**Done:** Corrupted Zone closed. Cleanser (tile 92, craft 4 iron scrap, 2 copper wire, 2 crystal): eats one growth tile per 0.5 s within 6, nothing regrows inside its sweep, finishes a heart in reach (same 6 crystals), drops itself for reuse, has its own light and sweep ring. Bloom husk (`sim/bloomhusk.ts`): breeds only on growth in a living pocket, mends 6 hp/s and walks 1.7x faster while touching it, so lure it onto rock. Codex and teach lines. 7 new unit tests (1602 total), 2 new e2e checks, screenshots 20u, 20v and gallery reviewed. No save change (new ids only). No review or research (lean budget; not Monday).
+
+**Next:** Orbital Wreck (low gravity); running-water sound while a hall drains; dune-vault find.
+
+**Known issues:** unit tests take about 7 minutes, ship runs in the background; music changes cut at the bar instead of crossfading.

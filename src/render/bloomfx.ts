@@ -38,3 +38,24 @@ export function drawCleanseRing(ctx: CanvasRenderingContext2D, px: number, py: n
   ctx.stroke();
   ctx.restore();
 }
+
+/** A fed husk: growth threads run from the floor into it and pink motes rise. (x, y) is its feet. */
+export function drawHuskFeed(ctx: CanvasRenderingContext2D, x: number, y: number, ts: number, time: number, id: number): void {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = 'rgba(216,108,255,0.55)';
+  ctx.lineWidth = Math.max(1, ts * 0.07);
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(x + side * ts * 0.55, y);
+    ctx.quadraticCurveTo(x + side * ts * (0.5 + 0.12 * Math.sin(time * 5 + id + side)), y - ts * 0.45, x + side * ts * 0.15, y - ts * 0.4);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,208,248,0.8)';
+  const u = Math.max(1, Math.round(ts / 12));
+  for (let i = 0; i < 3; i++) {
+    const k = (time * 0.9 + i / 3 + id * 0.17) % 1;
+    ctx.fillRect(Math.round(x + (i - 1) * ts * 0.3), Math.round(y - k * ts * 1.1), u, u);
+  }
+  ctx.restore();
+}

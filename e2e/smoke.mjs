@@ -3371,6 +3371,26 @@ try {
     }, [bloom.hx, bloom.hy]);
     await page.screenshot({ path: path.join(out, '20u-bloom-cleanser.png') });
     check('a placed cleanser sweeps and eats the bloom around it', clean.eaten >= 1 && clean.rings >= 1, JSON.stringify(clean));
+    const husk = await page.evaluate(async ([hx, hy]) => {
+      const t = window.__terrabound;
+      const g = t.game;
+      // Stand it on the bed of growth beside the heart, hurt, and let it mend.
+      const e = { id: 152, kind: 'husk', x: hx + 1.5, y: hy + 1 - 0.001, vx: 0, vy: 0, hp: 8, maxHp: 32, dir: -1, iframes: 0, age: 0, phase: 0 };
+      g.enemies = [e];
+      g.hp = g.derived.maxHp;
+      let fed = 0;
+      const t0 = performance.now();
+      while (performance.now() - t0 < 900) {
+        await new Promise((r) => setTimeout(r, 60));
+        g.spawnCd = 99;
+        g.hp = g.derived.maxHp;
+        fed = Math.max(fed, t.renderer.husksFed);
+      }
+      return { fed, hp: e.hp };
+    }, [bloom.hx, bloom.hy]);
+    await page.screenshot({ path: path.join(out, '20v-bloom-husk.png') });
+    check('a bloom husk mends on the growth and shows the feeding threads', husk.fed >= 1 && husk.hp > 8, JSON.stringify(husk));
+    await page.evaluate(() => { window.__terrabound.game.enemies = []; });
     await page.evaluate(([x, y, keep]) => window.__terrabound.game.world.set(x, y, keep), [clean.cx, bloom.hy, clean.keep]);
     const heart = await tileToCss(page, bloom.hx, bloom.hy);
     await page.mouse.move(heart.x, heart.y);

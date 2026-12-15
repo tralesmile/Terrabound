@@ -110,6 +110,7 @@ import { duneArea } from './dunes';
 import { drownedArea, inHall } from './drowned';
 import { BLOOM, bloomArea, bloomField, stepBloom, touchingBloom, type BloomField, type Cell } from './bloom';
 import { WORM, sandNear, wormHarmless, wormSpot } from './sandworm';
+import { HUSK, huskSpots } from './bloomhusk';
 import { EEL, eelHarmless, eelSpot, waterNear } from './sluiceeel';
 import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, gardenMood, inHaze as hazeAt, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
@@ -3619,13 +3620,16 @@ export class Game {
     const garden = !nightSurface && gardenCaps(this.world, this.body.x, this.body.y, CAPLING.reach).length > 0;
     const sea = !nightSurface && sandNear(this.world, this.body.x, this.body.y);
     const pool = !nightSurface && waterNear(this.world, this.body.x, this.body.y);
-    const kinds = spawnableKinds(this.depth, this.world.biome[col], nightSurface, garden, sea, pool);
+    const blight = !nightSurface && huskSpots(this.world, this.body.x, this.body.y).length > 0;
+    const kinds = spawnableKinds(this.depth, this.world.biome[col], nightSurface, garden, sea, pool, blight);
     if (kinds.length === 0) return null;
     // A sea has its own hunter: while none is about, it gets the first claim on a spawn.
     const hunt = kinds.includes('sandworm') && !this.enemies.some((o) => o.kind === 'sandworm') && this.rng() < WORM.spawnShare;
     // So does a flooded hall.
     const lurk = !hunt && kinds.includes('eel') && !this.enemies.some((o) => o.kind === 'eel') && this.rng() < EEL.spawnShare;
-    const kind = hunt ? 'sandworm' : lurk ? 'eel' : kinds[Math.floor(this.rng() * kinds.length)];
+    // And a living bloom pocket.
+    const rot = !hunt && !lurk && kinds.includes('husk') && !this.enemies.some((o) => o.kind === 'husk') && this.rng() < HUSK.spawnShare;
+    const kind = hunt ? 'sandworm' : lurk ? 'eel' : rot ? 'husk' : kinds[Math.floor(this.rng() * kinds.length)];
     const rare = ENEMIES[kind].rare;
     if (rare !== undefined && (this.enemies.some((o) => o.kind === kind) || this.rng() >= rare)) return null;
     const b = this.body;
@@ -3648,6 +3652,14 @@ export class Game {
         e.x = spot.x + 0.5;
         e.y = spot.y + 0.5 + ENEMIES[kind].h / 2;
         e.buried = true;
+      }
+      if (ENEMIES[kind].blight) {
+        // A husk rises off the growth itself.
+        const spots = huskSpots(this.world, b.x, b.y);
+        if (spots.length === 0) return null;
+        const spot = spots[Math.floor(this.rng() * spots.length)];
+        e.x = spot.x + 0.5;
+        e.y = spot.y + 1 - 0.001;
       }
       if (ENEMIES[kind].water) {
         const spot = eelSpot(this.world, b.x, b.y, () => this.rng());
