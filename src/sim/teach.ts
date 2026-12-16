@@ -21,6 +21,7 @@ export const TEACH: Record<EnemyKind, string> = {
   snare: 'Snare bloom: leave the amber ring or it drags you in. Hit it to break free.',
   sandworm: 'Sandworm: it lunges where the sand bulges. Stand on rock and it lands helpless.',
   eel: 'Sluice eel: it coils, then darts straight. Drain the hall and it is helpless.',
+  drifter: 'Rivet drifter: it aims, then shoves straight. No core, no flight.',
   husk: 'Bloom husk: the growth heals it. Draw it onto bare rock first.',
   capling: 'Capling: springs high off spore caps. Watch the caps above you, not the floor.',
   puffer: 'Spore puffer: swells, then breathes a cloud. Back off, or shoot it from outside.',

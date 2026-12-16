@@ -3443,6 +3443,22 @@ try {
     await page.screenshot({ path: path.join(out, '20w-orbital.png') });
     await page.keyboard.up('Space');
     check('an orbital wreck names itself, shows drifting debris and floats a jump high', float.low && y0 - float.y > 4 && float.name === 'Orbital Wreck' && float.adrift >= 1, JSON.stringify({ y0, float }));
+    // Its native: a rivet drifter lines up a shove you can see coming.
+    const aim = await page.evaluate(async ([x0, y1]) => {
+      const t = window.__terrabound;
+      const g = t.game;
+      g.hp = g.derived.maxHp;
+      Object.assign(g.body, { x: x0 + 6.5, y: y1 - 0.001, vx: 0, vy: 0 });
+      const e = { id: 154, kind: 'drifter', x: x0 + 12.5, y: y1 - 4, vx: 0, vy: 0, hp: 24, maxHp: 24, dir: -1, iframes: 0, age: 0, phase: 0.7, snareCd: 0.4 };
+      g.enemies = [e];
+      for (let i = 0; i < 180; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        if (e.markT > 0.3) return { aimed: true, shown: t.renderer.aimsShown };
+      }
+      return { aimed: false, shown: t.renderer.aimsShown };
+    }, [wreck.st.x0, wreck.st.y1]);
+    await page.screenshot({ path: path.join(out, '20y-drifter.png') });
+    check('a rivet drifter aims before it shoves', aim.aimed && aim.shown >= 1, JSON.stringify(aim));
     await page.evaluate(([x, y]) => {
       const g = window.__terrabound.game;
       g.world.set(x, y + 3, 93);
@@ -3465,6 +3481,17 @@ try {
       return { core: t.game.world.get(x, y), low: t.game.lowGrav, adrift: t.renderer.wrecksAdrift };
     }, [cx, cy]);
     check('digging the gravity core brings the weight back', off.core !== 94 && !off.low && off.adrift === 0, JSON.stringify(off));
+    const dead = await page.evaluate(async ([x0, y1]) => {
+      const g = window.__terrabound.game;
+      const e = { id: 155, kind: 'drifter', x: x0 + 12.5, y: y1 - 4, vx: 0, vy: 0, hp: 24, maxHp: 24, dir: -1, iframes: 0, age: 0, phase: 0.7 };
+      g.enemies = [e];
+      g.hp = g.derived.maxHp;
+      for (let i = 0; i < 60; i++) await new Promise((r) => requestAnimationFrame(r));
+      return { dry: e.dry === true, fell: e.y > y1 - 2, stunned: e.stunT > 0 };
+    }, [wreck.st.x0, wreck.st.y1]);
+    await page.screenshot({ path: path.join(out, '20z-drifter-dead.png') });
+    check('with the core gone a drifter drops dazed', dead.dry && dead.fell && dead.stunned, JSON.stringify(dead));
+    await page.evaluate(() => { window.__terrabound.game.enemies = []; });
     await page.evaluate(([x, y]) => {
       const h = window.__wreckHome;
       const g = window.__terrabound.game;

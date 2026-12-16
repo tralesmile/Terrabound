@@ -113,6 +113,7 @@ import { BLOOM, bloomArea, bloomField, stepBloom, touchingBloom, type BloomField
 import { WORM, sandNear, wormHarmless, wormSpot } from './sandworm';
 import { HUSK, huskSpots } from './bloomhusk';
 import { EEL, eelHarmless, eelSpot, waterNear } from './sluiceeel';
+import { DRIFTER, drifterHarmless, drifterSpot } from './drifter';
 import { CAPLING, bounceSpeed, caplingSpot, gardenCaps, gardenMood, inHaze as hazeAt, sporeUnder } from './spores';
 import { isLegacySize } from './worldsize';
 
@@ -193,6 +194,8 @@ export type GameEvent =
   | { t: 'wormrumble'; x: number; y: number }
   /** A sluice eel coils: its dart comes in `EEL.windup` seconds. */
   | { t: 'eelcoil'; x: number; y: number }
+  /** A rivet drifter lines up its shove: it goes in `DRIFTER.windup` seconds. */
+  | { t: 'drifterrev'; x: number; y: number }
   /** Hollow bloom took new rock (bloom.ts). */
   | { t: 'bloomgrow'; x: number; y: number }
   /** A Cleanser at (cx, cy) turned the growth at (x, y) back to rock. */
@@ -553,6 +556,8 @@ export class Game {
   inDrowned = false;
   /** Around an orbital wreck (`orbitalArea`), and floating inside its live gravity field this frame. */
   inOrbital = false;
+  /** Around a wreck whose core still hums (the music's weightless mood). */
+  orbitalHum = false;
   lowGrav = false;
   /** Near a living bloom heart (`bloomArea`), and against its growth this frame. */
   inBloom = false;
@@ -1310,6 +1315,7 @@ export class Game {
     this.inDrowned = false;
     this.inBloom = false;
     this.inOrbital = false;
+    this.orbitalHum = false;
     this.lowGrav = false;
     this.bloomTouch = false;
     this.bloom = null;
@@ -2024,6 +2030,7 @@ export class Game {
       this.inDrowned = drownedArea(this.world, b.x, b.y, this.inDrowned);
       this.inBloom = bloomArea(this.world, b.x, b.y, this.inBloom);
       this.inOrbital = orbitalArea(this.world, b.x, b.y, this.inOrbital);
+      this.orbitalHum = orbitalArea(this.world, b.x, b.y, this.orbitalHum, true);
     }
     this.stepScrubbers(dt);
     this.stepGrowth(dt);
@@ -3151,6 +3158,10 @@ export class Game {
         e.marked = false;
         this.emit({ t: 'eelcoil', x: e.x, y: e.y - ENEMIES[e.kind].h });
       }
+      if (ENEMIES[e.kind].zerog && e.marked) {
+        e.marked = false;
+        this.emit({ t: 'drifterrev', x: e.x, y: e.y - ENEMIES[e.kind].h });
+      }
       if (e.surfaced) {
         e.surfaced = false;
         this.emit({ t: 'surface', x: e.x, y: e.y });
@@ -3183,7 +3194,7 @@ export class Game {
       if (e.fired) this.resolveBeam(e, atBase);
       if (e.burst && e.hp > 0) this.resolveFuse(e, atBase);
       // A borer in the rock cannot bite; a tick only hurts with its blast.
-      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && !(ENEMIES[e.kind].leap && leapHarmless(e)) && !(ENEMIES[e.kind].charge && chargeHarmless(e)) && !pieceHarmless(e) && !(ENEMIES[e.kind].sand && wormHarmless(e)) && !(ENEMIES[e.kind].water && eelHarmless(e)) && ENEMIES[e.kind].contact > 0;
+      const bites = !(ENEMIES[e.kind].burrow && borerHarmless(e)) && !(ENEMIES[e.kind].ambush && ambushHarmless(e)) && !(ENEMIES[e.kind].mimic && mimicHarmless(e)) && !(ENEMIES[e.kind].leap && leapHarmless(e)) && !(ENEMIES[e.kind].charge && chargeHarmless(e)) && !pieceHarmless(e) && !(ENEMIES[e.kind].sand && wormHarmless(e)) && !(ENEMIES[e.kind].water && eelHarmless(e)) && !(ENEMIES[e.kind].zerog && drifterHarmless(e)) && ENEMIES[e.kind].contact > 0;
       if (bites && !atBase && this.iframes === 0 && enemyOverlapsBox(e, b.x, b.y, HALF_W, BODY_H) && e.teach) {
         // A teacher's first touch shows the move without the damage, then it fights for real.
         this.teachTouch(e);
@@ -3640,7 +3651,8 @@ export class Game {
     const sea = !nightSurface && sandNear(this.world, this.body.x, this.body.y);
     const pool = !nightSurface && waterNear(this.world, this.body.x, this.body.y);
     const blight = !nightSurface && huskSpots(this.world, this.body.x, this.body.y).length > 0;
-    const kinds = spawnableKinds(this.depth, this.world.biome[col], nightSurface, garden, sea, pool, blight);
+    const hold = !nightSurface && drifterSpot(this.world, this.body.x, this.body.y, () => 0) !== null;
+    const kinds = spawnableKinds(this.depth, this.world.biome[col], nightSurface, garden, sea, pool, blight, hold);
     if (kinds.length === 0) return null;
     // A sea has its own hunter: while none is about, it gets the first claim on a spawn.
     const hunt = kinds.includes('sandworm') && !this.enemies.some((o) => o.kind === 'sandworm') && this.rng() < WORM.spawnShare;
@@ -3648,7 +3660,9 @@ export class Game {
     const lurk = !hunt && kinds.includes('eel') && !this.enemies.some((o) => o.kind === 'eel') && this.rng() < EEL.spawnShare;
     // And a living bloom pocket.
     const rot = !hunt && !lurk && kinds.includes('husk') && !this.enemies.some((o) => o.kind === 'husk') && this.rng() < HUSK.spawnShare;
-    const kind = hunt ? 'sandworm' : lurk ? 'eel' : rot ? 'husk' : kinds[Math.floor(this.rng() * kinds.length)];
+    // And a wreck that still floats.
+    const adrift = !hunt && !lurk && !rot && kinds.includes('drifter') && !this.enemies.some((o) => o.kind === 'drifter') && this.rng() < DRIFTER.spawnShare;
+    const kind = hunt ? 'sandworm' : lurk ? 'eel' : rot ? 'husk' : adrift ? 'drifter' : kinds[Math.floor(this.rng() * kinds.length)];
     const rare = ENEMIES[kind].rare;
     if (rare !== undefined && (this.enemies.some((o) => o.kind === kind) || this.rng() >= rare)) return null;
     const b = this.body;
@@ -3680,6 +3694,12 @@ export class Game {
         e.x = spot.x + 0.5;
         e.y = spot.y + 1 - 0.001;
       }
+      if (ENEMIES[kind].zerog) {
+        const spot = drifterSpot(this.world, b.x, b.y, () => this.rng());
+        if (spot === null) return null;
+        e.x = spot.x + 0.5;
+        e.y = spot.y + 0.5 + ENEMIES[kind].h / 2;
+      }
       if (ENEMIES[kind].water) {
         const spot = eelSpot(this.world, b.x, b.y, () => this.rng());
         if (spot === null) return null;
@@ -3695,7 +3715,8 @@ export class Game {
       }
       // A buried worm has no floor or head room to check: its sand tile was checked, only depth matters.
       // A sluice eel swims: its water cell was checked the same way.
-      if (e.buried || ENEMIES[kind].water ? e.y < this.world.padY + 6 : !this.spawnFits(e, nightSurface)) continue;
+      // A drifter hangs in a lit hold: its cell was checked by drifterSpot.
+      if (e.buried || ENEMIES[kind].water || ENEMIES[kind].zerog ? e.y < this.world.padY + 6 : !this.spawnFits(e, nightSurface)) continue;
       // Deeper layers breed tougher enemies.
       e.hp *= LAYERS[layerAt(e.y - this.world.padY)].enemyHp * weatherEnemy(this.weather).hp;
       // The first wild one of a kind this save never met teaches its pattern before it can hurt.

@@ -594,3 +594,5 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - 2026-12-15 (run 152): a new placeable tile is invisible underground unless it has a light source in `renderer.ts` (`TileDef.glow` does not light it); check a screenshot of it in the dark. Do not edit tests while a baseline `npm run check` is still running: it picks up half-made edits and reads as a red baseline.
 
 - 2026-12-16: a new `StructureKind` also touches the codex count and uniqueness tests (`explore.test.ts`), the 70-character note limit (`codex.test.ts`) and the cone overlap test (`cinder.test.ts`). Before the ~10 minute ship, run `npx vitest run tests/explore tests/codex tests/cinder` (about 20 s) after adding one.
+
+- 2026-12-16 (run 154): started the baseline gate in the background and then edited `src` under it, against the run 152 lesson, so it had to be stopped. Start editing only after the baseline has finished, or do not start one and let `npm run ship` be the gate when `main` was shipped green by the previous run.

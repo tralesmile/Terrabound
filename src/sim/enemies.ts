@@ -18,11 +18,12 @@ import { tenderGoal } from './tender';
 import { stepSkitter, type Ember } from './skitter';
 import { stepWorm } from './sandworm';
 import { stepEel } from './sluiceeel';
+import { stepDrifter } from './drifter';
 import { feedHusk, HUSK } from './bloomhusk';
 import { pieceHarmless } from './split';
 import { type BeamDef, type FuseDef, stepBeam, stepBorer, stepFuse, stepShieldTurn } from './enemyai';
 
-export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare' | 'tender' | 'skitter' | 'howler' | 'lodestone' | 'capling' | 'sandworm' | 'eel' | 'husk';
+export type EnemyKind = 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'hare' | 'hog' | 'goat' | 'lizard' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'nest' | 'gnat' | 'leaper' | 'puffer' | 'ram' | 'lobber' | 'siphon' | 'snatcher' | 'heap' | 'bolt' | 'snare' | 'tender' | 'skitter' | 'howler' | 'lodestone' | 'capling' | 'sandworm' | 'eel' | 'husk' | 'drifter';
 
 export interface EnemyDef {
   name: string;
@@ -76,6 +77,8 @@ export interface EnemyDef {
   water?: boolean;
   /** Fed by Hollow bloom (bloomhusk.ts); spawns only in a living pocket. */
   blight?: boolean;
+  /** Flies only inside a wreck's failed gravity (drifter.ts); spawns only beside a live core. */
+  zerog?: boolean;
   /** Breathes a lingering spore cloud when you come close (puffer.ts). */
   puffer?: boolean;
   /** Marks your spot, lashes it and drags you in (snare.ts). */
@@ -148,18 +151,20 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   sandworm: { name: 'Sandworm', hp: 34, speed: 3.8, contact: 14, halfW: 0.45, h: 0.7, flying: false, minDepth: 30, sand: true, rare: 0.7, loot: [['crystal', 2], ['copper_wire', 2]] },
   eel: { name: 'Sluice eel', hp: 30, speed: 2.6, contact: 11, halfW: 0.45, h: 0.55, flying: false, minDepth: 24, water: true, rare: 0.7, loot: [['crystal', 1], ['copper_wire', 2]] },
   husk: { name: 'Bloom husk', hp: 32, speed: 1.4, contact: 11, halfW: 0.4, h: 0.75, flying: false, minDepth: 40, blight: true, rare: 0.7, loot: [['biomass', 2], ['crystal', 1]] },
+  drifter: { name: 'Rivet drifter', hp: 24, speed: 2.2, contact: 11, halfW: 0.4, h: 0.6, flying: true, deepOnly: true, minDepth: 24, zerog: true, rare: 0.7, loot: [['copper_wire', 2], ['iron_scrap', 2]] },
   bolt: { name: 'Loose bolt', hp: 7, speed: 3.2, contact: 6, halfW: 0.25, h: 0.4, flying: false, minDepth: 18, brood: true, loot: [] },
   hulk: { name: 'Frost hulk', hp: 60, speed: 1.4, contact: 18, halfW: 0.55, h: 0.95, flying: false, minDepth: 12, biome: B.FROST, slam: { range: 2.4, windup: 0.55, radius: 2.2, dmg: 16, cd: 2.6 } },
 };
 
 /** Kinds allowed at this depth in this biome (biome kinds only in their biome). */
-export function spawnableKinds(depth: number, biome: number, flyingOnly = false, nearGarden = false, nearSand = false, nearWater = false, nearBloom = false): EnemyKind[] {
+export function spawnableKinds(depth: number, biome: number, flyingOnly = false, nearGarden = false, nearSand = false, nearWater = false, nearBloom = false, nearWreck = false): EnemyKind[] {
   return (Object.keys(ENEMIES) as EnemyKind[]).filter((k) => {
     const d = ENEMIES[k];
     if (d.passive || d.brood) return false;
     if (d.garden && (!nearGarden || flyingOnly)) return false;
     if (d.sand && !nearSand) return false;
     if (d.water && !nearWater) return false;
+    if (d.zerog && !nearWreck) return false;
     if (d.blight && (!nearBloom || flyingOnly)) return false;
     if (flyingOnly && (!d.flying || d.deepOnly)) return false;
     if (!flyingOnly && depth < d.minDepth) return false;
@@ -308,7 +313,7 @@ export interface Enemy {
   burnCd?: number;
   /** Bloom husk: it is against growth, mending and quick. */
   fed?: boolean;
-  /** Sluice eel: the water has left it. */
+  /** Sluice eel: the water has left it. Rivet drifter: the field that held it up has gone. */
   dry?: boolean;
   reared?: boolean;
   /** Rime howler: breath seconds (wind-up then blow), rest left, whether this breath already caught you, and the sound flags. */
@@ -441,6 +446,10 @@ export function stepEnemy(world: World, e: Enemy, dt: number, px: number, py: nu
   const d = e.elite ? { ...base, speed: base.speed * ELITES[e.elite].speed } : base;
   e.age += dt;
   e.iframes = Math.max(0, e.iframes - dt);
+  if (d.zerog) {
+    stepDrifter(world, e, d.h, d.speed, dt, px, py, (dx, dy) => moveAxis(world, e, dx, dy));
+    return;
+  }
   if (d.flying) {
     // A tender flies to its post behind a friend, not at you (tender.ts).
     const goal = d.tender && !e.raid ? tenderGoal(e, e.wardId !== undefined ? { x: e.wardX ?? e.x, y: e.wardY ?? e.y } : null, px, py) : null;

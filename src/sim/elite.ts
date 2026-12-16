@@ -48,8 +48,8 @@ export const ELITE_LOOT = 2;
 /** May this kind come as an elite for a save that has met `met`? */
 export function eliteEligible(kind: EnemyKind, met: readonly EnemyKind[]): boolean {
   const d = ENEMIES[kind];
-  // Rooted growths, mimics, sandworms and sluice eels are already events of their own; wildlife and nest-born gnats stay plain.
-  return met.includes(kind) && !d.passive && !d.brood && !d.rooted && !d.mimic && !d.sand && !d.water;
+  // Rooted growths, mimics, sandworms, sluice eels and rivet drifters are already events of their own; wildlife and nest-born gnats stay plain.
+  return met.includes(kind) && !d.passive && !d.brood && !d.rooted && !d.mimic && !d.sand && !d.water && !d.zerog;
 }
 
 /** The modifier for a roll in [0, 1): the lowest 1/ELITE_ODDS of rolls make an elite. Pure. */

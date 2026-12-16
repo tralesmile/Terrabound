@@ -1625,3 +1625,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Numbers:** 1611 unit tests, JS 259 KB gzip; shipped at 95d6585.
 
 **Known issues:** unit tests take about 7 minutes, ship runs in the background.
+
+## 2026-12-16 Scheduled run 154
+
+**Done:** Orbital Wreck closed, and with it the new-biomes item. Weightless music while a wreck's core lives (`composeOrbital`: no bass or drums, climbing arpeggio, a far beacon; back to normal when the core breaks). Native rivet drifter (`sim/drifter.ts`): bounces off the hull, aims 0.6 s with a dotted line, shoves itself there; break the core and it drops dazed and harmless. Red-when-aiming lens glow over the dark, codex and teach lines. 8 new unit tests (1619 total), 2 new e2e checks, screenshots 20y and gallery reviewed. No save change (spawned at run time). No review or research (lean budget; not Monday).
+
+**Next:** running-water sound while a hall drains; dune-vault find (P12-H); platform-snap camera; boss wind-up sounds.
+
+**Known issues:** unit tests take about 7 minutes, ship runs in the background; music changes cut at the bar instead of crossfading.

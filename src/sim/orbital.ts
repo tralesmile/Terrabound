@@ -113,7 +113,7 @@ export function lowGravAt(world: World, x: number, y: number): WreckSite | null 
 /** Area naming around a wreck, with hysteresis. */
 export const ORBITAL_AREA = { enter: 1, leave: 6 };
 
-export function orbitalArea(world: World, x: number, y: number, was: boolean): boolean {
+export function orbitalArea(world: World, x: number, y: number, was: boolean, liveOnly = false): boolean {
   const m = was ? ORBITAL_AREA.leave : ORBITAL_AREA.enter;
-  return world.structures.some((s) => s.kind === 'orbital' && x >= s.x0 - m && x <= s.x1 + 1 + m && y >= s.y0 - m && y <= s.y1 + 1 + m);
+  return world.structures.some((s) => s.kind === 'orbital' && (!liveOnly || coreAlive(world, s)) && x >= s.x0 - m && x <= s.x1 + 1 + m && y >= s.y0 - m && y <= s.y1 + 1 + m);
 }

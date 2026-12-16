@@ -1031,6 +1031,34 @@ export const HUSK_ROWS: string[][] = [
   ],
 ];
 
+/** Rivet drifter (Orbital Wreck native): a riveted maintenance pod with a lens and two thruster stubs; faces right. 16x10. */
+export const DRIFTER_ROWS: string[][] = [
+  [
+    '       h        ',
+    '     ooooooo    ',
+    '    ocdccccdo   ',
+    '  oooccccccooo  ',
+    '  hHoccCCcoEEeo ',
+    '  oooccCCcoeeeo ',
+    '  hHoccccccoooo ',
+    '  ooodCCCCdo    ',
+    '     ooooooo    ',
+    '      H   H     ',
+  ],
+  [
+    '       v        ',
+    '     ooooooo    ',
+    '    ocdccccdo   ',
+    '  oooccccccooo  ',
+    '  hHoccCCcoEEeo ',
+    '  oooccCCcoeeeo ',
+    '  hHoccccccoooo ',
+    '  ooodCCCCdo    ',
+    '     ooooooo    ',
+    '     H     H    ',
+  ],
+];
+
 /** Sluice eel (Flooded Ruins native): a long ribbon with a lit fin and a lamp of an eye; faces right. 16x9. */
 export const EEL_ROWS: string[][] = [
   [
@@ -1486,7 +1514,7 @@ function overlay(base: string, top: string): string {
   return out;
 }
 
-export type EnemySpriteKind = 'heap' | 'bolt' | 'snatcher' | 'siphon' | 'lobber' | 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'capling' | 'nest' | 'gnat' | 'leaper' | 'ram' | 'snare' | 'tender' | 'skitter' | 'howler' | 'lodestone' | 'sandworm' | 'eel' | 'husk';
+export type EnemySpriteKind = 'heap' | 'bolt' | 'snatcher' | 'siphon' | 'lobber' | 'puffer' | 'hare' | 'hog' | 'goat' | 'lizard' | 'crawler' | 'flyer' | 'vine' | 'mite' | 'ember' | 'hulk' | 'borer' | 'tick' | 'sentry' | 'bulwark' | 'lurker' | 'mimic' | 'capling' | 'nest' | 'gnat' | 'leaper' | 'ram' | 'snare' | 'tender' | 'skitter' | 'howler' | 'lodestone' | 'sandworm' | 'eel' | 'husk' | 'drifter';
 
 export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: number }> = {
   crawler: { rows: CRAWLER_ROWS, fps: 10 },
@@ -1510,6 +1538,7 @@ export const ENEMY_FRAMES: Record<EnemySpriteKind, { rows: string[][]; fps: numb
   sandworm: { rows: SANDWORM_ROWS, fps: 6 },
   eel: { rows: EEL_ROWS, fps: 5 },
   husk: { rows: HUSK_ROWS, fps: 4 },
+  drifter: { rows: DRIFTER_ROWS, fps: 3 },
   snare: { rows: SNARE_ROWS, fps: 3 },
   lobber: { rows: LOBBER_ROWS, fps: 4 },
   siphon: { rows: SIPHON_ROWS, fps: 4 },
@@ -1838,6 +1867,7 @@ export const ENEMY_LOOKS: Record<EnemyKind, EnemyLook> = {
   sandworm: { sprite: 'sandworm', remap: { c: '#b0566a', C: '#6a2e44', d: '#e89a8a', h: '#fff2d8', e: '#5af0ff', E: '#e0fdff' }, size: 1.35, burst: '#e89a8a' },
   eel: { sprite: 'eel', remap: { c: '#4a9a7a', C: '#1f5a50', d: '#a8e8c0', v: '#ffd24a', h: '#e8fff4', e: '#ffcf4a', E: '#fff2b0' }, size: 1.3, burst: '#8ae0c0' },
   husk: { sprite: 'husk', remap: { c: '#6a5a72', C: '#382c42', d: '#b8a8c0', v: '#d86cff', V: '#ffd0f8', e: '#e9ff5a', E: '#fdffd0', h: '#8a8078', H: '#4a423e' }, size: 1.2, burst: '#d86cff' },
+  drifter: { sprite: 'drifter', remap: { c: '#8d93a8', C: '#545a70', d: '#cdd3e4', v: '#ff5a4a', e: '#8fc8ff', E: '#e8f6ff', h: '#ff9a4a', H: '#a85a28' }, size: 1.2, burst: '#8fa8ff' },
   capling: { sprite: 'capling', remap: { c: '#a862c0', C: '#5a2e70', d: '#e2b0f0', h: '#e8dcc0', H: '#a89870', b: '#b4ff5a', e: '#9aff5a', E: '#f4ffd0' }, size: 1.2, burst: '#c8ff7a' },
   puffer: { sprite: 'puffer', remap: { c: '#7a4a8a', C: '#46285a', d: '#c47ab0', v: '#c8e06a', V: '#f4ffb0', e: '#e9ff5a', E: '#fdffd0', h: '#4f9a3f', H: '#2a5e2b' }, size: 1.2, burst: '#c8e06a' },
   hulk: { sprite: 'hulk', remap: { c: '#9fcbe8', C: '#4e6a88', d: '#d6ecfa', h: '#ffffff', e: '#36e0e8', E: '#c8ffff' }, size: 1.4, burst: '#cfe8ff' },
@@ -1907,6 +1937,7 @@ export const GALLERY_SPOTS: Partial<Record<EnemyKind, [number, number]>> = {
   sandworm: [1040, 880],
   eel: [70, 1010],
   husk: [940, 885],
+  drifter: [320, 660],
 };
 
 /** Gallery: every tile, the player frames and enemies at 4x. Used by `?gallery=1` and the e2e screenshot. */

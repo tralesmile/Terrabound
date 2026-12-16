@@ -15,6 +15,8 @@ export interface Mood {
   dunes?: boolean;
   /** Near a living Hollow bloom heart (Corrupted Zone): a slow heartbeat under a clashing pad. */
   bloom?: boolean;
+  /** In an Orbital Wreck whose core still hums: weightless, no downbeat, slow rising arpeggio. */
+  orbital?: boolean;
   /** In a drowned hall (Flooded Ruins): slow and submerged, with sonar pings that echo away. */
   drowned?: boolean;
 }
@@ -52,6 +54,9 @@ export const DROWNED_SCALE = { root: 51, steps: [0, 2, 4, 6, 7, 9, 11] };
 /** Corrupted Zone: C-sharp locrian-leaning cluster; the flat second and tritone never settle. */
 export const BLOOM_SCALE = { root: 49, steps: [0, 1, 3, 6, 7, 8, 11] };
 
+/** Orbital Wreck: G-flat major with a raised fourth, stacked wide so nothing sounds like the ground. */
+export const ORBITAL_SCALE = { root: 54, steps: [0, 2, 4, 6, 7, 11] };
+
 export const BEATS_PER_BAR = 4;
 
 export function midiToFreq(m: number): number {
@@ -71,6 +76,7 @@ export function tempo(m: Mood): number {
   if (m.dunes) return 72;
   if (m.drowned) return 58;
   if (m.bloom) return 62;
+  if (m.orbital) return 54;
   return Math.max(56, 84 - m.layer * 8 - (m.night ? 6 : 0));
 }
 
@@ -80,6 +86,7 @@ export function composeBar(m: Mood, bar: number): Note[] {
   if (m.dunes && !m.boss) return composeDunes(m, bar);
   if (m.drowned && !m.boss) return composeDrowned(m, bar);
   if (m.bloom && !m.boss) return composeBloom(m, bar);
+  if (m.orbital && !m.boss) return composeOrbital(m, bar);
   const sc = SCALES[m.biome] ?? SCALES[0];
   const root = sc.root - m.layer * 5 - (m.boss ? 12 : 0);
   const deg = (i: number): number => {
@@ -219,5 +226,24 @@ function composeBloom(m: Mood, bar: number): Note[] {
   out.push({ beat: 0, len: 0.4, freq: midiToFreq(deg(c) - 24), voice: 'bass', vol: 0.11 });
   out.push({ beat: 0.6, len: 0.4, freq: midiToFreq(deg(c) - 24), voice: 'bass', vol: 0.075 });
   if (bar % 4 === 3) out.push({ beat: 2 + Math.floor(h(bar, 431) * 2), len: 1.6, freq: midiToFreq(deg(c + 8)), voice: 'lead', vol: 0.02 });
+  return out;
+}
+
+/**
+ * Orbital bar: an open pad (root, fifth, ninth) and no bass at all, a four-note arpeggio that only climbs
+ * and starts just off the beat, and every fourth bar a two-tone beacon still calling. No drums.
+ */
+function composeOrbital(m: Mood, bar: number): Note[] {
+  const root = ORBITAL_SCALE.root - Math.min(2, m.layer) * 2;
+  const deg = (i: number): number => {
+    const n = ORBITAL_SCALE.steps.length;
+    return root + ORBITAL_SCALE.steps[((i % n) + n) % n] + Math.floor(i / n) * 12;
+  };
+  const chordRoot = Math.floor(bar / 2) % 2 ? 1 : 0;
+  const out: Note[] = [];
+  for (const k of [0, 4, 7]) out.push({ beat: 0, len: BEATS_PER_BAR, freq: midiToFreq(deg(chordRoot + k)), voice: 'pad', vol: m.night ? 0.028 : 0.036 });
+  const at = 0.25 + h(bar, 503) * 0.5;
+  [0, 4, 7, 9].forEach((k, i) => out.push({ beat: at + i * 0.7, len: 0.9, freq: midiToFreq(deg(chordRoot + k + 6)), voice: 'lead', vol: 0.038 - i * 0.006 }));
+  if (bar % 4 === 3) for (let i = 0; i < 2; i++) out.push({ beat: 3.2 + i * 0.3, len: 0.12, freq: midiToFreq(deg(i ? 14 : 16)), voice: 'lead', vol: 0.022 });
   return out;
 }

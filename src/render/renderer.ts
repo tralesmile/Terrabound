@@ -34,7 +34,8 @@ import { drawSandWake, drawWormBody, wormTilt } from './wormfx';
 import { drawEelAim, drawEelBody, drawEelGlow } from './eelfx';
 import { drawCleanseRing, drawHeartBeat, drawHuskFeed, heartBeat } from './bloomfx';
 import { BLOOM, CLEANSE, cleansersNear, heartOf } from '../sim/bloom';
-import { drawCoreHum, drawMotes } from './orbitalfx';
+import { drawCoreHum, drawMotes, drawThrust } from './orbitalfx';
+import { drifterShare } from '../sim/drifter';
 import { coreAlive, coreOf } from '../sim/orbital';
 import { eelShare } from '../sim/sluiceeel';
 import { wormShare } from '../sim/sandworm';
@@ -3908,6 +3909,15 @@ export class Renderer {
         drawHuskFeed(ctx, x, y, ts, this.reduceFlash ? 0 : time, e.id);
         this.husksFed++;
       }
+      if (d.zerog && !e.dry) {
+        const cy = y - (d.h * ts) / 2;
+        drawThrust(ctx, x, cy, ts, e.dir, this.reduceFlash ? 0 : time, e.markT !== undefined || e.leaping === true);
+        if (e.markT !== undefined && e.markX !== undefined && e.markY !== undefined) {
+          drawEelAim(ctx, x, cy, this.sx(e.markX, shakeX), this.sy(e.markY, shakeY), u, this.reduceFlash ? 0 : time, drifterShare(e));
+          this.aimsShown++;
+          signs++;
+        }
+      }
       if (d.water && !e.dry) drawEelGlow(ctx, x, y - (d.h * ts) / 2, ts, u, e.dir, this.reduceFlash ? 0 : time, e.id);
       if (d.water && e.markT !== undefined && e.markX !== undefined && e.markY !== undefined) {
         drawEelAim(ctx, x, y - (d.h * ts) / 2, this.sx(e.markX, shakeX), this.sy(e.markY, shakeY), u, this.reduceFlash ? 0 : time, eelShare(e));
@@ -3930,7 +3940,7 @@ export class Renderer {
       }
       // Hooves tear grit loose all through the run (cosmetic).
       if (d.charge && e.rushT !== undefined && Math.random() < 0.6) this.fx?.dust(e.x - e.dir * d.halfW, e.y, '#b9a6d8', 1, 1.5);
-      if ((d.ambush || d.leap || d.charge || d.sand) && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time, isOpen(e));
+      if ((d.ambush || d.leap || d.charge || d.sand || d.zerog) && (e.stunT ?? 0) > 0) drawDaze(ctx, x, y - d.h * ts - 3 * u, u, time, isOpen(e));
       if (this.light) {
         const lit = brightness(levelAt(this.light, Math.floor(e.x), Math.floor(e.y - d.h / 2)));
         const b = game.body;

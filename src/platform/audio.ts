@@ -115,7 +115,7 @@ export class Sfx {
       this.nextBarAt = 0;
       return;
     }
-    const key = `${m.biome}|${m.layer}|${m.night}|${m.boss}|${m.bossId ?? ''}|${m.fungal ? 1 : 0}|${m.dunes ? 1 : 0}|${m.drowned ? 1 : 0}|${m.bloom ? 1 : 0}`;
+    const key = `${m.biome}|${m.layer}|${m.night}|${m.boss}|${m.bossId ?? ''}|${m.fungal ? 1 : 0}|${m.dunes ? 1 : 0}|${m.drowned ? 1 : 0}|${m.bloom ? 1 : 0}|${m.orbital ? 1 : 0}`;
     if (key !== this.moodKey) {
       // Mood change: start fresh on the next bar boundary.
       this.moodKey = key;
@@ -239,6 +239,10 @@ export class Sfx {
       case 'eelcoil':
         // Bubbles rising in pitch: it is drawing back to strike.
         if (this.ok('eelcoil', 300)) [260, 340, 440, 580].forEach((f, i) => this.tone(f, 0.07, 'sine', 0.07, f * 1.6, i * 0.13));
+        break;
+      case 'drifterrev':
+        // Two thrusters spooling: a rising whine above the hum.
+        if (this.ok('drifterrev', 300)) [180, 270].forEach((f, i) => this.tone(f, 0.45, 'sawtooth', 0.04, f * 2.4, i * 0.05));
         break;
       case 'bloomgrow':
         // A wet little knot tightening.

@@ -43,3 +43,27 @@ export function drawCoreHum(ctx: CanvasRenderingContext2D, px: number, py: numbe
   }
   ctx.restore();
 }
+
+/** A drifter's two thruster jets and its lens. They flare while it lines up and shoves. */
+export function drawThrust(ctx: CanvasRenderingContext2D, x: number, y: number, ts: number, dir: number, time: number, hot: boolean): void {
+  const flick = 0.85 + 0.15 * Math.sin(time * 23);
+  const len = ts * (hot ? 0.55 : 0.22) * flick;
+  const back = dir >= 0 ? -1 : 1;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = hot ? 'rgba(255,190,90,0.85)' : 'rgba(130,170,255,0.6)';
+  for (const off of [-0.14, 0.16]) {
+    const left = x + back * ts * 0.45 - (back < 0 ? len : 0);
+    ctx.fillRect(Math.round(left), Math.round(y + off * ts), Math.round(len), Math.max(1, Math.round(ts * 0.1)));
+  }
+  // The lens burns through the dark, red while it aims, so you can find it and read it.
+  const lens = x - back * ts * 0.28;
+  ctx.fillStyle = hot ? 'rgba(255,110,80,0.35)' : 'rgba(140,200,255,0.3)';
+  ctx.beginPath();
+  ctx.arc(lens, y, ts * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = hot ? '#ffb09a' : '#e8f6ff';
+  const dot = Math.max(2, Math.round(ts * 0.12));
+  ctx.fillRect(Math.round(lens - dot / 2), Math.round(y - dot / 2), dot, dot);
+  ctx.restore();
+}

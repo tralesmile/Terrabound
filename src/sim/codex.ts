@@ -49,6 +49,7 @@ export const CREATURE_NOTES: Record<EnemyKind, string> = {
   snare: 'Overgrown Ruins only. Step out of its amber ring; if caught, hit the bloom or break sight.',
   sandworm: 'Dune seas only. It bulges the sand before it lunges: land it on rock and it flops. Drops crystal and copper wire.',
   eel: 'Drowned halls only. It coils, then darts in a straight line: swim off it. Drain the hall and it is helpless.',
+  drifter: 'Orbital wrecks only. It bounces off the hull, then lines up a thruster shove: step off the line. Break the core and it drops dead.',
   husk: 'Corrupted Zone only. It mends while touching bloom: lure it onto bare rock or set a Cleanser.',
   capling: 'Spore gardens only. Off a cap it springs high and drops on you: watch the caps. Drops biomass.',
   puffer: 'Overgrown Ruins only. Its spore cloud stings once and then hangs. Drops biomass.',
