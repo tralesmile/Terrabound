@@ -42,8 +42,8 @@ describe('Ash Dunes cinder cones', () => {
       for (const s of cones) {
         for (const o of w.structures) {
           if (o === s || o.kind === 'vault' || o.kind === 'geode' || o.kind === 'shrine' || o.kind === 'wreck' || o.kind === 'island') continue;
-          // Drowned halls are buried: they may share columns with a cone, but only far below its foot.
-          if (o.kind === 'drowned') expect(o.y0, `${o.kind} under cone at ${s.x0}`).toBeGreaterThan(s.y1 + 8);
+          // Drowned halls and orbital wrecks are buried: they may share columns with a cone, but only far below its foot.
+          if (o.kind === 'drowned' || o.kind === 'orbital') expect(o.y0, `${o.kind} under cone at ${s.x0}`).toBeGreaterThan(s.y1 + 8);
           else expect(o.x1 < s.x0 || o.x0 > s.x1, `${o.kind} overlaps cone at ${s.x0}`).toBe(true);
         }
       }

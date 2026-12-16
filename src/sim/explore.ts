@@ -119,7 +119,7 @@ export const POI_NOTES: Record<StructureKind, string> = {
   cone: 'Erupts: when the glow swells, run. A block in the crater plugs it.',
   drowned: 'Flooded store room: drain it at the sluice. A suit paint inside.',
   bloom: 'It creeps and drains the suit. Break the heart and it withers.',
-  orbital: 'Weak gravity: leap to the high chests. The core up top turns weight back on.',
+  orbital: 'Weak gravity: leap to the high chests. Break the core to end it.',
 };
 
 /** Every discoverable entry: the five biomes and every kind of point of interest. */
