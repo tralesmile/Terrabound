@@ -575,6 +575,7 @@ function boot(): void {
   let wasDunes = false;
   let wasDrowned = false;
   let wasBloom = false;
+  let wasOrbital = false;
   /** The music mood last sent to the synth (exposed to e2e). */
   let musicMood: Mood | null = null;
   // Splash on entering/leaving a pool and air bubbles from the helmet while under (cosmetic only).
@@ -1006,6 +1007,12 @@ function boot(): void {
         fx.burst(e.x + 0.5, e.y + 0.5, '#6affd8', 7, 2.5);
         fx.burst(e.cx + 0.5, e.cy, '#d8fff4', 2, 1.5);
         break;
+      case 'gravon':
+        // The field dies: a flash at the core, a thump and a line.
+        fx.burst(e.x + 0.5, e.y + 0.5, '#8fa8ff', 26, 7);
+        fx.addShake(0.45);
+        ui.toast('Core broken: gravity is back', '#b4c4ff', 2.6, 'gravon');
+        break;
       case 'bloomwither':
         // The heart gives out: every strand bursts to dust at once.
         for (const c of e.cells) fx.burst(c.x + 0.5, c.y + 0.5, '#d86cff', 3, 3);
@@ -1254,6 +1261,8 @@ function boot(): void {
         wasDunes = game.inDunes;
         if (game.inDrowned && !wasDrowned) ui.areaTitle.show('Flooded Ruins', 'Drowned hall: swim, or dig the sluice to drain it', '#8fd4ff');
         wasDrowned = game.inDrowned;
+        if (game.inOrbital && !wasOrbital) ui.areaTitle.show('Orbital Wreck', 'Weak gravity: leap high. The core holds it off', '#b4c4ff');
+        wasOrbital = game.inOrbital;
         if (game.inBloom && !wasBloom) ui.areaTitle.show('Corrupted Zone', 'Hollow bloom: it creeps and drains. Break the heart', '#e79cff');
         wasBloom = game.inBloom;
         const col = Math.max(0, Math.min(game.world.w - 1, Math.floor(game.body.x)));

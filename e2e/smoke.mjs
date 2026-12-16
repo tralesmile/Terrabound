@@ -3414,6 +3414,66 @@ try {
       Object.assign(g.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
     });
   }
+  // Orbital Wreck: the hold names itself, a real Space jump floats high, and digging the core brings weight back.
+  const wreck = await page.evaluate(() => {
+    const t = window.__terrabound;
+    const g = t.game;
+    const st = g.world.structures.find((o) => o.kind === 'orbital');
+    if (!st) return { st };
+    window.__wreckHome = { x: g.body.x, y: g.body.y };
+    t.ui.areaTitle.age = -1;
+    t.ui.areaTitle.last.clear();
+    g.enemies = [];
+    g.spawnCd = 99;
+    g.battery = g.derived.maxBattery;
+    Object.assign(g.body, { x: st.x0 + 6.5, y: st.y1 - 0.001, vx: 0, vy: 0 });
+    return { st };
+  });
+  if (wreck.st) {
+    const cx = wreck.st.x0 + 9;
+    const cy = wreck.st.y0 + 2;
+    await page.waitForTimeout(900);
+    const y0 = await page.evaluate(() => window.__terrabound.game.body.y);
+    await page.keyboard.down('Space');
+    await page.waitForTimeout(650);
+    const float = await page.evaluate(() => {
+      const t = window.__terrabound;
+      return { y: t.game.body.y, low: t.game.lowGrav, name: t.ui.areaTitle.name, adrift: t.renderer.wrecksAdrift };
+    });
+    await page.screenshot({ path: path.join(out, '20w-orbital.png') });
+    await page.keyboard.up('Space');
+    check('an orbital wreck names itself, shows drifting debris and floats a jump high', float.low && y0 - float.y > 4 && float.name === 'Orbital Wreck' && float.adrift >= 1, JSON.stringify({ y0, float }));
+    await page.evaluate(([x, y]) => {
+      const g = window.__terrabound.game;
+      g.world.set(x, y + 3, 93);
+      Object.assign(g.body, { x: x + 0.5, y: y + 3 - 0.001, vx: 0, vy: 0 });
+      g.enemies = [];
+      g.spawnCd = 99;
+      g.battery = g.derived.maxBattery;
+      g.selected = 'drill';
+    }, [cx, cy]);
+    await page.waitForTimeout(700);
+    const core = await tileToCss(page, cx, cy);
+    await page.mouse.move(core.x, core.y);
+    await page.mouse.down();
+    await page.waitForFunction(([x, y]) => window.__terrabound.game.world.get(x, y) !== 94, [cx, cy], { timeout: 12000 }).catch(() => {});
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(out, '20x-orbital-core.png') });
+    const off = await page.evaluate(([x, y]) => {
+      const t = window.__terrabound;
+      return { core: t.game.world.get(x, y), low: t.game.lowGrav, adrift: t.renderer.wrecksAdrift };
+    }, [cx, cy]);
+    check('digging the gravity core brings the weight back', off.core !== 94 && !off.low && off.adrift === 0, JSON.stringify(off));
+    await page.evaluate(([x, y]) => {
+      const h = window.__wreckHome;
+      const g = window.__terrabound.game;
+      g.world.set(x, y + 3, 0);
+      g.hp = g.derived.maxHp;
+      g.battery = g.derived.maxBattery;
+      Object.assign(g.body, { x: h.x, y: h.y, vx: 0, vy: 0 });
+    }, [cx, cy]);
+  }
   // Garage: craft a kit, place it with a right click, open it with E, BUILD with real clicks, walk up, ride with V.
   const bay = await page.evaluate(() => {
     const g = window.__terrabound.game;

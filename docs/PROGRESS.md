@@ -1615,3 +1615,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Orbital Wreck (low gravity); running-water sound while a hall drains; dune-vault find.
 
 **Known issues:** unit tests take about 7 minutes, ship runs in the background; music changes cut at the bar instead of crossfading.
+
+## 2026-12-16 Scheduled run 153
+
+**Done:** Orbital Wreck slice 1 (`sim/orbital.ts`, `render/orbitalfx.ts`): buried station holds (tiles 93 hull, 94 gravity core) where gravity is 0.32x and falls are capped below damage speed; two shelf chests only a floating jump reaches; breaking the core restores weight and pays 4 crystal + 6 copper wire. Area title, map pin, codex entry (20 now), drifting debris, core hum, sound. 9 new unit tests, 2 new e2e checks (real Space jump and mouse dig), screenshot 20w reviewed. No save change (new ids only; new worlds and regenerated terrain get wrecks). No review or research (lean budget; not Monday).
+
+**Next:** Orbital Wreck music mood and native foe; running-water sound while a hall drains; dune-vault find.
+
+**Known issues:** unit tests take about 7 minutes, ship runs in the background.

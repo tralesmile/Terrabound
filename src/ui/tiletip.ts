@@ -52,6 +52,8 @@ const NOTES: Partial<Record<number, string>> = {
   [T.BLOOM_HEART]: 'Bloom heart: break it and the whole growth withers.',
   [T.CLEANSER]: 'Cleanser: eats Hollow bloom around it, stops regrowth and can finish a heart in reach. Dig it up to reuse.',
   [T.SLUICE]: 'Sluice grate: dig it and the water above drains into the space below.',
+  [T.HULL]: 'Station hull from a fallen wreck.',
+  [T.GRAVCORE]: 'Gravity core: while it hums you float here. Break it for salvage and the weight returns.',
   [T.TILLED]: 'Crops here grow faster and give more.',
   [T.PANEL]: 'Smooth hull plating for walls and floors.',
   [T.HAZARD]: 'Warning stripes for edges and danger zones.',

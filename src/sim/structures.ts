@@ -13,7 +13,7 @@ export const PAD_CLEAR = 22;
 /** Plants keep out of the base strip. */
 export const PLANT_CLEAR = 9;
 
-export type StructureKind = 'ruin' | 'tower' | 'ship' | 'vault' | 'geode' | 'shrine' | 'wreck' | 'pond' | 'island' | 'lava' | 'lavafall' | 'cone' | 'drowned' | 'bloom';
+export type StructureKind = 'ruin' | 'tower' | 'ship' | 'vault' | 'geode' | 'shrine' | 'wreck' | 'pond' | 'island' | 'lava' | 'lavafall' | 'cone' | 'drowned' | 'bloom' | 'orbital';
 export interface Structure {
   kind: StructureKind;
   x0: number;

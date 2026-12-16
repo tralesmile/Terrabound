@@ -108,6 +108,7 @@ import { planHut, stampHut } from './prefab';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
 import { duneArea } from './dunes';
 import { drownedArea, inHall } from './drowned';
+import { ORBITAL, lowGravAt, orbitalArea } from './orbital';
 import { BLOOM, bloomArea, bloomField, stepBloom, touchingBloom, type BloomField, type Cell } from './bloom';
 import { WORM, sandNear, wormHarmless, wormSpot } from './sandworm';
 import { HUSK, huskSpots } from './bloomhusk';
@@ -197,6 +198,7 @@ export type GameEvent =
   /** A Cleanser at (cx, cy) turned the growth at (x, y) back to rock. */
   | { t: 'bloomclean'; x: number; y: number; cx: number; cy: number }
   /** A bloom heart died at (x, y) and these tiles turned back to rock. */
+  | { t: 'gravon'; x: number; y: number }
   | { t: 'bloomwither'; x: number; y: number; cells: Cell[] }
   /** A loose block (sand, ash) lost its support and wobbles before it drops (falling.ts). */
   | { t: 'fallwarn'; x: number; y: number; tile: number }
@@ -549,6 +551,9 @@ export class Game {
   inDunes = false;
   /** Inside a drowned hall's surroundings (`drownedArea`). */
   inDrowned = false;
+  /** Around an orbital wreck (`orbitalArea`), and floating inside its live gravity field this frame. */
+  inOrbital = false;
+  lowGrav = false;
   /** Near a living bloom heart (`bloomArea`), and against its growth this frame. */
   inBloom = false;
   bloomTouch = false;
@@ -1304,6 +1309,8 @@ export class Game {
     this.inDunes = false;
     this.inDrowned = false;
     this.inBloom = false;
+    this.inOrbital = false;
+    this.lowGrav = false;
     this.bloomTouch = false;
     this.bloom = null;
     this.gardenT = 0;
@@ -2016,6 +2023,7 @@ export class Game {
       this.inDunes = duneArea(this.world, b.x, b.y, this.inDunes);
       this.inDrowned = drownedArea(this.world, b.x, b.y, this.inDrowned);
       this.inBloom = bloomArea(this.world, b.x, b.y, this.inBloom);
+      this.inOrbital = orbitalArea(this.world, b.x, b.y, this.inOrbital);
     }
     this.stepScrubbers(dt);
     this.stepGrowth(dt);
@@ -2069,7 +2077,9 @@ export class Game {
     } else if (this.dashT > 0) {
       b.vy = 0;
     } else {
-      b.vy = Math.min(MAX_FALL, b.vy + GRAVITY * gravityMul(b.vy, !!c.jump && !this.padLaunch, !!c.down && !grounded) * dt);
+      this.lowGrav = !this.riding && lowGravAt(this.world, b.x, b.y) !== null;
+      const weight = this.lowGrav ? ORBITAL.gravity : 1;
+      b.vy = Math.min(this.lowGrav ? ORBITAL.maxFall : MAX_FALL, b.vy + GRAVITY * weight * gravityMul(b.vy, !!c.jump && !this.padLaunch, !!c.down && !grounded) * dt);
       // Wall slide: pressing into a wall while falling slows the drop.
       this.wallSlide = wall !== 0 && mx === wall && b.vy > 0 ? wall : 0;
       if (this.wallSlide) b.vy = Math.min(b.vy, WALL.slideFall);
@@ -2229,6 +2239,7 @@ export class Game {
               invAdd(this.carried, def.drop, 1);
               this.emit({ t: 'pickup', item: def.drop, x: tx, y: ty });
             }
+            if (tile === T.GRAVCORE) this.breakCore(tx, ty);
             if (tile === T.TERMINAL) {
               // The story reads top to bottom: shallow terminals hold early logs, and a read log gives way to the next unread.
               const aw = this.save.awards;
@@ -2352,6 +2363,14 @@ export class Game {
     if (on && !this.scrubbersOn) this.emit({ t: 'scrubbers' });
     this.scrubbersOn = on;
     if (on) this.battery = Math.max(0, this.battery - BREATH.drain * this.gear.drainMul * dt);
+  }
+
+  /** A gravity core dug out (orbital.ts): the wreck's weight returns and it pays out. */
+  private breakCore(x: number, y: number): void {
+    this.lowGrav = false;
+    this.gain('crystal', ORBITAL.crystals, x, y, this.derived.packCap);
+    this.gain('copper_wire', ORBITAL.salvage, x, y, this.derived.packCap);
+    this.emit({ t: 'gravon', x, y });
   }
 
   /** Hollow bloom (bloom.ts): pockets creep while you are near, drain you on touch and wither with their heart. */

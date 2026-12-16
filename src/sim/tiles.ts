@@ -291,6 +291,10 @@ export const T = {
   BLOOM_HEART: 91,
   /** Cleanser (bloom.ts): a machine that eats the growth around it, stops it coming back and can finish the heart. */
   CLEANSER: 92,
+  /** Station hull (orbital.ts): the plating of a fallen orbital wreck. */
+  HULL: 93,
+  /** Gravity core: while it hums the wreck stays light; dig it and weight returns. */
+  GRAVCORE: 94,
 } as const;
 
 export interface TileDef {
@@ -414,6 +418,8 @@ export const TILES: TileDef[] = [
   { name: 'Hollow bloom', hardness: 0.45, solid: true, drop: 'biomass', glow: true },
   { name: 'Bloom heart', hardness: 2.4, solid: true, drop: 'crystal', glow: true },
   { name: 'Cleanser', hardness: 0.4, solid: true, drop: 'cleanser', glow: true },
+  { name: 'Station hull', hardness: 1.1, solid: true, drop: 'metal' },
+  { name: 'Gravity core', hardness: 2, solid: true, drop: null, glow: true },
 ];
 
 export interface ItemDef {

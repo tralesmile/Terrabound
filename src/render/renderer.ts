@@ -34,6 +34,8 @@ import { drawSandWake, drawWormBody, wormTilt } from './wormfx';
 import { drawEelAim, drawEelBody, drawEelGlow } from './eelfx';
 import { drawCleanseRing, drawHeartBeat, drawHuskFeed, heartBeat } from './bloomfx';
 import { BLOOM, CLEANSE, cleansersNear, heartOf } from '../sim/bloom';
+import { drawCoreHum, drawMotes } from './orbitalfx';
+import { coreAlive, coreOf } from '../sim/orbital';
 import { eelShare } from '../sim/sluiceeel';
 import { wormShare } from '../sim/sandworm';
 import { drawEmber, drawRear, drawShellGlow } from './skitterfx';
@@ -279,6 +281,8 @@ export class Renderer {
   aimsShown = 0;
   /** Bloom hearts beating on screen last frame (e2e). */
   bloomBeats = 0;
+  /** Live orbital wrecks drawn adrift last frame (e2e). */
+  wrecksAdrift = 0;
   /** Cleanser sweep rings drawn last frame (e2e). */
   cleanseRings = 0;
   /** Fed husks drawn last frame (e2e). */
@@ -1301,6 +1305,7 @@ export class Renderer {
     this.drawDarkness(ctx, game, px, py - 14 * scale, time, shakeX, shakeY);
     this.drawFoeSigns(ctx, game, shakeX, shakeY, time);
     this.drawHearts(ctx, game, shakeX, shakeY, time);
+    this.drawWrecks(ctx, game, shakeX, shakeY, time);
     // Bolts are light sources: drawn over the darkness with an additive glow so they read in deep caves.
     this.drawBolts(ctx, game, shakeX, shakeY, time);
     this.drawUnderwater(ctx, game);
@@ -2281,6 +2286,26 @@ export class Renderer {
       }
       drawHeartBeat(ctx, px, py, ts, heartBeat(time, game.bloomTouch, this.reduceFlash));
       this.bloomBeats++;
+    }
+  }
+
+  /** Live wrecks: flecks hang in the hold and the core hums over the dark. */
+  private drawWrecks(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
+    this.wrecksAdrift = 0;
+    const ts = TS * this.scale;
+    for (const s of game.world.structures) {
+      if (s.kind !== 'orbital' || !coreAlive(game.world, s)) continue;
+      const px = this.sx(s.x0 + 1, shakeX);
+      const py = this.sy(s.y0 + 1, shakeY);
+      const w = (s.x1 - s.x0 - 1) * ts;
+      const h = (s.y1 - s.y0 - 1) * ts;
+      if (px > ctx.canvas.width || py > ctx.canvas.height || px + w < 0 || py + h < 0) continue;
+      // Flecks only once you can see in: they must not give the wreck away through solid rock.
+      if (!game.inOrbital) continue;
+      drawMotes(ctx, px, py, w, h, ts, this.reduceFlash ? 0 : time);
+      const c = coreOf(s);
+      drawCoreHum(ctx, this.sx(c.x, shakeX), this.sy(c.y, shakeY), ts, time, this.reduceFlash);
+      this.wrecksAdrift++;
     }
   }
 
@@ -4171,6 +4196,7 @@ export class Renderer {
           else if (tt === T.AIR && this.fallCells.has(yy * world.w + xx)) sources.push({ x: xx, y: yy, level: 24 });
           else if (tt === T.CRYSTAL && !world.isSolid(xx, yy - 1) || tt === T.CRYSTAL && !world.isSolid(xx, yy + 1)) sources.push({ x: xx, y: yy, level: 18 });
           else if (tt === T.PLANT && yy > world.surface[xx] + 1) sources.push({ x: xx, y: yy, level: 14 });
+          else if (tt === T.GRAVCORE) sources.push({ x: xx, y: yy, level: 26 });
           else if (tt === T.BLOOM_HEART) sources.push({ x: xx, y: yy, level: 24 });
           else if (tt === T.BLOOM && !world.isSolid(xx, yy - 1)) sources.push({ x: xx, y: yy, level: 12 });
           else if (tt === T.SPORE && sporeGlow(world, xx, yy) > 0) sources.push({ x: xx, y: yy, level: sporeGlow(world, xx, yy) });

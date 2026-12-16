@@ -82,6 +82,7 @@ const POI_NAMES: Record<StructureKind, string> = {
   cone: 'Cinder cone',
   drowned: 'Drowned hall',
   bloom: 'Hollow bloom',
+  orbital: 'Orbital wreck',
 };
 
 const POI_REWARD: Record<StructureKind, Inventory> = {
@@ -99,6 +100,7 @@ const POI_REWARD: Record<StructureKind, Inventory> = {
   cone: { crystal: 2, iron_scrap: 3, torch: 2 },
   drowned: { crystal: 3, copper_wire: 3 },
   bloom: { crystal: 3, biomass: 4 },
+  orbital: { crystal: 3, copper_wire: 4 },
 };
 
 /** Field-guide lines: what each place is good for, or how not to die there. */
@@ -117,6 +119,7 @@ export const POI_NOTES: Record<StructureKind, string> = {
   cone: 'Erupts: when the glow swells, run. A block in the crater plugs it.',
   drowned: 'Flooded store room: drain it at the sluice. A suit paint inside.',
   bloom: 'It creeps and drains the suit. Break the heart and it withers.',
+  orbital: 'Weak gravity: leap to the high chests. The core up top turns weight back on.',
 };
 
 /** Every discoverable entry: the five biomes and every kind of point of interest. */

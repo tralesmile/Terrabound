@@ -34,7 +34,7 @@ interface Look {
   speckCount?: number;
   /** Bright pixel on each speck (ore glint). */
   glint?: string;
-  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills' | 'dunes' | 'sluice' | 'bloom' | 'heart' | 'cleanser';
+  detail?: 'tank' | 'furrows' | 'panel' | 'hazard' | 'grate' | 'neon' | 'rivets' | 'flakes' | 'cracks' | 'frame' | 'pad' | 'bricks' | 'facets' | 'ripples' | 'roots' | 'traces' | 'prisms' | 'gills' | 'dunes' | 'sluice' | 'bloom' | 'heart' | 'cleanser' | 'hull' | 'core';
   /** Built-metal frame on exposed sides: bright band, inner shadow line, a bolt in each exposed corner. */
   trim?: Trim;
 }
@@ -77,6 +77,9 @@ const LOOK: Record<number, Look> = {
   [T.BLOOM]: { base: '#3a1446', light: '#c85ae8', dark: '#1c0824', speck: '#ff9cf0', speckCount: 0, detail: 'bloom' },
   [T.BLOOM_HEART]: { base: '#2a0c34', light: '#ff7ad8', dark: '#12041a', speck: '#fff0fc', speckCount: 0, detail: 'heart' },
   [T.CLEANSER]: { base: '#46566c', light: '#8fa2bc', dark: '#232c3a', speck: '#6affd8', speckCount: 0, detail: 'cleanser' },
+  // Station hull: pale off-white plating, so a wreck reads as a fallen ship, not as rock.
+  [T.HULL]: { base: '#8d93a8', light: '#cdd3e4', dark: '#545a70', speck: '#ff7a3a', speckCount: 0, detail: 'hull' },
+  [T.GRAVCORE]: { base: '#1a2250', light: '#8fa8ff', dark: '#0a0e28', speck: '#ffffff', speckCount: 0, detail: 'core' },
   [T.SPORE]: { base: '#2a6a5a', light: '#5ae8b8', dark: '#143a34', speck: '#e8fff0', speckCount: 0, detail: 'gills' },
   [T.CHARGE]: { base: '#6a2a1a', light: '#ff8a4a', dark: '#2a0e08', speck: '#ffd23a', speckCount: 2, detail: 'hazard' },
   // Dune sand: warm sandstone with wind-ripple crests (lit top, shadowed lee) so a sea reads as desert, not crystal.
@@ -328,6 +331,26 @@ export function tileTexture(id: number, v: number): (string | null)[] {
     case 'bloom':
       for (const [x, y, c] of bloomMarks(v)) put(x, y, c === 'hi' ? look.light : c === 'lo' ? look.dark : (look.speck ?? look.light));
       break;
+    case 'hull':
+      // Two offset plates with a lit top edge, a seam and rivets; one variant carries an orange stripe.
+      for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) {
+        const seam = y % 8 === 7 || x === (y < 8 ? 5 : 11);
+        if (seam) put(x, y, look.dark);
+        else if (y % 8 === 0) put(x, y, look.light);
+      }
+      for (const [x, y] of [[2, 2], [13, 2], [2, 10], [8, 10]]) { put(x, y, look.light); put(x, y + 1, look.dark); }
+      if (v === 2) for (let x = 0; x < TS; x++) if ((x >> 1) % 2 === 0) put(x, 4, look.speck ?? look.light);
+      break;
+    case 'core':
+      // A caged orb: corner clamps around a bright centre.
+      for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) {
+        const d = Math.hypot(x - 7.5, y - 7.5);
+        if (d < 2) put(x, y, look.speck ?? look.light);
+        else if (d < 4.5) put(x, y, look.light);
+        else if (d < 6 && d >= 5) put(x, y, look.light);
+        else if ((x < 3 || x > 12) && (y < 3 || y > 12)) put(x, y, '#cdd3e4');
+      }
+      break;
     case 'cleanser':
       // A squat tank with a lit intake vial and a nozzle on top.
       for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) {
@@ -512,6 +535,8 @@ export const TILE_COLORS: Record<number, string> = {
   [T.BLOOM]: '#c85ae8',
   [T.BLOOM_HEART]: '#ff7ad8',
   [T.CLEANSER]: '#6affd8',
+  [T.HULL]: '#cdd3e4',
+  [T.GRAVCORE]: '#8fa8ff',
   [T.DUNE]: '#d0a86e',
   [T.OBSIDIAN]: '#6a4aa8',
   [T.TILLED]: '#5e4a34',

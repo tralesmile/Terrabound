@@ -32,6 +32,8 @@ const STYLE_OF: Partial<Record<number, BreakStyle>> = {
   [T.HAZARD]: 'metal',
   [T.GRATE]: 'metal',
   [T.SLUICE]: 'metal',
+  [T.HULL]: 'metal',
+  [T.GRAVCORE]: 'crystal',
   [T.BRICK]: 'dirt',
   [T.NEON_CYAN]: 'crystal',
   [T.NEON_PINK]: 'crystal',
