@@ -1633,3 +1633,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** running-water sound while a hall drains; dune-vault find (P12-H); platform-snap camera; boss wind-up sounds.
 
 **Known issues:** unit tests take about 7 minutes, ship runs in the background; music changes cut at the bar instead of crossfading.
+
+## 2026-12-16 Scheduled run 155
+
+**Done:** Reboot Phase slice 1 (`sim/reboot.ts`, save v36). After the Logic Warden the workshop offers REBOOT (two taps, one-way): Echo ore (tile 95) surfaces 30+ rows down, wild foes need 35% more damage and sometimes drop echo, a new Echo core upgrade spends it (+45 battery, +10 health, 3 levels), and the sky and skyline turn violet. Shared-code worlds (Daily) are left unchanged so records compare. 5 new unit tests, new e2e checks at 1100 and 390 px, screenshots 31 reviewed. No review or research (lean budget; not Monday).
+
+**Next:** Reboot slice 2 (native foe or event, story beat); running-water sound while a hall drains; dune-vault find.
+
+**Known issues:** on a 390 px screen long upgrade cost lines run under the BUY button (older than this run); unit tests take about 7 minutes, ship runs in the background.

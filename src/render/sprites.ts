@@ -79,6 +79,8 @@ const LOOK: Record<number, Look> = {
   [T.CLEANSER]: { base: '#46566c', light: '#8fa2bc', dark: '#232c3a', speck: '#6affd8', speckCount: 0, detail: 'cleanser' },
   // Station hull: pale off-white plating, so a wreck reads as a fallen ship, not as rock.
   [T.HULL]: { base: '#8d93a8', light: '#cdd3e4', dark: '#545a70', speck: '#ff7a3a', speckCount: 0, detail: 'hull' },
+  // Echo ore: magenta prisms in near-black rock, unlike any earlier ore.
+  [T.ECHO]: { base: '#1e1428', light: '#ff6ad5', dark: '#0e0814', speck: '#ffd0f4', speckCount: 0, detail: 'facets' },
   [T.GRAVCORE]: { base: '#1a2250', light: '#8fa8ff', dark: '#0a0e28', speck: '#ffffff', speckCount: 0, detail: 'core' },
   [T.SPORE]: { base: '#2a6a5a', light: '#5ae8b8', dark: '#143a34', speck: '#e8fff0', speckCount: 0, detail: 'gills' },
   [T.CHARGE]: { base: '#6a2a1a', light: '#ff8a4a', dark: '#2a0e08', speck: '#ffd23a', speckCount: 2, detail: 'hazard' },
@@ -315,7 +317,7 @@ export function tileTexture(id: number, v: number): (string | null)[] {
         const cy = 3 + Math.floor(hash2(v, k, 73) * 9);
         for (let i = 0; i < 5; i++) {
           put(cx, cy + i, look.light);
-          put(cx + 1, cy + i, i < 2 ? '#e8d8ff' : '#b08ae8');
+          put(cx + 1, cy + i, look.speck ?? (i < 2 ? '#e8d8ff' : '#b08ae8'));
           if (i > 1) put(cx - 1, cy + i, '#6a48b0');
         }
         put(cx, cy - 1, '#ffffff');
@@ -537,6 +539,7 @@ export const TILE_COLORS: Record<number, string> = {
   [T.CLEANSER]: '#6affd8',
   [T.HULL]: '#cdd3e4',
   [T.GRAVCORE]: '#8fa8ff',
+  [T.ECHO]: '#ff6ad5',
   [T.DUNE]: '#d0a86e',
   [T.OBSIDIAN]: '#6a4aa8',
   [T.TILLED]: '#5e4a34',

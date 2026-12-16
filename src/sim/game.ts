@@ -62,7 +62,7 @@ import {
   moveInHotbar,
   pay,
 } from './tiles';
-import { UPGRADES, derive, upgradeById, type Derived, type Levels } from './upgrades';
+import { derive, upgradesFor, upgradeById, type Derived, type Levels } from './upgrades';
 import { recipeById } from './recipes';
 import { bossBonus, bossWeapon, chestAccessory, chestLoot, chestWeapon } from './loot';
 import { SOIL_TILES, growTime, inLavafall, stepSaplings, type Structure } from './structures';
@@ -105,6 +105,7 @@ import { FALLER_DMG, HAZARD, type Faller, type HazardField, fallerHits, findCeil
 import { BASE_HALF, BASE_KEEP, BASE_ROWS, captureBase, captureWalls, isBuilt, stampBase, stampWalls } from './base';
 import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
+import { REBOOT, canReboot, seedEcho } from './reboot';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
 import { duneArea } from './dunes';
 import { drownedArea, inHall } from './drowned';
@@ -651,6 +652,7 @@ export class Game {
     this.restock();
     // The current world persists until death: regenerate it from its seed, then replay the player's edits.
     this.world = generateWorld(this.diveSeed(), this.save.worldSize.w, this.save.worldSize.h);
+    if (this.rebootOn) seedEcho(this.world);
     this.fog = new FogMap(this.world);
     this.fog.revealSky(this.world);
     applyDiff(this.world, this.fog, this.save.world);
@@ -1104,6 +1106,28 @@ export class Game {
     return this.save.stats;
   }
 
+  /** The Reboot Phase has been started (it stays on). */
+  get rebooted(): boolean {
+    return this.save.reboot;
+  }
+
+  /** Reboot effects apply to your own worlds, not to shared codes, so records compare. */
+  get rebootOn(): boolean {
+    return this.save.reboot && this.save.worldSeed === null;
+  }
+
+  get canReboot(): boolean {
+    return canReboot(this.save.bosses, this.save.reboot);
+  }
+
+  /** Start the Reboot Phase from the pad. One-way; false when not unlocked, away from base or already on. */
+  startReboot(): boolean {
+    if (!this.canReboot || !this.isAtBase()) return false;
+    this.save.reboot = true;
+    if (this.rebootOn) seedEcho(this.world);
+    return true;
+  }
+
   get runs(): number {
     return this.save.runs;
   }
@@ -1364,6 +1388,7 @@ export class Game {
     // A new world gets the current (larger) size, whatever size the last one was.
     this.save.worldSize = { w: WORLD_W, h: WORLD_H };
     this.world = generateWorld(this.diveSeed(), WORLD_W, WORLD_H);
+    if (this.rebootOn) seedEcho(this.world);
     this.save.world = null;
     // A new world: the deployed vehicle waits beside the new pad.
     const vid = this.save.gear.equip.vehicle;
@@ -1517,7 +1542,7 @@ export class Game {
     this.save.stats.deaths += 1;
     const report: DiveReport = { ...this.dive, depth: Math.max(this.dive.depth, this.runDeepest), lost, best: Math.floor(this.runDeepest) > this.save.stats.deepest };
     this.save.stats.deepest = Math.max(this.save.stats.deepest, Math.floor(this.runDeepest));
-    report.next = unlockBar(this.diveStash, this.stash, this.upgrades, this.stats.raids);
+    report.next = unlockBar(this.diveStash, this.stash, this.upgrades, this.stats.raids, this.rebooted);
     this.emit({ t: 'death', lost, medic, report });
     this.newWorld();
   }
@@ -2606,7 +2631,7 @@ export class Game {
       dmg = Math.max(1, Math.round(dmg * TENDER.leak));
       this.emit({ t: 'wardclank', x: e.x, y: e.y - ENEMIES[e.kind].h / 2 });
     }
-    e.hp -= dmg;
+    e.hp -= this.rebootOn ? dmg / REBOOT.toughness : dmg;
     if (e.hp <= 0 && c === 'blast') e.smashed = true;
     e.iframes = ENEMY_HIT_IFRAMES;
     if (!ENEMIES[e.kind].rooted) {
@@ -3228,6 +3253,7 @@ export class Game {
         const plain = ENEMIES[e.kind].loot ?? [[ENEMIES[e.kind].drop ?? 'iron_scrap', 1] as const];
         const loot = e.elite ? eliteLoot(plain, e.elite) : plain;
         loot.forEach(([item, n], i) => addDrop(this.drops, makeDrop(item, n, e.x, e.y - 0.4, (hash2(e.id, 3 + i, 77) - 0.5) * 4, -6)));
+        if (this.rebootOn && !ENEMIES[e.kind].brood && !ENEMIES[e.kind].passive && hash2(e.id, 7, 113) < REBOOT.dropChance) addDrop(this.drops, makeDrop('echo', 1, e.x, e.y - 0.6, -1, -7));
         // Eclipse kills sometimes drop a crystal too.
         if (!ENEMIES[e.kind].brood && hash2(e.id, 5, 91) < weatherEnemy(this.weather).bonus) addDrop(this.drops, makeDrop('crystal', 1, e.x, e.y - 0.6, 1, -7));
       }
@@ -4500,7 +4526,7 @@ export class Game {
 
   /** Cheapest affordable upgrade hint for UI badges. */
   affordableUpgrades(): string[] {
-    return UPGRADES.filter((u) => {
+    return upgradesFor(this.rebooted).filter((u) => {
       const lv = this.upgrades[u.id] ?? 0;
       return lv < u.maxLevel && this.save.stats.raids >= (u.needRaids?.(lv) ?? 0) && canAfford(this.stash, u.cost(lv));
     }).map((u) => u.id);

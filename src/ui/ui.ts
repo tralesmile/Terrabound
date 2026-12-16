@@ -46,7 +46,7 @@ import { parseSeen, serializeSeen } from './seengear';
 import { loadSeenRaw, saveSeenRaw } from '../platform/storage';
 import { CODEX, LORE, RECALL_TIME } from '../sim/explore';
 import { ITEM_IDS, ITEMS, PLACEABLE, visiblePlaceables, BAR_SLOT_KEYS, invCount, invTotal, type Inventory, type ItemId } from '../sim/tiles';
-import { UPGRADES, upgradeById, type Levels } from '../sim/upgrades';
+import { upgradeById, upgradesFor, type Levels } from '../sim/upgrades';
 import { RECIPES } from '../sim/recipes';
 import { ACT_INFO, COND_INFO, RULE_MAX, ROLE_INFO } from '../sim/drones';
 import { BUFFS, BUFF_IDS, BUFF_TIME, MEAL_BUFF } from '../sim/farming';
@@ -84,6 +84,7 @@ export type UiAction =
   | { k: 'resetkeys' }
   | { k: 'buy'; id: string }
   | { k: 'craft'; id: string }
+  | { k: 'reboot' }
   | { k: 'pin'; id: string }
   | { k: 'quest'; npc: QuestNpc }
   | { k: 'trade'; id: string }
@@ -223,9 +224,9 @@ export function shortText(have: Inventory, cost: Inventory): string {
 }
 
 /** The closest upgrade you cannot afford yet, e.g. "Next: Drill bit, 2 iron to go" (null when none is pending). Pure. */
-export function nextUpgradeHint(stash: Inventory, levels: Levels, raids: number): string | null {
+export function nextUpgradeHint(stash: Inventory, levels: Levels, raids: number, rebooted = false): string | null {
   let best: { name: string; miss: number; text: string } | null = null;
-  for (const up of UPGRADES) {
+  for (const up of upgradesFor(rebooted)) {
     const lv = levels[up.id] ?? 0;
     if (lv >= up.maxLevel || raids < (up.needRaids?.(lv) ?? 0)) continue;
     const cost = up.cost(lv);
@@ -285,6 +286,8 @@ export class UI {
   worldBtnLabel = '';
   /** Seconds left to confirm DAILY (second tap starts the Daily Dive). */
   dailyArmed = 0;
+  /** Seconds left to confirm the Reboot Phase (second tap starts it; it cannot be undone). */
+  rebootArmed = 0;
   readonly mapView = new MapView();
   /** Where the map was last drawn (drag-to-pan hit area). */
   mapRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -305,6 +308,8 @@ export class UI {
   uiScale = 1;
   /** Workshop tab: upgrades or Fabricator recipes (keeps the panel on screen however many rows exist). */
   shopTab: ShopTab = 'upgrades';
+  /** Mirrors game.rebooted for the row count. */
+  private rebooted = false;
   /** Rows that fit on screen (set each frame by drawShop). */
   shopVisible = SHOP_VISIBLE;
   /** First visible row of the current shop tab. */
@@ -314,7 +319,7 @@ export class UI {
 
   /** Row count of the current shop tab. */
   shopRows(): number {
-    return this.shopTab === 'upgrades' ? UPGRADES.length : this.shopTab === 'gear' ? GEAR_IDS.length : this.shopTab === 'trade' ? this.tradeRows : this.shopTab === 'quests' ? QUEST_NPCS.length : RECIPES.length;
+    return this.shopTab === 'upgrades' ? upgradesFor(this.rebooted).length : this.shopTab === 'gear' ? GEAR_IDS.length : this.shopTab === 'trade' ? this.tradeRows : this.shopTab === 'quests' ? QUEST_NPCS.length : RECIPES.length;
   }
 
   scrollShop(d: number): void {
@@ -402,6 +407,7 @@ export class UI {
     this.areaTitle.tick(dt);
     this.newWorldArmed = Math.max(0, this.newWorldArmed - dt);
     this.dailyArmed = Math.max(0, this.dailyArmed - dt);
+    this.rebootArmed = Math.max(0, this.rebootArmed - dt);
     for (const t of this.toasts) {
       t.life -= dt;
       t.age += dt;
@@ -1901,7 +1907,7 @@ export class UI {
       hudLow += u * 1.1;
     }
     // At base: the nearest upgrade and what it still needs, so the next dive has a goal.
-    const nh = game.isAtBase() ? nextUpgradeHint(game.stash, game.upgrades, game.stats.raids) : null;
+    const nh = game.isAtBase() ? nextUpgradeHint(game.stash, game.upgrades, game.stats.raids, game.rebooted) : null;
     if (nh) {
       const fs = Math.round(u * 0.7);
       this.statusLines.push(hudLow + fs * 0.6);
@@ -2587,7 +2593,10 @@ export class UI {
     ctx.strokeStyle = '#36e0e8';
     ctx.lineWidth = 2;
     ctx.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
-    this.text(ctx, 'BASE WORKSHOP', px + u, py + u * 1.4, Math.round(u * 1.4), '#36e0e8', 'left', pw - u * 10);
+    this.rebooted = game.rebooted;
+    this.text(ctx, 'BASE WORKSHOP', px + u, py + u * 1.4, Math.round(u * 1.4), '#36e0e8', 'left', pw - u * (game.canReboot ? 18.4 : 10));
+    // The Reboot Phase offer sits beside raids once the Logic Warden has fallen; two taps, one-way.
+    if (game.canReboot) this.button(ctx, px + pw - u * 17, py + u * 0.35, u * 7.8, u * 1.9, this.rebootArmed > 0 ? 'FOR GOOD?' : 'REBOOT', { k: 'reboot' }, u * 0.75, { color: this.rebootArmed > 0 ? '#a33a2a' : '#6a2a7a', pulse: true });
     // Night raids are opt-out, right here where the base is built.
     this.button(ctx, px + pw - u * 8.6, py + u * 0.35, u * 7.8, u * 1.9, game.raidsOn ? 'RAIDS: ON' : 'RAIDS: OFF', { k: 'raids' }, u * 0.75, { color: game.raidsOn ? '#6a2a2a' : '#23262f' });
 
@@ -2633,7 +2642,7 @@ export class UI {
       this.button(ctx, ax + arrow + u * 0.2, ty, arrow, u * 1.9, 'v', { k: 'scroll', d: 1 }, u * 0.9, { enabled: this.shopScroll < total - vis });
     }
     let ry = py + u * 6.6;
-    for (const up of this.shopTab === 'upgrades' ? UPGRADES.slice(this.shopScroll, this.shopScroll + vis) : []) {
+    for (const up of this.shopTab === 'upgrades' ? upgradesFor(game.rebooted).slice(this.shopScroll, this.shopScroll + vis) : []) {
       const lv = game.upgrades[up.id] ?? 0;
       const maxed = lv >= up.maxLevel;
       const needR = maxed ? 0 : (up.needRaids?.(lv) ?? 0);

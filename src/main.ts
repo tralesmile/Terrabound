@@ -469,6 +469,17 @@ function boot(): void {
         saveNow();
         break;
       }
+      case 'reboot':
+        if (ui.rebootArmed <= 0) {
+          ui.rebootArmed = 6;
+          ui.toast('Reboot the planet? Tougher machines and a new ore, for good. Tap again.', '#ff9ae8', 3);
+        } else if (game.startReboot()) {
+          ui.rebootArmed = 0;
+          sfx.handle({ t: 'bossspawn', id: 'warden' });
+          ui.toast('REBOOT PHASE: echo ore has surfaced below. Wild machines hit harder to kill.', '#ff6ad5', 6);
+          saveNow();
+        }
+        break;
       case 'raids':
         game.setRaids(!game.raidsOn);
         ui.toast(game.raidsOn ? 'Night raids on: defend the base for rewards' : 'Night raids off', '#c9d0e4', 2);

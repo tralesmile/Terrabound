@@ -82,7 +82,8 @@ export type ItemId =
   | 'stew'
   | 'tart'
   | 'icefin'
-  | 'jump_pad';
+  | 'jump_pad'
+  | 'echo';
 export const ITEM_IDS: ItemId[] = [
   'rust',
   'metal',
@@ -104,6 +105,7 @@ export const ITEM_IDS: ItemId[] = [
   'pressure_plate',
   'zipline',
   'cleanser',
+  'echo',
   'hare_meat',
   'prime_meat',
   'lunker',
@@ -295,6 +297,8 @@ export const T = {
   HULL: 93,
   /** Gravity core: while it hums the wreck stays light; dig it and weight returns. */
   GRAVCORE: 94,
+  /** Echo ore (reboot.ts): only in a rebooted world. */
+  ECHO: 95,
 } as const;
 
 export interface TileDef {
@@ -420,6 +424,7 @@ export const TILES: TileDef[] = [
   { name: 'Cleanser', hardness: 0.4, solid: true, drop: 'cleanser', glow: true },
   { name: 'Station hull', hardness: 1.1, solid: true, drop: 'metal' },
   { name: 'Gravity core', hardness: 2, solid: true, drop: null, glow: true },
+  { name: 'Echo ore', hardness: 1.4, solid: true, drop: 'echo', glow: true },
 ];
 
 export interface ItemDef {
@@ -450,6 +455,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   gravel: { name: 'Gravel', color: '#9a9488', places: T.GRAVEL, kit: true },
   zipline: { name: 'Zipline anchor', color: '#5ae0d0', places: T.ZIP, kit: true },
   cleanser: { name: 'Cleanser', color: '#6affd8', places: T.CLEANSER, kit: true },
+  echo: { name: 'Echo shard', color: '#ff6ad5', places: null },
   pressure_plate: { name: 'Pressure plate', color: '#c9a23a', places: T.PLATE, kit: true },
   charge: { name: 'Blast charge', color: '#ff6a3a', places: T.CHARGE, kit: true },
   hut_kit: { name: 'Hut kit', color: '#c9a35a', places: null, kit: true },

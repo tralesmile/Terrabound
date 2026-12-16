@@ -3,7 +3,7 @@
  * move a visible bar. Pure.
  */
 import { ITEM_IDS, type Inventory } from './tiles';
-import { UPGRADES, type Levels } from './upgrades';
+import { upgradesFor, type Levels } from './upgrades';
 
 export interface UnlockBar {
   name: string;
@@ -22,10 +22,10 @@ const toward = (stash: Inventory, cost: Inventory): number =>
   ITEM_IDS.reduce((a, id) => a + Math.min(stash[id] ?? 0, cost[id] ?? 0), 0);
 
 /** The upgrade to show: the fullest bar among those this dive moved, else the fullest bar. */
-export function unlockBar(before: Inventory, after: Inventory, levels: Levels, raids: number): UnlockBar | null {
+export function unlockBar(before: Inventory, after: Inventory, levels: Levels, raids: number, rebooted = false): UnlockBar | null {
   let best: UnlockBar | null = null;
   const score = (b: UnlockBar): number => (b.gained > 0 ? 2 : 0) + b.have / b.need;
-  for (const up of UPGRADES) {
+  for (const up of upgradesFor(rebooted)) {
     const lv = levels[up.id] ?? 0;
     if (lv >= up.maxLevel || raids < (up.needRaids?.(lv) ?? 0)) continue;
     const cost = up.cost(lv);

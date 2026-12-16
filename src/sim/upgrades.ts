@@ -1,6 +1,6 @@
 import type { Inventory } from './tiles';
 
-export type UpgradeId = 'battery' | 'pick' | 'pack' | 'boots' | 'armor' | 'lamp' | 'fab' | 'turret';
+export type UpgradeId = 'battery' | 'pick' | 'pack' | 'boots' | 'armor' | 'lamp' | 'fab' | 'turret' | 'echo';
 
 export interface UpgradeDef {
   id: UpgradeId;
@@ -10,6 +10,8 @@ export interface UpgradeDef {
   cost(level: number): Inventory;
   /** Raids cleared needed to buy the next level (raid blueprints); default none. */
   needRaids?(level: number): number;
+  /** Only offered in a rebooted world (reboot.ts). */
+  reboot?: boolean;
 }
 
 const scale = (base: number, level: number) => Math.ceil(base * Math.pow(1.55, level));
@@ -74,7 +76,18 @@ export const UPGRADES: UpgradeDef[] = [
     // Raid blueprints: Mk II after 3 cleared raids, Mk III after 9 (raids.ts RAID_BLUEPRINTS).
     needRaids: (l) => (l === 0 ? 3 : 9),
   },
+  {
+    id: 'echo',
+    name: 'Echo core',
+    desc: '+45 battery, +10 health',
+    maxLevel: 3,
+    cost: (l) => ({ echo: scale(6, l), metal: scale(6, l) }),
+    reboot: true,
+  },
 ];
+
+/** The upgrades on offer: reboot-only ones appear after the reboot. */
+export const upgradesFor = (rebooted: boolean): UpgradeDef[] => UPGRADES.filter((u) => rebooted || !u.reboot);
 
 export type Levels = Partial<Record<UpgradeId, number>>;
 
@@ -93,11 +106,11 @@ export interface Derived {
 export function derive(l: Levels): Derived {
   const g = (id: UpgradeId) => l[id] ?? 0;
   return {
-    maxBattery: 240 + 60 * g('battery'),
+    maxBattery: 240 + 60 * g('battery') + 45 * g('echo'),
     digPower: 1 + 0.35 * g('pick'),
     packCap: 30 + 12 * g('pack'),
     speed: 7 + 0.5 * g('boots'),
-    maxHp: 100 + 20 * g('armor'),
+    maxHp: 100 + 20 * g('armor') + 10 * g('echo'),
     lampRadius: 6.5 + 1.5 * g('lamp'),
   };
 }

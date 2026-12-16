@@ -227,6 +227,8 @@ export interface Aim {
   ty: number;
 }
 
+const REBOOT_SKY = '#7a1f9a';
+
 export class Renderer {
   private atlas = buildAtlas();
   /** Buried details baked into chunks so far (tests read it). */
@@ -495,6 +497,8 @@ export class Renderer {
       this.day = dl;
       const base = this.skyAt(world);
       this.sky = [0, 1, 2, 3].map((k) => mixHex(base[k], NIGHT_SKY[k], 1 - dl)) as [string, string, string, string];
+      // A rebooted planet keeps a violet sky (the skyline takes its colour from it too).
+      if (game.rebootOn) this.sky = this.sky.map((c) => mixHex(c, REBOOT_SKY, 0.45)) as [string, string, string, string];
       g.addColorStop(0, this.sky[0]);
       g.addColorStop(0.55, this.sky[1]);
       g.addColorStop(1, this.sky[2]);
@@ -4206,6 +4210,7 @@ export class Renderer {
           else if (tt === T.AIR && this.fallCells.has(yy * world.w + xx)) sources.push({ x: xx, y: yy, level: 24 });
           else if (tt === T.CRYSTAL && !world.isSolid(xx, yy - 1) || tt === T.CRYSTAL && !world.isSolid(xx, yy + 1)) sources.push({ x: xx, y: yy, level: 18 });
           else if (tt === T.PLANT && yy > world.surface[xx] + 1) sources.push({ x: xx, y: yy, level: 14 });
+          else if (tt === T.ECHO && !world.isSolid(xx, yy - 1)) sources.push({ x: xx, y: yy, level: 16 });
           else if (tt === T.GRAVCORE) sources.push({ x: xx, y: yy, level: 26 });
           else if (tt === T.BLOOM_HEART) sources.push({ x: xx, y: yy, level: 24 });
           else if (tt === T.BLOOM && !world.isSolid(xx, yy - 1)) sources.push({ x: xx, y: yy, level: 12 });

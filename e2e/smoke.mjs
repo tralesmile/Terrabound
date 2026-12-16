@@ -7329,6 +7329,66 @@ try {
   }
   check('no console or page errors on mobile', merrors.length === 0, merrors.join(' | '));
   await mctx.close();
+  // Reboot Phase: offered once the Logic Warden has fallen, two taps, violet sky and echo ore.
+  for (const [vw, vh, shot] of [[1100, 700, '31-reboot'], [390, 760, '31b-reboot-mobile']]) {
+    const rctx = await browser.newContext({ viewport: { width: vw, height: vh } });
+    const rp = await rctx.newPage();
+    const rerrors = [];
+    rp.on('pageerror', (e) => rerrors.push(e.message));
+    await rp.goto(base);
+    await rp.waitForFunction(() => window.__terrabound);
+    const offered = await rp.evaluate(async () => {
+      const { game, ui } = window.__terrabound;
+      const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      ui.screen = 'play';
+      ui.shopOpen = true;
+      await frame();
+      const before = ui.rects.some((r) => r.a.k === 'reboot');
+      game.save.bosses.push('warden');
+      await frame();
+      const b = ui.rects.find((r) => r.a.k === 'reboot');
+      return { before, btn: b ? { x: b.x + b.w / 2, y: b.y + b.h / 2 } : null };
+    });
+    let after = null;
+    if (offered.btn) {
+      await rp.mouse.click(offered.btn.x, offered.btn.y);
+      await rp.waitForTimeout(150);
+      const armed = await rp.evaluate(() => ({ on: window.__terrabound.game.rebooted, armed: window.__terrabound.ui.rebootArmed > 0 }));
+      await rp.screenshot({ path: path.join(out, `${shot}-confirm.png`) });
+      await rp.mouse.click(offered.btn.x, offered.btn.y);
+      await rp.waitForTimeout(150);
+      after = await rp.evaluate((a) => {
+        const { game } = window.__terrabound;
+        return { first: a, on: game.rebooted, echo: game.world.tiles.reduce((n, t) => n + (t === 95 ? 1 : 0), 0) };
+      }, armed);
+      await rp.evaluate(async () => {
+        const { game, ui } = window.__terrabound;
+        ui.shopOpen = false;
+        // Stand in a lit pocket beside a clump of echo, so the ore is judged as it looks in play.
+        const w = game.world;
+        const i = w.tiles.indexOf(95, (w.padY + 40) * w.w);
+        const x = i % w.w;
+        const y = Math.floor(i / w.w);
+        for (let dy = -3; dy <= 1; dy++) for (let dx = -5; dx <= -1; dx++) w.set(x + dx, y + dy, 0);
+        for (let dx = -5; dx <= -1; dx++) w.set(x + dx, y + 2, 1);
+        w.set(x - 4, y + 1, 6);
+        game.enemies = [];
+        Object.assign(game.body, { x: x - 2.5, y: y + 2 - 0.001, vx: 0, vy: 0 });
+        await new Promise((r) => setTimeout(r, 900));
+      });
+      await rp.screenshot({ path: path.join(out, `${shot}-ore.png`) });
+      await rp.evaluate(async () => {
+        const { game } = window.__terrabound;
+        Object.assign(game.body, { x: game.world.padX + 0.5, y: game.world.padY - 0.001, vx: 0, vy: 0 });
+        game.enemies = [];
+        await new Promise((r) => setTimeout(r, 900));
+      });
+      await rp.screenshot({ path: path.join(out, `${shot}-sky.png`) });
+    }
+    check(`the workshop offers a two-tap reboot only after the Logic Warden (${vw}px)`, !offered.before && !!after && after.first.armed && !after.first.on && after.on && after.echo > 200, JSON.stringify({ offered, after }));
+    check(`no page errors around the reboot (${vw}px)`, rerrors.length === 0, rerrors.join(' | '));
+    await rctx.close();
+  }
   const gctx = await browser.newContext({ viewport: { width: 1100, height: 1040 } });
   const gpage = await gctx.newPage();
   const gerrors = [];
