@@ -592,3 +592,5 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - 2026-12-15 (run 150): `npm ci && npm run check` in one foreground call was killed at the 10-minute tool limit (unit tests ~7 min, then build and e2e). Guard: run check and ship in the background with output to a log file ending in `EXIT n`, and do not edit `src` while the gate runs.
 
 - 2026-12-15 (run 152): a new placeable tile is invisible underground unless it has a light source in `renderer.ts` (`TileDef.glow` does not light it); check a screenshot of it in the dark. Do not edit tests while a baseline `npm run check` is still running: it picks up half-made edits and reads as a red baseline.
+
+- 2026-12-16: a new `StructureKind` also touches the codex count and uniqueness tests (`explore.test.ts`), the 70-character note limit (`codex.test.ts`) and the cone overlap test (`cinder.test.ts`). Before the ~10 minute ship, run `npx vitest run tests/explore tests/codex tests/cinder` (about 20 s) after adding one.

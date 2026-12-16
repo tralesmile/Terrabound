@@ -1622,4 +1622,6 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 
 **Next:** Orbital Wreck music mood and native foe; running-water sound while a hall drains; dune-vault find.
 
+**Numbers:** 1611 unit tests, JS 259 KB gzip; shipped at 95d6585.
+
 **Known issues:** unit tests take about 7 minutes, ship runs in the background.
