@@ -33,7 +33,7 @@ import { ICON, drawIcon } from '../render/icons';
 import { TRADER_W, drawPlayer, drawRows, robotRows, type RobotKind } from '../render/sprites';
 import { ROBOT_LOOK, playerGear } from '../render/renderer';
 import { FOOD, bestHeal, healCount } from '../sim/fishing';
-import { ACC_SLOTS, GEAR, GEAR_IDS, GEAR_SLOTS, type GearId } from '../sim/gear';
+import { ACC_SLOTS, GEAR, GEAR_IDS, GEAR_SLOTS, gearFor, type GearId } from '../sim/gear';
 import { DOLL_SLOTS, dollLayout, type DollRect } from './dollslots';
 import { BOSSES, GATE_BOSSES, bossForBeacon } from '../sim/bosses';
 import { PHASE_NOTCH, barColors, bossBarSlot, newChip, stepChip, type BossSlot, type ChipState } from './bossbar';
@@ -310,6 +310,8 @@ export class UI {
   shopTab: ShopTab = 'upgrades';
   /** Mirrors game.rebooted for the row count. */
   private rebooted = false;
+  /** Gear rows the workshop lists (mirrors gearFor). */
+  private gearRows = 0;
   /** Rows that fit on screen (set each frame by drawShop). */
   shopVisible = SHOP_VISIBLE;
   /** First visible row of the current shop tab. */
@@ -319,7 +321,7 @@ export class UI {
 
   /** Row count of the current shop tab. */
   shopRows(): number {
-    return this.shopTab === 'upgrades' ? upgradesFor(this.rebooted).length : this.shopTab === 'gear' ? GEAR_IDS.length : this.shopTab === 'trade' ? this.tradeRows : this.shopTab === 'quests' ? QUEST_NPCS.length : RECIPES.length;
+    return this.shopTab === 'upgrades' ? upgradesFor(this.rebooted).length : this.shopTab === 'gear' ? this.gearRows : this.shopTab === 'trade' ? this.tradeRows : this.shopTab === 'quests' ? QUEST_NPCS.length : RECIPES.length;
   }
 
   scrollShop(d: number): void {
@@ -2594,6 +2596,8 @@ export class UI {
     ctx.lineWidth = 2;
     ctx.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
     this.rebooted = game.rebooted;
+    const gearList = gearFor(game.rebooted, (id) => game.ownsGear(id));
+    this.gearRows = gearList.length;
     this.text(ctx, 'BASE WORKSHOP', px + u, py + u * 1.4, Math.round(u * 1.4), '#36e0e8', 'left', pw - u * (game.canReboot ? 18.4 : 10));
     // The Reboot Phase offer sits beside raids once the Logic Warden has fallen; two taps, one-way.
     if (game.canReboot) this.button(ctx, px + pw - u * 17, py + u * 0.35, u * 7.8, u * 1.9, this.rebootArmed > 0 ? 'FOR GOOD?' : 'REBOOT', { k: 'reboot' }, u * 0.75, { color: this.rebootArmed > 0 ? '#a33a2a' : '#6a2a7a', pulse: true });
@@ -2690,7 +2694,7 @@ export class UI {
       ry += questH;
     }
     if (this.shopTab === 'quests' && vis >= QUEST_NPCS.length) this.text(ctx, 'TRACK pins a quest to your HUD. No timers: hand it in whenever you like.', px + pw / 2, ry + u, Math.round(u * 0.72), '#8a90a2', 'center', pw - u * 2);
-    for (const id of this.shopTab === 'gear' ? GEAR_IDS.slice(this.shopScroll, this.shopScroll + vis) : []) {
+    for (const id of this.shopTab === 'gear' ? gearList.slice(this.shopScroll, this.shopScroll + vis) : []) {
       const gd = GEAR[id];
       const owned = game.ownsGear(id);
       const worn = game.isWorn(id);

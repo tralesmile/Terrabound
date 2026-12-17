@@ -1649,3 +1649,9 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Reboot slice 3 (echo gear piece, reboot music); running-water sound while a hall drains; dune-vault find.
 
 **Known issues:** the "Tap again" confirm toast lingers a moment after rebooting; on 390 px long upgrade cost lines run under the BUY button (older).
+
+## 2026-12-17 Scheduled run 157
+
+**Done:** Reboot Phase slice 3, which closes the item. Echo edge (`gear.ts`, workshop GEAR tab only once rebooted, 12 echo + 14 metal + 6 circuit): 30 damage, and each swing strikes again 0.22 s later for half from where it was made, drawn as a violet ghost slash. Reboot music: melody notes answer themselves over a thin high drone (not in boss fights). Melee swings were silent; added a whoosh. 3 new unit tests (`tests/echoedge.test.ts`), new e2e check with screenshots 31-reboot-edge at 1100 and 390 px. No save change. No review or research (lean budget; not Monday).
+
+**Next:** running-water sound while a hall drains; dune-vault find (P12-H); weapon classes (first one: thrown).

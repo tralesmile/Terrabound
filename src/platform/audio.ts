@@ -115,7 +115,7 @@ export class Sfx {
       this.nextBarAt = 0;
       return;
     }
-    const key = `${m.biome}|${m.layer}|${m.night}|${m.boss}|${m.bossId ?? ''}|${m.fungal ? 1 : 0}|${m.dunes ? 1 : 0}|${m.drowned ? 1 : 0}|${m.bloom ? 1 : 0}|${m.orbital ? 1 : 0}`;
+    const key = `${m.biome}|${m.layer}|${m.night}|${m.boss}|${m.bossId ?? ''}|${m.fungal ? 1 : 0}|${m.dunes ? 1 : 0}|${m.drowned ? 1 : 0}|${m.bloom ? 1 : 0}|${m.orbital ? 1 : 0}|${m.echo ? 1 : 0}`;
     if (key !== this.moodKey) {
       // Mood change: start fresh on the next bar boundary.
       this.moodKey = key;
@@ -247,6 +247,12 @@ export class Sfx {
       case 'echorise':
         // A hollow chime that falls, then hangs.
         if (this.ok('echorise', 250)) [880, 590].forEach((f, i) => this.tone(f, 0.3, 'sine', 0.06, f * 0.7, i * 0.12));
+        break;
+      case 'swing':
+        if (this.ok('swing', 90)) this.tone(520, 0.07, 'triangle', 0.035, 190);
+        break;
+      case 'echoswing':
+        if (this.ok('echoswing', 90)) this.tone(900, 0.14, 'sine', 0.05, 300);
         break;
       case 'echograb':
         if (this.ok('echograb', 150)) [700, 1050, 1400].forEach((f, i) => this.tone(f, 0.09, 'triangle', 0.07, f, i * 0.05));

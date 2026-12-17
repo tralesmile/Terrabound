@@ -7411,6 +7411,31 @@ try {
       await rp.waitForTimeout(900);
       Object.assign(ghost, await rp.evaluate(() => ({ left: window.__terrabound.game.ghosts.length, echo: window.__terrabound.game.carried.echo ?? 0, back: window.__terrabound.game.enemies.filter((e) => e.echoed).length })));
     }
+    // Echo edge: built from echo in the workshop list, and its swing leaves a second, violet strike.
+    let edge = null;
+    if (after?.on) {
+      edge = await rp.evaluate(async () => {
+        const { game, renderer } = window.__terrabound;
+        const listed = !game.canCraftGear('echo_edge') && !game.ownsGear('echo_edge');
+        game.save.gear.owned.push('echo_edge');
+        game.equipGear('echo_edge');
+        game.tool = 'blade';
+        game.facing = 1;
+        game.enemies = [];
+        game.blade();
+        const until = performance.now() + 3000;
+        while (!renderer.echoSwingShown && performance.now() < until) await new Promise((r) => requestAnimationFrame(r));
+        const shown = renderer.echoSwingShown;
+        game.hitStop = 0;
+        game.echoSwingT = 0.12;
+        return { listed, shown };
+      });
+      await rp.evaluate(() => { window.__terrabound.game.hitStop = 5; });
+      await rp.waitForTimeout(150);
+      await rp.screenshot({ path: path.join(out, `${shot}-edge.png`) });
+      await rp.evaluate(() => { window.__terrabound.game.hitStop = 0; });
+    }
+    check(`the Echo edge swing strikes again as a violet ghost (${vw}px)`, !!edge && edge.listed && edge.shown, JSON.stringify(edge));
     check(`an echo afterimage is drawn and walking into it pays a shard (${vw}px)`, !!ghost && ghost.drawn === 1 && ghost.left === 0 && ghost.echo >= 1 && ghost.back === 0, JSON.stringify(ghost));
     check(`the workshop offers a two-tap reboot only after the Logic Warden (${vw}px)`, !offered.before && !!after && after.first.armed && !after.first.on && after.on && after.echo > 200, JSON.stringify({ offered, after }));
     check(`no page errors around the reboot (${vw}px)`, rerrors.length === 0, rerrors.join(' | '));

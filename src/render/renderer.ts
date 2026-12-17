@@ -19,7 +19,7 @@ import { NPC_INFO, type Mood, type Npc } from '../sim/npcs';
 import { roomEdges } from '../sim/rooms';
 import { furnitureArt, screenLines } from './furniture';
 import { wideSide } from '../sim/wide';
-import { REACH } from '../sim/game';
+import { REACH, SWING_TIME } from '../sim/game';
 import { onLadder, stepEase } from '../sim/physics';
 import { ENEMIES, hopWindup, slamWindup } from '../sim/enemies';
 import { drawDisguise, lidLift } from './mimicart';
@@ -340,6 +340,8 @@ export class Renderer {
   ambientShown = 0;
   /** e2e: the style of the last melee swing trail drawn (weapon colour + rarity glow). */
   swingShown: SwingStyle | null = null;
+  /** e2e: an Echo edge ghost slash was drawn this frame. */
+  echoSwingShown = false;
   /** e2e: the swept angles of the last swing smear drawn. */
   swingSweepShown: SwingSweep | null = null;
   /** e2e: the colour of the full-set aura drawn this frame (null when no set is complete). */
@@ -767,44 +769,22 @@ export class Renderer {
       for (const p of clumpPieces(fb.x, time)) ctx.drawImage(this.atlas, col + p.sx, fb.tile * TS + p.sy, p.w, p.h, x + p.dx * u, y + p.dy * u, p.w * u, p.h * u);
     }
     this.fallsShown = game.fallWarns.length + game.fallBodies.length;
+    this.echoSwingShown = false;
     if (game.swing > 0) {
       // Swing trail in the weapon's own colours; a rare or epic prefix adds a rarity glow and sparkles.
-      const k = 1 - game.swing / 0.18;
       const wid = game.equipped('melee');
       const wg = wid ? GEAR[wid] : null;
       const rar = rarityOf(wid ? game.prefixOf(wid) : undefined);
       const st = swingStyle(wg?.color ?? '#78ffff', wg?.accent ?? '#e8ffff', rar, RARITY[rar].color);
       this.swingShown = st;
-      // A filled crescent smear: thick at the blade, tapering back along the swept path to where the
-      // swing began, so it reads as one slash from the shoulder rather than a dash in front of the suit.
-      const sw = swingSweep(k, game.facing);
-      this.swingSweepShown = sw;
-      const R = 1.7 * ts;
-      const cy = py - 12 * scale;
-      const fade = Math.min(1, (1 - k) * 2.5);
-      ctx.save();
-      for (const l of st.layers) {
-        ctx.globalAlpha = l.alpha * fade;
-        ctx.fillStyle = l.color;
-        const pts = crescent(px, cy, sw, R * l.r, scale * l.width * 2.2);
-        ctx.beginPath();
-        ctx.moveTo(pts[0], pts[1]);
-        for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-        ctx.closePath();
-        ctx.fill();
-      }
-      if (st.sparkles > 0) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = RARITY[rar].color;
-        for (let i = 0; i < st.sparkles; i++) {
-          const a = sw.tail + ((sw.head - sw.tail) * (i + 0.5)) / st.sparkles;
-          const tw = 0.5 + 0.5 * Math.sin(time * 40 + i * 2.1);
-          ctx.globalAlpha = fade * tw;
-          const sz = scale * (1 + tw);
-          ctx.fillRect(px + Math.cos(a) * R * 1.08 - sz / 2, cy + Math.sin(a) * R * 1.08 - sz / 2, sz, sz);
-        }
-      }
-      ctx.restore();
+      this.swingSweepShown = this.drawSwing(ctx, st, rar, 1 - game.swing / SWING_TIME, game.facing, px, py - 12 * scale, scale, ts, time, 1);
+    }
+    if (game.echoSwingT > 0) {
+      // The Echo edge's second strike: a violet ghost of the slash, left where the first one was made.
+      const at = game.echoSwingAt;
+      const st = swingStyle('#b06bff', '#ff6ad5', 'common', '#ffffff');
+      this.drawSwing(ctx, st, 'common', 1 - game.echoSwingT / SWING_TIME, at.dir, this.sx(at.x, shakeX), this.sy(at.y, shakeY) - 12 * scale, scale, ts * 1.12, time, 0.75);
+      this.echoSwingShown = true;
     }
     // Boss: big procedural body, attack telegraph and its bolts.
     if (game.boss) this.drawBoss(ctx, game, shakeX, shakeY, time);
@@ -3678,6 +3658,39 @@ export class Renderer {
   padCells = 0;
   /** Logic Warden grid beams (or telegraph guides) drawn last frame (e2e probe). */
   gridBeams = 0;
+
+  /** One crescent slash around (cx, cy); k runs 0 to 1 over the swing. */
+  private drawSwing(ctx: CanvasRenderingContext2D, st: SwingStyle, rar: ReturnType<typeof rarityOf>, k: number, facing: number, cx: number, cy: number, scale: number, ts: number, time: number, alpha: number): SwingSweep {
+    // A filled crescent smear: thick at the blade, tapering back along the swept path to where the
+    // swing began, so it reads as one slash from the shoulder rather than a dash in front of the suit.
+    const sw = swingSweep(k, facing);
+    const R = 1.7 * ts;
+    const fade = Math.min(1, (1 - k) * 2.5) * alpha;
+    ctx.save();
+    for (const l of st.layers) {
+      ctx.globalAlpha = l.alpha * fade;
+      ctx.fillStyle = l.color;
+      const pts = crescent(cx, cy, sw, R * l.r, scale * l.width * 2.2);
+      ctx.beginPath();
+      ctx.moveTo(pts[0], pts[1]);
+      for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (st.sparkles > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = RARITY[rar].color;
+      for (let i = 0; i < st.sparkles; i++) {
+        const a = sw.tail + ((sw.head - sw.tail) * (i + 0.5)) / st.sparkles;
+        const tw = 0.5 + 0.5 * Math.sin(time * 40 + i * 2.1);
+        ctx.globalAlpha = fade * tw;
+        const sz = scale * (1 + tw);
+        ctx.fillRect(cx + Math.cos(a) * R * 1.08 - sz / 2, cy + Math.sin(a) * R * 1.08 - sz / 2, sz, sz);
+      }
+    }
+    ctx.restore();
+    return sw;
+  }
 
   private drawBoss(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
     const bs = game.boss;

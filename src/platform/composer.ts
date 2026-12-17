@@ -19,6 +19,8 @@ export interface Mood {
   orbital?: boolean;
   /** In a drowned hall (Flooded Ruins): slow and submerged, with sonar pings that echo away. */
   drowned?: boolean;
+  /** In a rebooted world (Reboot Phase): every melody note answers itself, over a high violet drone. */
+  echo?: boolean;
 }
 
 export type Voice = 'pad' | 'bass' | 'lead' | 'drum';
@@ -82,6 +84,25 @@ export function tempo(m: Mood): number {
 
 /** Notes of one bar. Chord changes every bar on a 4-bar loop; the lead varies with the bar number. */
 export function composeBar(m: Mood, bar: number): Note[] {
+  const notes = composeMood(m, bar);
+  return m.echo && !m.boss ? withEcho(m, bar, notes) : notes;
+}
+
+/** Reboot colour over any mood: each lead note repeats quieter later in the bar, plus a thin drone. */
+function withEcho(m: Mood, bar: number, notes: Note[]): Note[] {
+  const out = [...notes];
+  for (const n of notes) {
+    const beat = n.beat + ECHO_BEATS;
+    if (n.voice === 'lead' && beat < BEATS_PER_BAR) out.push({ ...n, beat, vol: n.vol * 0.45 });
+  }
+  const pad = notes.find((n) => n.voice === 'pad');
+  if (pad && bar % 2 === 0) out.push({ beat: 0, len: BEATS_PER_BAR, freq: pad.freq * 4.02, voice: 'pad', vol: m.night ? 0.006 : 0.009 });
+  return out;
+}
+
+export const ECHO_BEATS = 0.75;
+
+function composeMood(m: Mood, bar: number): Note[] {
   if (m.fungal && !m.boss) return composeFungal(m, bar);
   if (m.dunes && !m.boss) return composeDunes(m, bar);
   if (m.drowned && !m.boss) return composeDrowned(m, bar);

@@ -322,6 +322,7 @@ export type GameEvent =
   | { t: 'goal'; id: string; next: number }
   | { t: 'record'; beat: RecordBeat; value: number; code: string }
   | { t: 'swing'; dir: number }
+  | { t: 'echoswing'; dir: number }
   | { t: 'enemyhit'; x: number; y: number; dmg: number; cls?: HitClass; open?: boolean }
   | { t: 'enemykill'; x: number; y: number; kind: EnemyKind }
   | { t: 'surface'; x: number; y: number }
@@ -429,6 +430,10 @@ const WILD_BY_BIOME: Partial<Record<number, EnemyKind>> = { [B.JUNGLE]: 'hog', [
 /** The ash wave rolls low: any block this high above the floor stops it. */
 const WAVE_EYE = 0.4;
 
+/** How long a swing trail shows, and how long after a swing the Echo edge strikes again (seconds). */
+export const SWING_TIME = 0.18;
+export const ECHO_DELAY = 0.22;
+
 export class Game {
   world: World;
   body: Body = { x: 0, y: 0, vx: 0, vy: 0, onGround: true };
@@ -446,6 +451,11 @@ export class Game {
   buffs: Buffs = {};
   /** Remaining swing animation time (render only). */
   swing = 0;
+  /** Echo edge: the pending second strike, fixed where the first swing was made. */
+  echoSwing: { t: number; x: number; y: number; dir: number; dmg: number; reach: number } | null = null;
+  /** The echo strike's trail: time left and where it was struck from. */
+  echoSwingT = 0;
+  echoSwingAt = { x: 0, y: 0, dir: 1 };
   private rng = mulberry32(1);
   private nextEnemyId = 1;
   private spawnCd = 3;
@@ -814,7 +824,7 @@ export class Game {
   }
 
   canCraftGear(id: GearId): boolean {
-    return !GEAR[id].bossOnly && !GEAR[id].garage && !this.ownsGear(id) && this.isAtBase() && canAfford(this.stash, GEAR[id].cost);
+    return (!GEAR[id].reboot || this.rebooted) && !GEAR[id].bossOnly && !GEAR[id].garage && !this.ownsGear(id) && this.isAtBase() && canAfford(this.stash, GEAR[id].cost);
   }
 
   /** Build gear at the workshop from stashed materials; it is equipped right away. */
@@ -1392,6 +1402,8 @@ export class Game {
     this.merchantWas = null;
     this.iframes = 0;
     this.swing = 0;
+    this.echoSwing = null;
+    this.echoSwingT = 0;
     this.bladeCd = 0;
     this.spawnCd = 3;
     this.rng = mulberry32(this.diveSeed() ^ 0x5eed);
@@ -2456,24 +2468,43 @@ export class Game {
     if (this.bladeCd > 0) return;
     const g = this.gear;
     this.bladeCd = g.meleeCd;
-    this.swing = 0.18;
+    this.swing = SWING_TIME;
     const b = this.body;
     this.emit({ t: 'swing', dir: this.facing });
+    this.strike(b.x, b.y, this.facing, g.meleeDmg, g.meleeRange, g.leech);
+    if (g.echoStrike > 0) this.echoSwing = { t: ECHO_DELAY, x: b.x, y: b.y, dir: this.facing, dmg: Math.round(g.meleeDmg * g.echoStrike), reach: g.meleeRange };
+  }
+
+  /** One melee arc from (x, y): every enemy and the boss in reach takes the hit. */
+  private strike(x: number, y: number, dir: number, dmg: number, reach: number, leech: number): void {
     for (const e of this.enemies) {
-      const dx = (e.x - b.x) * this.facing;
-      if (dx < -0.4 || dx > g.meleeRange || Math.abs(e.y - b.y) > 1.8) continue;
-      if (e.iframes <= 0 && e.hp > 0 && g.leech > 0) this.leechHeal(g.leech);
-      this.damageEnemy(e, g.meleeDmg, this.facing);
+      const dx = (e.x - x) * dir;
+      if (dx < -0.4 || dx > reach || Math.abs(e.y - y) > 1.8) continue;
+      if (e.iframes <= 0 && e.hp > 0 && leech > 0) this.leechHeal(leech);
+      this.damageEnemy(e, dmg, dir);
     }
     const bs = this.boss;
     if (bs) {
       const bd = BOSSES[bs.id];
-      const dx = (bs.x - b.x) * this.facing;
-      if (dx > -bd.halfW && dx < g.meleeRange + bd.halfW && b.y > bs.y - bd.h - 1 && b.y - BODY_H < bs.y + 0.5) {
-        if (g.leech > 0) this.leechHeal(g.leech);
-        this.damageBoss(g.meleeDmg);
+      const dx = (bs.x - x) * dir;
+      if (dx > -bd.halfW && dx < reach + bd.halfW && y > bs.y - bd.h - 1 && y - BODY_H < bs.y + 0.5) {
+        if (leech > 0) this.leechHeal(leech);
+        this.damageBoss(dmg);
       }
     }
+  }
+
+  /** The echo strike lands a moment after its swing; it never heals and never echoes again. */
+  private stepEchoSwing(dt: number): void {
+    const es = this.echoSwing;
+    if (!es) return;
+    es.t -= dt;
+    if (es.t > 0) return;
+    this.echoSwing = null;
+    this.echoSwingT = SWING_TIME;
+    this.echoSwingAt = { x: es.x, y: es.y, dir: es.dir };
+    this.emit({ t: 'echoswing', dir: es.dir });
+    this.strike(es.x, es.y, es.dir, es.dmg, es.reach, 0);
   }
 
   /** Leech chip: a melee hit heals a little (never past max HP). */
@@ -3154,6 +3185,8 @@ export class Game {
   private stepEnemies(dt: number): void {
     this.bladeCd = Math.max(0, this.bladeCd - dt);
     this.swing = Math.max(0, this.swing - dt);
+    this.echoSwingT = Math.max(0, this.echoSwingT - dt);
+    this.stepEchoSwing(dt);
     this.iframes = Math.max(0, this.iframes - dt);
     const b = this.body;
     const atBase = this.isAtBase();

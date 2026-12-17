@@ -74,7 +74,7 @@ export function bossBonus(seed: number, trinket: GearId, salt: number, first: bo
 }
 
 /** Weapons that can turn up in world chests: every craftable melee/ranged weapon (not starters or boss trophies). */
-export const CHEST_WEAPONS: GearId[] = GEAR_IDS.filter((id) => (GEAR[id].slot === 'melee' || GEAR[id].slot === 'ranged') && !GEAR[id].bossOnly && Object.keys(GEAR[id].cost).length > 0);
+export const CHEST_WEAPONS: GearId[] = GEAR_IDS.filter((id) => (GEAR[id].slot === 'melee' || GEAR[id].slot === 'ranged') && !GEAR[id].bossOnly && !GEAR[id].reboot && Object.keys(GEAR[id].cost).length > 0);
 
 /** Chance that a world chest holds a weapon (when it holds no accessory): 6% near the surface, rising to 20% deep. */
 export function weaponChance(depth: number): number {

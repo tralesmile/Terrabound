@@ -41,6 +41,8 @@ export interface GearStats {
   pierce: boolean;
   bounces: number;
   leech: number;
+  /** Echo edge: the swing strikes again a moment later for this share of its damage (0 = no echo). */
+  echoStrike: number;
 }
 
 export interface GearDef {
@@ -52,6 +54,8 @@ export interface GearDef {
   mod: Partial<GearStats>;
   /** Only won from a boss (never crafted). */
   bossOnly?: boolean;
+  /** Only offered in a rebooted world (reboot.ts). */
+  reboot?: boolean;
   /** Built in a garage, not in the workshop. */
   garage?: boolean;
   /** Hand-tuned colours for the character (helmet, suit, boots, back item, vehicle body). */
@@ -91,6 +95,7 @@ export type GearId =
   | 'logic_repeater'
   | 'ai_crown'
   | 'plasma_saber'
+  | 'echo_edge'
   | 'core_plate'
   | 'circuit_visor'
   | 'trace_boots'
@@ -142,6 +147,7 @@ export const GEAR: Record<GearId, GearDef> = {
   frost_core: { name: 'Frost core armor', slot: 'body', desc: 'Titan trophy: 35% armor, +40 health', cost: {}, mod: { armor: 0.35, maxHp: 40 }, bossOnly: true, color: '#e6f6ff', accent: '#36e0e8' },
   ai_crown: { name: 'Crown of the Hollow', slot: 'head', desc: 'Final trophy: 20% armor, +4 light, +50% dig speed', cost: {}, mod: { armor: 0.2, light: 4, digMul: 1.5 }, bossOnly: true, color: '#ff5aff', accent: '#ffffff' },
   plasma_saber: { name: 'Plasma saber', slot: 'melee', desc: 'Deep-layer blade: 40 damage, 3 tile reach', cost: { plasma: 8, circuit: 6, metal: 10 }, mod: { meleeDmg: 40, meleeRange: 3, meleeCd: 0.3 }, color: '#ff5a8a', accent: '#ffd0e0' },
+  echo_edge: { name: 'Echo edge', slot: 'melee', desc: 'Reboot blade: 30 damage, each swing strikes again for half', cost: { echo: 12, metal: 14, circuit: 6 }, mod: { meleeDmg: 30, meleeRange: 2.6, meleeCd: 0.34, echoStrike: 0.5 }, reboot: true, color: '#ff6ad5', accent: '#e2c4ff' },
   circuit_visor: { name: 'Circuit visor', slot: 'head', desc: 'Circuit-layer helm: 10% armor, +3 light, +20% dig speed', cost: { circuit: 8, copper_wire: 6, crystal: 4 }, mod: { armor: 0.1, light: 3, digMul: 1.2 }, color: '#1f4a3a', accent: '#5aff9a' },
   trace_boots: { name: 'Trace boots', slot: 'feet', desc: 'Circuit-layer boots: 10% armor, +15 health', cost: { circuit: 6, copper_wire: 6, metal: 6 }, mod: { armor: 0.1, maxHp: 15 }, color: '#1f4a3a', accent: '#5aff9a' },
   core_plate: { name: 'Core plate', slot: 'body', desc: 'Deep-layer armor: 40% armor, +50 health', cost: { core_shard: 8, plasma: 6, metal: 20 }, mod: { armor: 0.4, maxHp: 50 }, color: '#5a2a7a', accent: '#ff5aff' },
@@ -169,6 +175,8 @@ export const GEAR: Record<GearId, GearDef> = {
 };
 
 export const GEAR_IDS = Object.keys(GEAR) as GearId[];
+/** Gear the workshop lists: reboot gear stays hidden until the world is rebooted (or already owned). */
+export const gearFor = (rebooted: boolean, owned: (id: GearId) => boolean): GearId[] => GEAR_IDS.filter((id) => rebooted || !GEAR[id].reboot || owned(id));
 /** Owned from the start. */
 export const STARTER_GEAR: GearId[] = ['energy_blade', 'pulse_pistol'];
 
@@ -195,6 +203,7 @@ export const BASE_STATS: GearStats = {
   pierce: false,
   bounces: 0,
   leech: 0,
+  echoStrike: 0,
 };
 
 /** Combine the equipped gear and worn accessories into one stat block. */
@@ -226,6 +235,7 @@ export function gearStats(equip: Loadout, acc: readonly GearId[] = []): GearStat
     if (m.ranged) s.ranged = m.ranged;
     if (m.rangedDmg !== undefined) s.rangedDmg = m.rangedDmg;
     if (m.rangedCd !== undefined) s.rangedCd = m.rangedCd;
+    if (m.echoStrike !== undefined) s.echoStrike = m.echoStrike;
   }
   // Armor set bonuses (sets.ts): 2- and 3-piece tiers stack on top of the pieces' own stats.
   for (const m of setMods(equip)) {

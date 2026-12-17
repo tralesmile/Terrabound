@@ -596,3 +596,7 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - 2026-12-16: a new `StructureKind` also touches the codex count and uniqueness tests (`explore.test.ts`), the 70-character note limit (`codex.test.ts`) and the cone overlap test (`cinder.test.ts`). Before the ~10 minute ship, run `npx vitest run tests/explore tests/codex tests/cinder` (about 20 s) after adding one.
 
 - 2026-12-16 (run 154): started the baseline gate in the background and then edited `src` under it, against the run 152 lesson, so it had to be stopped. Start editing only after the baseline has finished, or do not start one and let `npm run ship` be the gate when `main` was shipped green by the previous run.
+
+## 2026-12-17 run 157
+- A test imported `FIXED_DT` from the wrong module, got `undefined`, and `game.step` silently did nothing. Guard: import step constants from `sim/game`, and run `npm run typecheck` before debugging a test that "does nothing".
+- Editing while the baseline gate ran in the background made the baseline meaningless (it tested half-edited files). Finish the baseline first, or skip it when main was just shipped and run the gate once via `ship`.
