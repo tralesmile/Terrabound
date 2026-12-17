@@ -53,3 +53,8 @@ export function outroCard(id: BossId, first: boolean, beaten: readonly string[])
   const radio = HOLLOW_RADIO[Math.min(HOLLOW_RADIO.length, Math.max(1, down)) - 1];
   return { title: 'SUBSYSTEM RECOVERED', lines: [restored, `HOLLOW: "${radio}"`] };
 }
+
+/** The card for restarting the old core (reboot.ts). The world remembers, and so does the Hollow. */
+export function rebootCard(): StoryCard {
+  return { title: 'SYSTEM REBOOT', lines: ['The old core turns over. The sky comes back violet.', 'HOLLOW: "You started me again. Nothing will stay broken."'] };
+}

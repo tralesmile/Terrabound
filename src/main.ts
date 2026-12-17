@@ -54,7 +54,7 @@ import { isNight } from './sim/daynight';
 import { WEATHER } from './sim/weather';
 import { shareCard } from './ui/share';
 import { BOSSES, GATE_BOSSES, SLAM_RADIUS } from './sim/bosses';
-import { introCard, outroCard } from './sim/story';
+import { introCard, outroCard, rebootCard } from './sim/story';
 import { hailCard } from './sim/hail';
 import { ROLE_INFO, nextAct, nextCond } from './sim/drones';
 import { UI, entryNpc, tradeEntries, type UiAction } from './ui/ui';
@@ -476,6 +476,7 @@ function boot(): void {
         } else if (game.startReboot()) {
           ui.rebootArmed = 0;
           sfx.handle({ t: 'bossspawn', id: 'warden' });
+          ui.showStory(rebootCard(), '#ff6ad5');
           ui.toast('REBOOT PHASE: echo ore has surfaced below. Wild machines hit harder to kill.', '#ff6ad5', 6);
           saveNow();
         }
@@ -587,6 +588,7 @@ function boot(): void {
   let wasDrowned = false;
   let wasBloom = false;
   let wasOrbital = false;
+  let echoTaught = false;
   /** The music mood last sent to the synth (exposed to e2e). */
   let musicMood: Mood | null = null;
   // Splash on entering/leaving a pool and air bubbles from the helmet while under (cosmetic only).
@@ -810,6 +812,20 @@ function boot(): void {
         ui.showStory(introCard(e.id, BOSSES[e.id].name), BOSSES[e.id].accent);
         fx.addShake(0.8);
         ui.invOpen = false;
+        break;
+      case 'echorise':
+        fx.burst(e.x, e.y, '#ff9ae8', 6, 3);
+        if (!echoTaught) {
+          echoTaught = true;
+          ui.toast('An echo lingers. Touch it before the machine rebuilds.', '#ff9ae8', 3.5);
+        }
+        break;
+      case 'echograb':
+        fx.burst(e.x, e.y, '#ff6ad5', 12, 6);
+        break;
+      case 'echorebuild':
+        fx.burst(e.x, e.y, '#c86bff', 14, 5);
+        fx.addShake(0.2);
         break;
       case 'hail':
         // A boss or recovery card already on screen is not talked over.

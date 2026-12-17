@@ -32,6 +32,8 @@ import { wardShare } from '../sim/tender';
 import { drawSnareMark, drawVine } from './snarefx';
 import { drawSandWake, drawWormBody, wormTilt } from './wormfx';
 import { drawEelAim, drawEelBody, drawEelGlow } from './eelfx';
+import { drawEchoGhost } from './echofx';
+import { GHOST } from '../sim/echoghost';
 import { drawCleanseRing, drawHeartBeat, drawHuskFeed, heartBeat } from './bloomfx';
 import { BLOOM, CLEANSE, cleansersNear, heartOf } from '../sim/bloom';
 import { drawCoreHum, drawMotes, drawThrust } from './orbitalfx';
@@ -282,6 +284,8 @@ export class Renderer {
   wakesShown = 0;
   /** Sluice eel dart lines drawn last frame (e2e). */
   aimsShown = 0;
+  /** Echo afterimages drawn last frame (e2e). */
+  echoesShown = 0;
   /** Bloom hearts beating on screen last frame (e2e). */
   bloomBeats = 0;
   /** Live orbital wrecks drawn adrift last frame (e2e). */
@@ -3890,6 +3894,11 @@ export class Renderer {
     this.howlsShown = 0;
     this.husksFed = 0;
     this.fieldsShown = 0;
+    this.echoesShown = 0;
+    for (const g of game.ghosts) {
+      drawEchoGhost(ctx, this.sx(g.x, shakeX), this.sy(g.y - 0.5, shakeY), ts, g.t / GHOST.life, this.reduceFlash ? 0 : time);
+      this.echoesShown++;
+    }
     for (const e of game.enemies) {
       const d = ENEMIES[e.kind];
       const x = this.sx(e.x, shakeX);

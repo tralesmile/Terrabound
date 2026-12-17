@@ -106,6 +106,7 @@ import { BASE_HALF, BASE_KEEP, BASE_ROWS, captureBase, captureWalls, isBuilt, st
 import { heatDigMul, heatDrainMul, stepHeat } from './drillheat';
 import { planHut, stampHut } from './prefab';
 import { REBOOT, canReboot, seedEcho } from './reboot';
+import { type EchoGhost, GHOST, leavesGhost, stepGhosts } from './echoghost';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
 import { duneArea } from './dunes';
 import { drownedArea, inHall } from './drowned';
@@ -197,6 +198,10 @@ export type GameEvent =
   | { t: 'eelcoil'; x: number; y: number }
   /** A rivet drifter lines up its shove: it goes in `DRIFTER.windup` seconds. */
   | { t: 'drifterrev'; x: number; y: number }
+  /** Reboot Phase afterimages (echoghost.ts): one appears, is broken for echo, or rebuilds. */
+  | { t: 'echorise'; x: number; y: number }
+  | { t: 'echograb'; x: number; y: number }
+  | { t: 'echorebuild'; x: number; y: number }
   /** Hollow bloom took new rock (bloom.ts). */
   | { t: 'bloomgrow'; x: number; y: number }
   /** A Cleanser at (cx, cy) turned the growth at (x, y) back to rock. */
@@ -1106,6 +1111,30 @@ export class Game {
     return this.save.stats;
   }
 
+  /** Echo afterimages waiting to be broken or to rebuild (this dive only, never saved). */
+  ghosts: EchoGhost[] = [];
+
+  private stepEchoes(dt: number): void {
+    if (this.ghosts.length === 0) return;
+    const { left, grabbed, rebuilt } = stepGhosts(this.world, this.ghosts, this.body.x, this.body.y - BODY_H / 2, dt);
+    this.ghosts = left;
+    for (const g of grabbed) {
+      addDrop(this.drops, makeDrop('echo', 1, g.x, g.y - 0.6, 0, -6));
+      this.emit({ t: 'echograb', x: g.x, y: g.y - 0.5 });
+    }
+    for (const g of rebuilt) {
+      if (this.enemies.length >= MAX_ENEMIES + 3) continue;
+      const e = makeEnemy(this.nextEnemyId++, g.kind, g.x, g.y, this.rng() * 6.28);
+      e.hp *= LAYERS[layerAt(e.y - this.world.padY)].enemyHp * weatherEnemy(this.weather).hp;
+      e.maxHp = e.hp;
+      e.echoed = true;
+      // The same grace as a fresh hit, so a rebuild on top of the player is never a free bite.
+      e.iframes = 0.8;
+      this.enemies.push(e);
+      this.emit({ t: 'echorebuild', x: g.x, y: g.y - 0.5 });
+    }
+  }
+
   /** The Reboot Phase has been started (it stays on). */
   get rebooted(): boolean {
     return this.save.reboot;
@@ -1323,6 +1352,7 @@ export class Game {
     this.recallT = 0;
     this.shots = [];
     this.drops = [];
+    this.ghosts = [];
     this.boss = null;
     this.bossBolts = [];
     this.bossWarn = null;
@@ -1354,6 +1384,7 @@ export class Game {
     this.battery = d.maxBattery;
     this.mining = null;
     this.enemies = [];
+    this.ghosts = [];
     this.raid = null;
     // A new world rebuilds the base from the save: robots re-home silently.
     this.npcs = [];
@@ -3254,6 +3285,10 @@ export class Game {
         const loot = e.elite ? eliteLoot(plain, e.elite) : plain;
         loot.forEach(([item, n], i) => addDrop(this.drops, makeDrop(item, n, e.x, e.y - 0.4, (hash2(e.id, 3 + i, 77) - 0.5) * 4, -6)));
         if (this.rebootOn && !ENEMIES[e.kind].brood && !ENEMIES[e.kind].passive && hash2(e.id, 7, 113) < REBOOT.dropChance) addDrop(this.drops, makeDrop('echo', 1, e.x, e.y - 0.6, -1, -7));
+        if (this.rebootOn && !this.boss && this.ghosts.length < GHOST.max && leavesGhost(e)) {
+          this.ghosts.push({ id: e.id, kind: e.kind, x: e.x, y: e.y, t: GHOST.life });
+          this.emit({ t: 'echorise', x: e.x, y: e.y - 0.5 });
+        }
         // Eclipse kills sometimes drop a crystal too.
         if (!ENEMIES[e.kind].brood && hash2(e.id, 5, 91) < weatherEnemy(this.weather).bonus) addDrop(this.drops, makeDrop('crystal', 1, e.x, e.y - 0.6, 1, -7));
       }
@@ -3267,8 +3302,10 @@ export class Game {
     if (atBase) {
       // The pad is safe: wild enemies vanish, raiders keep coming for the base.
       this.enemies = this.enemies.filter((e) => e.raid);
+      this.ghosts = [];
       return;
     }
+    this.stepEchoes(dt);
     this.squadRest = Math.max(0, this.squadRest - dt);
     this.spawnCd -= dt;
     if (this.spawnCd <= 0) {

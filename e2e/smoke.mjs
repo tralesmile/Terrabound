@@ -7385,6 +7385,33 @@ try {
       });
       await rp.screenshot({ path: path.join(out, `${shot}-sky.png`) });
     }
+    // Afterimages: a fallen machine lingers in a lit room below; walking into it pays an echo shard.
+    let ghost = null;
+    if (after?.on) {
+      ghost = await rp.evaluate(async () => {
+        const { game, renderer, ui } = window.__terrabound;
+        const w = game.world;
+        const y = w.padY + 20;
+        const x = w.padX;
+        for (let dy = -4; dy <= 0; dy++) for (let dx = -8; dx <= 8; dx++) w.set(x + dx, y + dy, 0);
+        for (let dx = -8; dx <= 8; dx++) w.set(x + dx, y + 1, 1);
+        w.set(x - 3, y, 7);
+        w.set(x + 6, y, 7);
+        ui.storyCard = null;
+        game.enemies = [];
+        Object.assign(game.body, { x: x + 0.5, y: y + 1 - 0.001, vx: 0, vy: 0 });
+        game.ghosts = [{ id: 900, kind: 'crawler', x: x + 3.5, y: y + 1 - 0.001, t: 3 }];
+        await new Promise((r) => setTimeout(r, 400));
+        return { drawn: renderer.echoesShown, x: x + 3.5 };
+      });
+      await rp.screenshot({ path: path.join(out, `${shot}-echo.png`) });
+      await rp.keyboard.down('d');
+      await rp.waitForFunction(() => window.__terrabound.game.ghosts.length === 0, null, { timeout: 8000 }).catch(() => {});
+      await rp.keyboard.up('d');
+      await rp.waitForTimeout(900);
+      Object.assign(ghost, await rp.evaluate(() => ({ left: window.__terrabound.game.ghosts.length, echo: window.__terrabound.game.carried.echo ?? 0, back: window.__terrabound.game.enemies.filter((e) => e.echoed).length })));
+    }
+    check(`an echo afterimage is drawn and walking into it pays a shard (${vw}px)`, !!ghost && ghost.drawn === 1 && ghost.left === 0 && ghost.echo >= 1 && ghost.back === 0, JSON.stringify(ghost));
     check(`the workshop offers a two-tap reboot only after the Logic Warden (${vw}px)`, !offered.before && !!after && after.first.armed && !after.first.on && after.on && after.echo > 200, JSON.stringify({ offered, after }));
     check(`no page errors around the reboot (${vw}px)`, rerrors.length === 0, rerrors.join(' | '));
     await rctx.close();

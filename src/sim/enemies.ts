@@ -187,6 +187,8 @@ export interface Enemy {
   age: number;
   /** Phase offset for the flyer hover. */
   phase: number;
+  /** Rebuilt from an echo afterimage (echoghost.ts): it leaves no second one. */
+  echoed?: boolean;
   /** Hunting pair (squad.ts): both partners share this number. */
   squad?: number;
   /** The pair has been named on the HUD. */

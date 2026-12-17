@@ -244,6 +244,17 @@ export class Sfx {
         // Two thrusters spooling: a rising whine above the hum.
         if (this.ok('drifterrev', 300)) [180, 270].forEach((f, i) => this.tone(f, 0.45, 'sawtooth', 0.04, f * 2.4, i * 0.05));
         break;
+      case 'echorise':
+        // A hollow chime that falls, then hangs.
+        if (this.ok('echorise', 250)) [880, 590].forEach((f, i) => this.tone(f, 0.3, 'sine', 0.06, f * 0.7, i * 0.12));
+        break;
+      case 'echograb':
+        if (this.ok('echograb', 150)) [700, 1050, 1400].forEach((f, i) => this.tone(f, 0.09, 'triangle', 0.07, f, i * 0.05));
+        break;
+      case 'echorebuild':
+        // Scrap snapping back together, rising.
+        if (this.ok('echorebuild', 250)) [110, 165, 247].forEach((f, i) => this.tone(f, 0.18, 'sawtooth', 0.07, f * 1.8, i * 0.07));
+        break;
       case 'bloomgrow':
         // A wet little knot tightening.
         if (this.ok('bloomgrow', 900)) this.tone(130, 0.12, 'sawtooth', 0.04, 70);

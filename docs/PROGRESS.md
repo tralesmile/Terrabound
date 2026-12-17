@@ -1641,3 +1641,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Reboot slice 2 (native foe or event, story beat); running-water sound while a hall drains; dune-vault find.
 
 **Known issues:** on a 390 px screen long upgrade cost lines run under the BUY button (older than this run); unit tests take about 7 minutes, ship runs in the background.
+
+## 2026-12-17 Scheduled run 156
+
+**Done:** Reboot Phase slice 2. Echo afterimages (`sim/echoghost.ts`, `render/echofx.ts`): in a rebooted world about a quarter of plain wild kills leave a glowing afterimage for 4.5 s. Touch it for an echo shard, or the machine rebuilds itself once (with a short grace, no second afterimage). Three sounds, one-time hint, ring shows the time left. SYSTEM REBOOT story card on restarting the core. 6 new unit tests, 2 new e2e checks (real D-key walk, desktop and 390 px), screenshots reviewed. No save change (afterimages are not saved). No review or research (lean budget; not Monday).
+
+**Next:** Reboot slice 3 (echo gear piece, reboot music); running-water sound while a hall drains; dune-vault find.
+
+**Known issues:** the "Tap again" confirm toast lingers a moment after rebooting; on 390 px long upgrade cost lines run under the BUY button (older).
