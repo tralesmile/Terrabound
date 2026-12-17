@@ -600,3 +600,4 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 ## 2026-12-17 run 157
 - A test imported `FIXED_DT` from the wrong module, got `undefined`, and `game.step` silently did nothing. Guard: import step constants from `sim/game`, and run `npm run typecheck` before debugging a test that "does nothing".
 - Editing while the baseline gate ran in the background made the baseline meaningless (it tested half-edited files). Finish the baseline first, or skip it when main was just shipped and run the gate once via `ship`.
+- (run 158) The full gate is longer than the 10-minute tool limit: start `npm run ship` (and the baseline check) with `nohup ... &` and poll the log. A new `GameEvent` name can collide with an existing one (`catch` is fishing's); run `tsc` right after adding one. Bolts fly at chest height and skim low foes: give a new projectile its own hit size and test it on a crawler.

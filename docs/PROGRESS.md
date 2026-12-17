@@ -1657,3 +1657,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** running-water sound while a hall drains; dune-vault find (P12-H); weapon classes (first one: thrown).
 
 **Numbers:** 1633 unit tests, JS 263 KB gzip; shipped at 2f035fc.
+
+## 2026-12-17 Scheduled run 158
+
+**Done:** first thrown weapon, the Saw glaive (`sim/glaive.ts`, workshop GEAR: 10 scrap, 6 metal, 2 crystal). Flies about 7 tiles, saws back to the hand, 14 damage each pass, clangs home early off walls or a magnet field, one in the air at a time, no battery per throw. Spinning-saw art, icon, throw and catch sounds; the hand is empty while it flies. 4 new unit tests, new e2e check (real mouse click) with screenshots 32 at 1100 and 390 px. No save change. No review or research (lean budget; not Monday).
+
+**Next:** next weapon class (mines or shield/parry); running-water sound while a hall drains; dune-vault find (P12-H).
+
+**Numbers:** 1637 unit tests, JS 264 KB gzip.
