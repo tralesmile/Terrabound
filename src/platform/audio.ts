@@ -757,6 +757,12 @@ export class Sfx {
       case 'spikehit':
         if (this.ok('spike', 150)) this.noise(0.04, 0.12);
         break;
+      case 'throw':
+        if (this.ok('throw', 120)) [0, 1, 2].forEach((i) => this.tone(380 + i * 60, 0.07, 'sawtooth', 0.035, 620 + i * 60, i * 0.09));
+        break;
+      case 'glaivecatch':
+        if (this.ok('glaivecatch', 120)) this.tone(1300, 0.06, 'triangle', 0.06, 700);
+        break;
       case 'shoot':
         if (this.ok('shoot', 80)) this.tone(900, 0.09, 'square', 0.07, 300);
         break;

@@ -1365,7 +1365,39 @@ export class Renderer {
   private heldPose(game: Game, time: number): { held: string; heldRim?: { color: string; alpha: number } } {
     const h = heldArt(game.tool, game.equipped('melee'), game.equipped('ranged'), (id) => game.prefixOf(id), time);
     this.heldShown = h;
+    // A thrown glaive has left the hand until it is caught.
+    if (game.tool === 'pistol' && game.shots.some((s) => s.glaive)) return { held: '' };
     return { held: h.icon, heldRim: h.rim ? { color: h.rim, alpha: h.rimAlpha } : undefined };
+  }
+
+  /** The thrown glaive: a spinning three-tooth saw with a faint motion ring. */
+  private drawGlaive(ctx: CanvasRenderingContext2D, x: number, y: number, time: number): void {
+    const s = this.scale;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = 0.25;
+    ctx.strokeStyle = '#ff9a3c';
+    ctx.lineWidth = s * 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.rotate(time * 22);
+    ctx.fillStyle = '#d6dde8';
+    ctx.strokeStyle = '#1c2233';
+    ctx.lineWidth = s;
+    ctx.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI * 2) / 3;
+      ctx.lineTo(Math.cos(a) * s * 6.5, Math.sin(a) * s * 6.5);
+      ctx.lineTo(Math.cos(a + 1) * s * 2.4, Math.sin(a + 1) * s * 2.4);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.fillStyle = '#ff9a3c';
+    ctx.fillRect(-s, -s, s * 2, s * 2);
+    ctx.restore();
   }
 
   /** Player bolts: additive glow, then the tracer itself (bombs are plain shells). */
@@ -1377,7 +1409,7 @@ export class Renderer {
     const rar = rarityOf(rid ? game.prefixOf(rid) : undefined);
     this.boltHaloShown = null;
     for (const sh of game.shots) {
-      if (sh.bomb) continue;
+      if (sh.bomb || sh.glaive) continue;
       const gx = this.sx(sh.x, shakeX);
       const gy = this.sy(sh.y, shakeY);
       const halo = boltHalo(boltColor(sh, game.gear.ranged), rar, RARITY[rar].color);
@@ -1394,6 +1426,10 @@ export class Renderer {
       const sxp = this.sx(sh.x, shakeX);
       const syp = this.sy(sh.y, shakeY);
       const len = Math.hypot(sh.vx, sh.vy) || 1;
+      if (sh.glaive) {
+        this.drawGlaive(ctx, sxp, syp, time);
+        continue;
+      }
       if (sh.bomb) {
         // A dark shell with a blinking fuse light.
         ctx.fillStyle = '#2b3a2a';

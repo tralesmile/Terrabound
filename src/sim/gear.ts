@@ -12,7 +12,7 @@ export const GEAR_SLOTS: GearSlot[] = ['melee', 'ranged', 'head', 'body', 'feet'
 /** Accessory sockets (trinkets on the belt, Terraria-style accessories). */
 export const ACC_SLOTS = 3;
 
-export type RangedKind = 'pulse' | 'rail' | 'scatter' | 'bomb';
+export type RangedKind = 'pulse' | 'rail' | 'scatter' | 'bomb' | 'glaive';
 
 export interface GearStats {
   /** Fraction of damage blocked (summed, capped at 0.6). */
@@ -71,6 +71,7 @@ export type GearId =
   | 'twin_blaster'
   | 'hunting_rifle'
   | 'pulse_pistol'
+  | 'saw_glaive'
   | 'rail_rifle'
   | 'scatter_gun'
   | 'bomb_launcher'
@@ -125,6 +126,7 @@ export const GEAR: Record<GearId, GearDef> = {
   twin_blaster: { name: 'Twin blaster', slot: 'ranged', desc: 'Rapid weak bolts, 5 damage', cost: { iron_scrap: 10, copper_wire: 6, crystal: 1 }, mod: { ranged: 'pulse', rangedDmg: 5, rangedCd: 0.18 }, color: '#ff7a5a', accent: '#ffd0a0' },
   hunting_rifle: { name: 'Hunting rifle', slot: 'ranged', desc: 'Slow piercing shot, 30 damage', cost: { metal: 8, iron_scrap: 8, copper_wire: 4 }, mod: { ranged: 'rail', rangedDmg: 30, rangedCd: 0.95 }, color: '#8a6a44', accent: '#e8d0a0' },
   pulse_pistol: { name: 'Pulse pistol', slot: 'ranged', desc: 'Basic bolt', cost: {}, mod: {}, color: '#ffd24a', accent: '#fff0a0' },
+  saw_glaive: { name: 'Saw glaive', slot: 'ranged', desc: 'Thrown: cuts out and back, 14 damage a pass, no battery', cost: { iron_scrap: 10, metal: 6, crystal: 2 }, mod: { ranged: 'glaive', rangedDmg: 14, rangedCd: 0.3 }, color: '#d6dde8', accent: '#ff9a3c' },
   rail_rifle: { name: 'Rail rifle', slot: 'ranged', desc: 'Fast bolt that pierces enemies, 16 damage', cost: { metal: 10, copper_wire: 6, crystal: 4 }, mod: { ranged: 'rail', rangedDmg: 16, rangedCd: 0.5 }, color: '#5aa6ff', accent: '#c8e8ff' },
   scatter_gun: { name: 'Scatter gun', slot: 'ranged', desc: 'Three bolts in a spread', cost: { iron_scrap: 12, copper_wire: 6 }, mod: { ranged: 'scatter', rangedDmg: 7, rangedCd: 0.55 }, color: '#ff9a3c', accent: '#ffd8a8' },
   bomb_launcher: { name: 'Bomb launcher', slot: 'ranged', desc: 'Lobbed bomb: blasts enemies and digs a crater', cost: { metal: 8, copper_wire: 8, crystal: 4 }, mod: { ranged: 'bomb', rangedDmg: 20, rangedCd: 0.9 }, color: '#7a8a5a', accent: '#ff5a5a' },

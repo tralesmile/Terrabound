@@ -78,6 +78,7 @@ import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, weatherSolar, weath
 import { MAX_PART, VEHICLES, bayAt, bayCharge, cargoLoad, cargoOf, defaultGarage, isVehicle, parkOffset, partCost, partsOf, vehicleStats, type PartId, type PartLevels, type VehicleId } from './garage';
 import { activeTierKeys, setStates, type SetId, type SetState } from './sets';
 import { ACC_SLOTS, GEAR, airJumpSources, gearStats, sanitizeGear, toggleAccessory, type GearId, type GearSlot, type GearStats, type Loadout } from './gear';
+import { GLAIVE, stepGlaive, turnGlaive, type GlaiveState } from './glaive';
 import { FOOD, bestHeal, type Fishing, catchFor, castTarget, biteDelay, BITE_WINDOW, CAST_RANGE, BAIT_BITE_MUL } from './fishing';
 import { daylight } from './daynight';
 import { awaySeconds, simulateOffline, OFFLINE_MIN, type OfflineResult } from './offline';
@@ -264,6 +265,8 @@ export type GameEvent =
   /** An accessory found in a chest (tile x, y); `worn` when it went straight into a free socket. */
   | { t: 'gearfound'; id: GearId; x: number; y: number; worn: boolean; boss?: boolean }
   /** A weapon found already rolled (chest: a new weapon; boss refight: the trophy comes back honed). */
+  | { t: 'throw'; x: number; y: number }
+  | { t: 'glaivecatch'; x: number; y: number }
   | { t: 'weaponfound'; id: GearId; prefix: PrefixId; x: number; y: number; boss: boolean }
   /** All accessory sockets are full: take one off first. */
   | { t: 'accfull'; id: GearId }
@@ -399,6 +402,8 @@ export interface Shot {
   /** Ricochet chip: wall bounces left. */
   bounces?: number;
   hit?: number[];
+  /** Thrown glaive (glaive.ts): flies out and back. */
+  glaive?: GlaiveState;
 }
 
 /** Grappling hook: anchored rope with a maximum length (pendulum constraint). */
@@ -2767,7 +2772,9 @@ export class Game {
       dy = 0;
       len = 1;
     }
-    if (!this.isAtBase()) this.battery = Math.max(0, this.battery - PISTOL_COST * (g.ranged === 'pulse' ? 1 : 1.5));
+    // A thrown glaive is muscle, not battery, but there is only one: wait for the catch.
+    if (g.ranged === 'glaive' && this.shots.some((s) => s.glaive)) return;
+    if (!this.isAtBase() && g.ranged !== 'glaive') this.battery = Math.max(0, this.battery - PISTOL_COST * (g.ranged === 'pulse' ? 1 : 1.5));
     this.pistolCd = g.rangedCd;
     const ux = dx / len;
     const uy = dy / len;
@@ -2780,6 +2787,10 @@ export class Game {
       }
     } else if (g.ranged === 'rail') {
       this.shots.push({ x: ox, y: oy, vx: ux * PISTOL_SPEED * 1.7, vy: uy * PISTOL_SPEED * 1.7, life: PISTOL_LIFE, dmg: g.rangedDmg, pierce: true, hit: [] });
+    } else if (g.ranged === 'glaive') {
+      this.shots.push({ x: ox, y: oy, vx: ux * GLAIVE.speed, vy: uy * GLAIVE.speed, life: GLAIVE.life, dmg: g.rangedDmg, pierce: true, hit: [], glaive: { t: 0, back: false } });
+      this.emit({ t: 'throw', x: ox, y: oy });
+      return;
     } else if (g.ranged === 'bomb') {
       this.shots.push({ x: ox, y: oy, vx: ux * 13, vy: uy * 13 - 4, life: 3, dmg: g.rangedDmg, bomb: true });
     } else this.shots.push({ x: ox, y: oy, vx: ux * PISTOL_SPEED, vy: uy * PISTOL_SPEED, life: PISTOL_LIFE, dmg: g.rangedDmg });
@@ -2813,6 +2824,16 @@ export class Game {
     const keep: Shot[] = [];
     for (const s of this.shots) {
       s.life -= dt;
+      if (s.glaive) {
+        const v = stepGlaive(s.glaive, s.x, s.y, s.vx, s.vy, this.body.x, this.body.y - BODY_H * 0.55, dt);
+        if (v.caught) {
+          this.emit({ t: 'glaivecatch', x: this.body.x, y: this.body.y - BODY_H * 0.55 });
+          continue;
+        }
+        if (v.turned) s.hit = [];
+        s.vx = v.vx;
+        s.vy = v.vy;
+      }
       const dist = Math.hypot(s.vx, s.vy) * dt;
       const n = Math.max(1, Math.ceil(dist / 0.2));
       let alive = s.life > 0;
@@ -2822,7 +2843,16 @@ export class Game {
         const py = s.y;
         s.x += (s.vx * dt) / n;
         s.y += (s.vy * dt) / n;
-        if (this.world.isSolid(Math.floor(s.x), Math.floor(s.y))) {
+        if (this.world.isSolid(Math.floor(s.x), Math.floor(s.y)) && !s.glaive?.back) {
+          if (s.glaive) {
+            // Clang off the wall and come home early; on the way back it slips past rock.
+            this.emit({ t: 'shothit', x: px, y: py });
+            s.x = px;
+            s.y = py;
+            turnGlaive(s.glaive);
+            s.hit = [];
+            break;
+          }
           if (!s.bomb && (s.bounces ?? 0) > 0) {
             // Ricochet: step back out of the wall and reflect off the face it hit.
             const v = bounce(s.vx, s.vy, px, py, s.x, s.y, (x, y) => this.world.isSolid(x, y));
@@ -2845,20 +2875,30 @@ export class Game {
         // A live magnet field bends the bolt into its core: nothing else along the way is touched.
         const magnet = s.bomb ? undefined : this.enemies.find((o) => fieldCatches(o, s.x, s.y));
         if (magnet) {
-          const dx = magnet.x - s.x;
-          const dy = magnet.y - LODE.core - s.y;
-          const d = Math.hypot(dx, dy);
-          if (d <= LODE.swallow) {
-            this.emit({ t: 'magcatch', x: s.x, y: s.y });
-            alive = false;
-            break;
+          if (s.glaive) {
+            // Too heavy to swallow: the field only knocks it home.
+            if (!s.glaive.back) {
+              this.emit({ t: 'magcatch', x: s.x, y: s.y });
+              turnGlaive(s.glaive);
+              s.hit = [];
+              break;
+            }
+          } else {
+            const dx = magnet.x - s.x;
+            const dy = magnet.y - LODE.core - s.y;
+            const d = Math.hypot(dx, dy);
+            if (d <= LODE.swallow) {
+              this.emit({ t: 'magcatch', x: s.x, y: s.y });
+              alive = false;
+              break;
+            }
+            const speed = Math.hypot(s.vx, s.vy);
+            s.vx = (dx / d) * speed;
+            s.vy = (dy / d) * speed;
+            continue;
           }
-          const speed = Math.hypot(s.vx, s.vy);
-          s.vx = (dx / d) * speed;
-          s.vy = (dy / d) * speed;
-          continue;
         }
-        if (this.boss && bossHits(this.boss, s.x, s.y, 0.1, 0.1)) {
+        if (this.boss && bossHits(this.boss, s.x, s.y, s.glaive ? GLAIVE.half : 0.1, s.glaive ? GLAIVE.half : 0.1)) {
           if (s.bomb) this.explode(s.x, s.y, s.dmg ?? 20, BOMB_RADIUS, true);
           else if (!s.pierce || !s.hit?.includes(-1)) {
             this.damageBoss(s.dmg ?? PISTOL_DMG, s.x, s.y);
@@ -2871,7 +2911,7 @@ export class Game {
           }
         }
         for (const e of this.enemies) {
-          if (e.hp > 0 && enemyOverlapsBox(e, s.x, s.y + 0.1, 0.1, 0.2)) {
+          if (e.hp > 0 && enemyOverlapsBox(e, s.x, s.y + (s.glaive ? GLAIVE.half : 0.1), s.glaive ? GLAIVE.half : 0.1, s.glaive ? GLAIVE.half * 2 : 0.2)) {
             if (s.bomb) {
               this.explode(s.x, s.y, s.dmg ?? 20, BOMB_RADIUS, true);
               alive = false;

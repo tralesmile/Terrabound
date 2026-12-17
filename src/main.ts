@@ -940,6 +940,9 @@ function boot(): void {
         fx.ring(e.x + game.facing * 0.55, e.y, 0.35, '#fff0a0', 0.08);
         fx.burst(e.x + game.facing * 0.55, e.y, '#fff0a0', 3, 3);
         break;
+      case 'glaivecatch':
+        fx.ring(e.x, e.y, 0.5, '#d6dde8', 0.12);
+        break;
       case 'shothit':
         fx.burst(e.x, e.y, '#ffe8a0', 3, 3);
         break;

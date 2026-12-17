@@ -7441,6 +7441,61 @@ try {
     check(`no page errors around the reboot (${vw}px)`, rerrors.length === 0, rerrors.join(' | '));
     await rctx.close();
   }
+  // Saw glaive: a real mouse click throws it, it is drawn spinning, and it comes back to the hand.
+  for (const [vw, vh, shot] of [[1100, 700, '32-glaive'], [390, 760, '32b-glaive-mobile']]) {
+    const tctx = await browser.newContext({ viewport: { width: vw, height: vh } });
+    const tp = await tctx.newPage();
+    const terrors = [];
+    tp.on('pageerror', (e) => terrors.push(e.message));
+    await tp.goto(base);
+    await tp.waitForFunction(() => window.__terrabound);
+    await tp.evaluate(async () => {
+      const { game, ui } = window.__terrabound;
+      const w = game.world;
+      const y = w.padY + 20;
+      const x = w.padX;
+      for (let dy = -4; dy <= 0; dy++) for (let dx = -8; dx <= 10; dx++) w.set(x + dx, y + dy, 0);
+      for (let dx = -8; dx <= 10; dx++) w.set(x + dx, y + 1, 1);
+      w.set(x - 3, y, 7);
+      w.set(x + 7, y, 7);
+      ui.screen = 'play';
+      ui.shopOpen = false;
+      ui.storyCard = null;
+      game.enemies = [];
+      Object.assign(game.body, { x: x + 0.5, y: y + 1 - 0.001, vx: 0, vy: 0 });
+      game.save.gear.owned.push('saw_glaive');
+      game.equipGear('saw_glaive');
+      game.tool = 'pistol';
+      await new Promise((r) => setTimeout(r, 700));
+    });
+    const at = await tileToCss(tp, ...(await tp.evaluate(() => { const b = window.__terrabound.game.body; return [Math.floor(b.x) + 4, Math.floor(b.y - 0.8)]; })));
+    await holdClick(tp, at.x, at.y);
+    const flew = await tp.evaluate(async () => {
+      const { game } = window.__terrabound;
+      const until = performance.now() + 2000;
+      let reach = 0;
+      while (performance.now() < until) {
+        const s = game.shots.find((o) => o.glaive);
+        if (s) reach = Math.max(reach, Math.abs(s.x - game.body.x));
+        if (s && reach > 2.5) break;
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      game.hitStop = 5;
+      return reach;
+    });
+    await tp.waitForTimeout(150);
+    await tp.screenshot({ path: path.join(out, `${shot}.png`) });
+    const home = await tp.evaluate(async () => {
+      const { game } = window.__terrabound;
+      game.hitStop = 0;
+      const until = performance.now() + 4000;
+      while (game.shots.some((o) => o.glaive) && performance.now() < until) await new Promise((r) => requestAnimationFrame(r));
+      return !game.shots.some((o) => o.glaive);
+    });
+    check(`the saw glaive flies out on a click and returns (${vw}px)`, flew > 2.5 && home, JSON.stringify({ flew, home }));
+    check(`no page errors around the saw glaive (${vw}px)`, terrors.length === 0, terrors.join(' | '));
+    await tctx.close();
+  }
   const gctx = await browser.newContext({ viewport: { width: 1100, height: 1040 } });
   const gpage = await gctx.newPage();
   const gerrors = [];
