@@ -1356,7 +1356,7 @@ const WEAPON_SHAPE: Record<string, string> = {
   plasma_axe: 'axe', arc_spear: 'spear', hunter_knife: 'knife', parry_blade: 'knife', junk_hammer: 'hammer', thorn_whip: 'whip',
   hunting_rifle: 'rifle', rail_rifle: 'rifle', prism_lance: 'rifle', twin_blaster: 'twin', logic_repeater: 'twin',
   scatter_gun: 'scatter', bomb_launcher: 'launcher', ember_cannon: 'launcher',
-  saw_glaive: 'glaive', mine_layer: 'launcher',
+  saw_glaive: 'glaive', mine_layer: 'launcher', turret_pod: 'launcher',
 };
 /** Distinct held-weapon silhouette names (for tests). */
 export const weaponShapeOf = (id: string): string | undefined => WEAPON_SHAPE[id];

@@ -1298,6 +1298,7 @@ export class Renderer {
     // Bolts are light sources: drawn over the darkness with an additive glow so they read in deep caves.
     this.drawBolts(ctx, game, shakeX, shakeY, time);
     this.drawMines(ctx, game, shakeX, shakeY, time);
+    this.drawPods(ctx, game, shakeX, shakeY, time);
     this.drawUnderwater(ctx, game);
     this.drawHurt(ctx, game, fx, time);
   }
@@ -1418,6 +1419,21 @@ export class Renderer {
         ctx.arc(x, y, scale * 8 * (1 + 0.05 * Math.sin(time * 6)), 0, Math.PI * 2);
         ctx.stroke();
       }
+    }
+  }
+
+  /** Planted turret pods: a stubby base with a swivel eye. */
+  private drawPods(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
+    const scale = this.scale;
+    for (const p of game.pods) {
+      const x = this.sx(p.x, shakeX);
+      const y = this.sy(p.y, shakeY);
+      ctx.fillStyle = '#34465a';
+      ctx.fillRect(x - scale * 3, y - scale * 2, scale * 6, scale * 2);
+      ctx.fillStyle = '#4a6a8a';
+      ctx.fillRect(x - scale * 1.5, y - scale * 5, scale * 3, scale * 3);
+      ctx.fillStyle = Math.floor(time * 8) % 2 ? '#6ee7ff' : '#c8f6ff';
+      ctx.fillRect(x - scale * 0.6, y - scale * 4, scale * 1.2, scale * 1.2);
     }
   }
 

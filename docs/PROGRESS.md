@@ -1681,3 +1681,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** turret drone (tech class); running-water sound; dune-vault find.
 
 **Known issues:** no e2e screenshot for mine layer or parry blade; mines reuse the launcher icon.
+
+## 2026-12-18 Scheduled run 161
+
+**Done:** Turret pod (workshop GEAR ranged: 8 scrap, 8 metal, 8 wire, 4 crystal): lobbed pod sticks where it lands, pings the nearest foe within 7 tiles every 0.9 s for 18 s at 0.6x damage, 2 out at once, no battery. `sim/turretpod.ts`, `game.pods`, drawn stub with blinking eye. 4 new unit tests (`tests/turretpod.test.ts`). No save change. No review or research (lean budget; not Monday).
+
+**Next:** summoner drone weapons; running-water sound; dune-vault find.
+
+**Known issues:** no e2e screenshot for mine layer, turret pod or parry blade; they reuse the launcher icon.

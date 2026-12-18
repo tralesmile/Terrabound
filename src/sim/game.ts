@@ -78,6 +78,7 @@ import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, weatherSolar, weath
 import { MAX_PART, VEHICLES, bayAt, bayCharge, cargoLoad, cargoOf, defaultGarage, isVehicle, parkOffset, partCost, partsOf, vehicleStats, type PartId, type PartLevels, type VehicleId } from './garage';
 import { activeTierKeys, setStates, type SetId, type SetState } from './sets';
 import { ACC_SLOTS, GEAR, airJumpSources, gearStats, sanitizeGear, toggleAccessory, type GearId, type GearSlot, type GearStats, type Loadout } from './gear';
+import { POD, plantPod, podTarget, type Pod } from './turretpod';
 import { MINE, mineTripped, plantMine, type Mine } from './mines';
 import { GLAIVE, stepGlaive, turnGlaive, type GlaiveState } from './glaive';
 import { FOOD, bestHeal, type Fishing, catchFor, castTarget, biteDelay, BITE_WINDOW, CAST_RANGE, BAIT_BITE_MUL } from './fishing';
@@ -404,6 +405,8 @@ export interface Shot {
   bomb?: boolean;
   /** Mines fall and stick where they land (mines.ts). */
   mine?: boolean;
+  /** Pods fall and stick where they land (turretpod.ts). */
+  pod?: boolean;
   /** Ricochet chip: wall bounces left. */
   bounces?: number;
   hit?: number[];
@@ -484,6 +487,8 @@ export class Game {
   shots: Shot[] = [];
   /** Planted proximity mines (mines.ts). */
   mines: Mine[] = [];
+  /** Planted turret pods (turretpod.ts). */
+  pods: Pod[] = [];
   fallers: Faller[] = [];
   hazards: HazardField = { emitters: [], gas: [] };
   /** True while the player stands in a gas pocket (render/HUD). */
@@ -1376,6 +1381,7 @@ export class Game {
     this.recallT = 0;
     this.shots = [];
     this.mines = [];
+    this.pods = [];
     this.drops = [];
     this.ghosts = [];
     this.boss = null;
@@ -2781,7 +2787,7 @@ export class Game {
     }
     const g = this.gear;
     // Lobbed bombs keep their arc; straight bolts lock onto a target near the finger or aim.
-    const locked = (g.ranged === 'bomb' || g.ranged === 'mine') ? null : this.assistShot(c, ox, oy, dx, dy);
+    const locked = (g.ranged === 'bomb' || g.ranged === 'mine' || g.ranged === 'turret') ? null : this.assistShot(c, ox, oy, dx, dy);
     if (locked) {
       dx = locked.x - ox;
       dy = locked.y - oy;
@@ -2796,7 +2802,7 @@ export class Game {
     }
     // A thrown glaive is muscle, not battery, but there is only one: wait for the catch.
     if (g.ranged === 'glaive' && this.shots.some((s) => s.glaive)) return;
-    if (!this.isAtBase() && g.ranged !== 'glaive' && g.ranged !== 'mine') this.battery = Math.max(0, this.battery - PISTOL_COST * (g.ranged === 'pulse' ? 1 : 1.5));
+    if (!this.isAtBase() && g.ranged !== 'glaive' && g.ranged !== 'mine' && g.ranged !== 'turret') this.battery = Math.max(0, this.battery - PISTOL_COST * (g.ranged === 'pulse' ? 1 : 1.5));
     this.pistolCd = g.rangedCd;
     const ux = dx / len;
     const uy = dy / len;
@@ -2817,6 +2823,8 @@ export class Game {
       this.shots.push({ x: ox, y: oy, vx: ux * 13, vy: uy * 13 - 4, life: 3, dmg: g.rangedDmg, bomb: true });
     } else if (g.ranged === 'mine') {
       this.shots.push({ x: ox, y: oy, vx: ux * 11, vy: uy * 11 - 3, life: 3, dmg: g.rangedDmg, mine: true });
+    } else if (g.ranged === 'turret') {
+      this.shots.push({ x: ox, y: oy, vx: ux * 11, vy: uy * 11 - 3, life: 3, dmg: g.rangedDmg, pod: true });
     } else this.shots.push({ x: ox, y: oy, vx: ux * PISTOL_SPEED, vy: uy * PISTOL_SPEED, life: PISTOL_LIFE, dmg: g.rangedDmg });
     // Mod chips change how bolts fly (bombs keep their own rules).
     for (const sh of this.shots.slice(first)) {
@@ -2861,7 +2869,7 @@ export class Game {
       const dist = Math.hypot(s.vx, s.vy) * dt;
       const n = Math.max(1, Math.ceil(dist / 0.2));
       let alive = s.life > 0;
-      if (s.bomb || s.mine) s.vy = Math.min(25, s.vy + GRAVITY * 0.6 * dt);
+      if (s.bomb || s.mine || s.pod) s.vy = Math.min(25, s.vy + GRAVITY * 0.6 * dt);
       for (let i = 0; i < n && alive; i++) {
         const px = s.x;
         const py = s.y;
@@ -2880,6 +2888,12 @@ export class Game {
           if (s.mine) {
             // Sticks to the face it hit, at the last open spot.
             plantMine(this.mines, px, py);
+            this.emit({ t: 'minearm', x: px, y: py });
+            alive = false;
+            break;
+          }
+          if (s.pod) {
+            plantPod(this.pods, px, py);
             this.emit({ t: 'minearm', x: px, y: py });
             alive = false;
             break;
@@ -2969,6 +2983,25 @@ export class Game {
     }
     this.shots = keep;
     this.stepMines(dt);
+    this.stepPods(dt);
+  }
+
+  /** Planted pods ping the nearest foe in sight with a weak bolt. */
+  private stepPods(dt: number): void {
+    if (!this.pods.length) return;
+    const foes = this.enemies.filter((e) => e.hp > 0).map((e) => ({ x: e.x, y: e.y - 0.5 }));
+    const dmg = (this.gear.ranged === 'turret' ? this.gear.rangedDmg : 12) * POD.dmgMul;
+    this.pods = this.pods.filter((p) => {
+      p.t += dt;
+      p.cd -= dt;
+      const f = p.cd <= 0 ? podTarget(p, foes) : undefined;
+      if (f) {
+        const d = Math.hypot(f.x - p.x, f.y - p.y) || 1;
+        this.shots.push({ x: p.x, y: p.y - 0.8, vx: ((f.x - p.x) / d) * PISTOL_SPEED, vy: ((f.y - (p.y - 0.8)) / d) * PISTOL_SPEED, life: PISTOL_LIFE, dmg });
+        p.cd = POD.cd;
+      }
+      return p.t < POD.life;
+    });
   }
 
   /** Planted mines arm, then blow when a foe comes close. */
