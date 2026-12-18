@@ -760,6 +760,9 @@ export class Sfx {
       case 'throw':
         if (this.ok('throw', 120)) [0, 1, 2].forEach((i) => this.tone(380 + i * 60, 0.07, 'sawtooth', 0.035, 620 + i * 60, i * 0.09));
         break;
+      case 'minearm':
+        if (this.ok('minearm', 100)) this.tone(1100, 0.06, 'square', 0.05, 1400);
+        break;
       case 'parry':
         if (this.ok('parry', 120)) { this.tone(1500, 0.05, 'square', 0.06, 1500); this.tone(2200, 0.18, 'triangle', 0.07, 1800, 0.03); }
         break;

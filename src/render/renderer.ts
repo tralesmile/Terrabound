@@ -1297,6 +1297,7 @@ export class Renderer {
     this.drawWrecks(ctx, game, shakeX, shakeY, time);
     // Bolts are light sources: drawn over the darkness with an additive glow so they read in deep caves.
     this.drawBolts(ctx, game, shakeX, shakeY, time);
+    this.drawMines(ctx, game, shakeX, shakeY, time);
     this.drawUnderwater(ctx, game);
     this.drawHurt(ctx, game, fx, time);
   }
@@ -1400,6 +1401,26 @@ export class Renderer {
     ctx.restore();
   }
 
+  /** Planted mines: a flat disc with a light that blinks while arming and glows steady once live. */
+  private drawMines(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
+    const scale = this.scale;
+    for (const m of game.mines) {
+      const x = this.sx(m.x, shakeX);
+      const y = this.sy(m.y, shakeY);
+      ctx.fillStyle = '#3a4350';
+      ctx.fillRect(x - scale * 3, y - scale * 2, scale * 6, scale * 2.4);
+      const live = m.t >= 0.7;
+      ctx.fillStyle = live ? '#ff4a3a' : Math.floor(time * 14) % 2 ? '#ffd24a' : '#3a4350';
+      ctx.fillRect(x - scale * 0.8, y - scale * 3, scale * 1.6, scale * 1.4);
+      if (live) {
+        ctx.strokeStyle = 'rgba(255,74,58,0.25)';
+        ctx.beginPath();
+        ctx.arc(x, y, scale * 8 * (1 + 0.05 * Math.sin(time * 6)), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+
   /** Player bolts: additive glow, then the tracer itself (bombs are plain shells). */
   private drawBolts(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
     const scale = this.scale;
@@ -1409,7 +1430,7 @@ export class Renderer {
     const rar = rarityOf(rid ? game.prefixOf(rid) : undefined);
     this.boltHaloShown = null;
     for (const sh of game.shots) {
-      if (sh.bomb || sh.glaive) continue;
+      if (sh.bomb || sh.glaive || sh.mine) continue;
       const gx = this.sx(sh.x, shakeX);
       const gy = this.sy(sh.y, shakeY);
       const halo = boltHalo(boltColor(sh, game.gear.ranged), rar, RARITY[rar].color);
@@ -1430,7 +1451,7 @@ export class Renderer {
         this.drawGlaive(ctx, sxp, syp, time);
         continue;
       }
-      if (sh.bomb) {
+      if (sh.bomb || sh.mine) {
         // A dark shell with a blinking fuse light.
         ctx.fillStyle = '#2b3a2a';
         ctx.beginPath();
