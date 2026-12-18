@@ -266,6 +266,7 @@ export type GameEvent =
   | { t: 'gearfound'; id: GearId; x: number; y: number; worn: boolean; boss?: boolean }
   /** A weapon found already rolled (chest: a new weapon; boss refight: the trophy comes back honed). */
   | { t: 'throw'; x: number; y: number }
+  | { t: 'parry'; x: number; y: number }
   | { t: 'glaivecatch'; x: number; y: number }
   | { t: 'weaponfound'; id: GearId; prefix: PrefixId; x: number; y: number; boss: boolean }
   /** All accessory sockets are full: take one off first. */
@@ -465,6 +466,8 @@ export class Game {
   private nextEnemyId = 1;
   private spawnCd = 3;
   private bladeCd = 0;
+  /** Seconds left in which a parry blade turns aside the next hit. */
+  parryT = 0;
   private readonly deadNests = new Set<number>();
   private pistolCd = 0;
   /** Jumps saved by the ledge pop-up (tests and e2e). */
@@ -1410,6 +1413,7 @@ export class Game {
     this.echoSwing = null;
     this.echoSwingT = 0;
     this.bladeCd = 0;
+    this.parryT = 0;
     this.spawnCd = 3;
     this.rng = mulberry32(this.diveSeed() ^ 0x5eed);
     this.collapseWarns = [];
@@ -1818,6 +1822,16 @@ export class Game {
   }
 
   private hurt(amount: number): void {
+    if (this.parryT > 0) {
+      // Parry: the blow is turned aside, whatever is close is thrown back, and the clean hit pays a little battery.
+      this.parryT = 0;
+      const b = this.body;
+      this.strike(b.x, b.y - BODY_H / 2, this.facing, this.gear.meleeDmg * 1.5, this.gear.meleeRange + 0.8, 0);
+      this.strike(b.x, b.y - BODY_H / 2, -this.facing, this.gear.meleeDmg * 1.5, 1.6, 0);
+      this.battery = Math.min(this.derived.maxBattery, this.battery + 8);
+      this.emit({ t: 'parry', x: b.x, y: b.y - BODY_H / 2 });
+      return;
+    }
     this.cancelRecall();
     this.zip = null;
     amount *= 1 - this.gear.armor;
@@ -2474,6 +2488,7 @@ export class Game {
     const g = this.gear;
     this.bladeCd = g.meleeCd;
     this.swing = SWING_TIME;
+    this.parryT = g.parry;
     const b = this.body;
     this.emit({ t: 'swing', dir: this.facing });
     this.strike(b.x, b.y, this.facing, g.meleeDmg, g.meleeRange, g.leech);
@@ -3224,6 +3239,7 @@ export class Game {
 
   private stepEnemies(dt: number): void {
     this.bladeCd = Math.max(0, this.bladeCd - dt);
+    this.parryT = Math.max(0, this.parryT - dt);
     this.swing = Math.max(0, this.swing - dt);
     this.echoSwingT = Math.max(0, this.echoSwingT - dt);
     this.stepEchoSwing(dt);

@@ -1665,3 +1665,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** next weapon class (mines or shield/parry); running-water sound while a hall drains; dune-vault find (P12-H).
 
 **Numbers:** 1637 unit tests, JS 264 KB gzip.
+
+## 2026-12-18 Scheduled run 159
+
+**Done:** Parry blade (workshop GEAR, 8 scrap, 5 metal, 2 crystal): a swing opens a 0.28 s parry window; the next hit that lands is turned aside, nearby foes are struck back for 1.5x, +8 battery, ring and chime. `parryT` in game.ts `hurt()`, `parry` gear stat. 3 new unit tests (`tests/parry.test.ts`). No save change. No review or research (lean budget; not Monday).
+
+**Next:** next weapon class (mines or turret drone); running-water sound while a hall drains; dune-vault find.
+
+**Known issues:** after a parry the caller still shoves the player and sets i-frames (harmless); no e2e screenshot for the parry blade yet.

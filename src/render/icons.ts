@@ -1353,7 +1353,7 @@ const WEAPON_SHAPES: Record<string, string[]> = {
   launcher: ['            ', '  oooooooo  ', ' ocbbbbbbbo ', 'ocbaaaaaabbo', 'ocbaaaaaabbo', ' ocbbbbbbbo ', '  oooocdoo  ', '     ocdo   ', '     occo   ', '     ooo    ', '            ', '            '],
 };
 const WEAPON_SHAPE: Record<string, string> = {
-  plasma_axe: 'axe', arc_spear: 'spear', hunter_knife: 'knife', junk_hammer: 'hammer', thorn_whip: 'whip',
+  plasma_axe: 'axe', arc_spear: 'spear', hunter_knife: 'knife', parry_blade: 'knife', junk_hammer: 'hammer', thorn_whip: 'whip',
   hunting_rifle: 'rifle', rail_rifle: 'rifle', prism_lance: 'rifle', twin_blaster: 'twin', logic_repeater: 'twin',
   scatter_gun: 'scatter', bomb_launcher: 'launcher', ember_cannon: 'launcher',
   saw_glaive: 'glaive',
