@@ -1673,3 +1673,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** next weapon class (mines or turret drone); running-water sound while a hall drains; dune-vault find.
 
 **Known issues:** after a parry the caller still shoves the player and sets i-frames (harmless); no e2e screenshot for the parry blade yet.
+
+## 2026-12-18 Scheduled run 160
+
+**Done:** Mine layer (workshop GEAR ranged: 8 scrap, 6 metal, 6 wire, 3 crystal): lobbed mine sticks where it lands, arms in 0.7 s, blasts foes within 1.5 tiles, 3 out at once, no battery. `sim/mines.ts`, `game.mines`, drawn disc with blinking/steady light, arm tick sound. 4 new unit tests (`tests/mines.test.ts`). No save change. No review or research (lean budget; not Monday).
+
+**Next:** turret drone (tech class); running-water sound; dune-vault find.
+
+**Known issues:** no e2e screenshot for mine layer or parry blade; mines reuse the launcher icon.
