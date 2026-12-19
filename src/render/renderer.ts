@@ -1299,6 +1299,7 @@ export class Renderer {
     this.drawBolts(ctx, game, shakeX, shakeY, time);
     this.drawMines(ctx, game, shakeX, shakeY, time);
     this.drawPods(ctx, game, shakeX, shakeY, time);
+    this.drawWisps(ctx, game, shakeX, shakeY, time);
     this.drawUnderwater(ctx, game);
     this.drawHurt(ctx, game, fx, time);
   }
@@ -1420,6 +1421,24 @@ export class Renderer {
         ctx.stroke();
       }
     }
+  }
+
+  /** Called wisps: a pale glowing orb with a flickering halo and a short fade at the end. */
+  private drawWisps(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
+    const scale = this.scale;
+    for (const w of game.wisps) {
+      const x = this.sx(w.x, shakeX);
+      const y = this.sy(w.y, shakeY);
+      const fade = Math.max(0, Math.min(1, (25 - w.t) / 2));
+      ctx.globalAlpha = 0.35 * fade;
+      ctx.fillStyle = '#6ee7ff';
+      const r = scale * (3.2 + Math.sin(time * 9 + w.ph * 6) * 0.5);
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = '#e8fbff';
+      ctx.fillRect(x - scale * 1.2, y - scale * 1.2, scale * 2.4, scale * 2.4);
+    }
+    ctx.globalAlpha = 1;
   }
 
   /** Planted turret pods: a stubby base with a swivel eye. */

@@ -1689,3 +1689,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** summoner drone weapons; running-water sound; dune-vault find.
 
 **Known issues:** no e2e screenshot for mine layer, turret pod or parry blade; they reuse the launcher icon.
+
+## 2026-12-19 Scheduled run 162
+
+**Done:** Wisp staff, the first summoner weapon (workshop GEAR ranged: 6 scrap, 6 crystal, 2 plasma, 3 circuit): a click calls a wisp that circles you and zaps the nearest foe within 6 tiles every 1.1 s at 0.7x damage for 25 s, 2 at once, no battery. `sim/wisp.ts`, `game.wisps`, glowing orb drawn. 4 new unit tests (`tests/wisp.test.ts`). No save change. No review or research (lean budget; not Monday).
+
+**Next:** second summoner (a ground pet that chases); running-water sound; dune-vault find.
+
+**Known issues:** no e2e screenshot for mine layer, turret pod, wisp or parry blade; they reuse the launcher icon.

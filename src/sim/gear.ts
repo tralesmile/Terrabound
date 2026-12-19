@@ -12,7 +12,7 @@ export const GEAR_SLOTS: GearSlot[] = ['melee', 'ranged', 'head', 'body', 'feet'
 /** Accessory sockets (trinkets on the belt, Terraria-style accessories). */
 export const ACC_SLOTS = 3;
 
-export type RangedKind = 'pulse' | 'rail' | 'scatter' | 'bomb' | 'glaive' | 'mine' | 'turret';
+export type RangedKind = 'pulse' | 'rail' | 'scatter' | 'bomb' | 'glaive' | 'mine' | 'turret' | 'wisp';
 
 export interface GearStats {
   /** Fraction of damage blocked (summed, capped at 0.6). */
@@ -77,6 +77,7 @@ export type GearId =
   | 'saw_glaive'
   | 'mine_layer'
   | 'turret_pod'
+  | 'wisp_staff'
   | 'rail_rifle'
   | 'scatter_gun'
   | 'bomb_launcher'
@@ -154,6 +155,7 @@ export const GEAR: Record<GearId, GearDef> = {
   frost_core: { name: 'Frost core armor', slot: 'body', desc: 'Titan trophy: 35% armor, +40 health', cost: {}, mod: { armor: 0.35, maxHp: 40 }, bossOnly: true, color: '#e6f6ff', accent: '#36e0e8' },
   ai_crown: { name: 'Crown of the Hollow', slot: 'head', desc: 'Final trophy: 20% armor, +4 light, +50% dig speed', cost: {}, mod: { armor: 0.2, light: 4, digMul: 1.5 }, bossOnly: true, color: '#ff5aff', accent: '#ffffff' },
   plasma_saber: { name: 'Plasma saber', slot: 'melee', desc: 'Deep-layer blade: 40 damage, 3 tile reach', cost: { plasma: 8, circuit: 6, metal: 10 }, mod: { meleeDmg: 40, meleeRange: 3, meleeCd: 0.3 }, color: '#ff5a8a', accent: '#ffd0e0' },
+  wisp_staff: { name: 'Wisp staff', slot: 'ranged', desc: 'Call a wisp that circles you and zaps the nearest foe for 25 s. Two at once, no battery', cost: { iron_scrap: 6, crystal: 6, plasma: 2, circuit: 3 }, mod: { ranged: 'wisp', rangedDmg: 22, rangedCd: 1 }, color: '#9be8ff', accent: '#ffffff' },
   turret_pod: { name: 'Turret pod', slot: 'ranged', desc: 'Lob a pod: it sticks and pings the nearest foe for 18 s. Two at once, no battery', cost: { iron_scrap: 8, metal: 8, copper_wire: 8, crystal: 4 }, mod: { ranged: 'turret', rangedDmg: 24, rangedCd: 0.8 }, color: '#4a6a8a', accent: '#6ee7ff' },
   mine_layer: { name: 'Mine layer', slot: 'ranged', desc: 'Lob a mine: it sticks, arms, and blasts foes that come close. Three at once, no battery', cost: { iron_scrap: 8, metal: 6, copper_wire: 6, crystal: 3 }, mod: { ranged: 'mine', rangedDmg: 26, rangedCd: 0.6 }, color: '#6b7a8a', accent: '#ffd24a' },
   parry_blade: { name: 'Parry blade', slot: 'melee', desc: 'Time a swing as a foe strikes: the hit is turned aside, it is thrown back and you get 8 battery', cost: { iron_scrap: 8, metal: 5, crystal: 2 }, mod: { meleeDmg: 10, meleeRange: 2.2, meleeCd: 0.4, parry: 0.28 }, color: '#7fd0ff', accent: '#ffffff' },

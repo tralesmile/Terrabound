@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { FIXED_DT, Game, NO_CONTROLS } from '../src/sim/game';
+import { GEAR, gearStats } from '../src/sim/gear';
+import { makeEnemy } from '../src/sim/enemies';
+import { WISP, callWisp, wispTarget, type Wisp } from '../src/sim/wisp';
+import { defaultSave } from '../src/sim/save';
+import { T } from '../src/sim/tiles';
+
+describe('wisp staff', () => {
+  it('is a ranged piece', () => {
+    expect(GEAR.wisp_staff.slot).toBe('ranged');
+    expect(gearStats({ ranged: 'wisp_staff' }).ranged).toBe('wisp');
+  });
+
+  it('keeps at most two wisps, fading the oldest', () => {
+    const ws: Wisp[] = [];
+    callWisp(ws, 1, 1);
+    callWisp(ws, 2, 1);
+    const gone = callWisp(ws, 3, 1);
+    expect(ws.length).toBe(WISP.max);
+    expect(gone?.x).toBe(1);
+  });
+
+  it('targets the nearest foe in range only', () => {
+    const w: Wisp = { x: 0, y: 0, t: 0, cd: 0, ph: 0 };
+    expect(wispTarget(w, [{ x: 20, y: 0 }])).toBeUndefined();
+    expect(wispTarget(w, [{ x: 5, y: 0 }, { x: 2, y: 0 }])?.x).toBe(2);
+  });
+
+  it('a called wisp zaps a foe that comes near and fades', () => {
+    const save = defaultSave(12);
+    save.gear.owned.push('wisp_staff');
+    save.gear.equip.ranged = 'wisp_staff';
+    const g = new Game(save);
+    const y = g.world.padY + 20;
+    for (let dy = -6; dy <= 0; dy++) for (let x = 10; x < 40; x++) g.world.set(x, y + dy, T.AIR);
+    for (let x = 10; x < 40; x++) g.world.set(x, y + 1, T.METAL);
+    g.body.x = 20;
+    g.body.y = y + 1;
+    g.wisps.push({ x: 20, y: y - 1, t: 0, cd: 0, ph: 0 });
+    const e = makeEnemy(1, 'crawler', 24, y + 1);
+    g.enemies = [e];
+    const hp = e.hp;
+    for (let i = 0; i < 90; i++) g.step(FIXED_DT, NO_CONTROLS);
+    expect(g.enemies.length === 0 || g.enemies[0].hp < hp).toBe(true);
+    g.enemies = [];
+    for (let i = 0; i < 60 * 26; i++) g.step(FIXED_DT, NO_CONTROLS);
+    expect(g.wisps.length).toBe(0);
+  });
+});
