@@ -1350,13 +1350,17 @@ const WEAPON_SHAPES: Record<string, string[]> = {
   twin: ['            ', ' oooooooo   ', ' obbbbbbao  ', ' oooooooooo ', ' obbbbbbaao ', ' oooocdooooo', '    ocdo    ', '    occo    ', '    ooo     ', '            ', '            ', '            '],
   scatter: ['            ', '            ', '  oooooooooo', ' ocbbbbbbbbo', ' ocaaaaaaaao', ' ocbbbbbbbbo', '  ooocdoooo ', '    ocdo    ', '    occo    ', '    ooo     ', '            ', '            '],
   glaive: ['     oo     ', '    oaao    ', '    oaao ooo', '    oabooaao', '     oaoaao ', '  oooocco   ', ' oaaocco    ', 'oaaoooao    ', 'ooo oabo    ', '    oaao    ', '    oaao    ', '     oo     '],
+  mine: ['            ', '            ', '    o  o    ', '   o oo o   ', '  ooccccoo  ', ' occaaaaaco ', ' ocabbbbaco ', ' occaaaaaco ', '  oooooooo  ', '            ', '            ', '            '],
+  pod: ['     oo     ', '    obbo    ', '    oaao    ', '   oaaaao   ', '  ocaaaaco  ', '  ocaaaaco  ', ' ooccccccoo ', ' oddddddddo ', '  oo    oo  ', '            ', '            ', '            '],
+  wisp: ['     o  o   ', '    obbo    ', '   obaabo   ', '  obaaaabo  ', '   obaabo o ', '    obbo    ', '   ocdo     ', '   ocdo     ', '   ocdo     ', '   occo     ', '   ooo      ', '            '],
+  pup: ['            ', '            ', ' oo         ', 'oaao  ooo   ', 'oaaooaaaoo  ', ' oaaaaaaaao ', ' oaabaaaaao ', ' occooccoo  ', ' oo oo oo   ', '            ', '            ', '            '],
   launcher: ['            ', '  oooooooo  ', ' ocbbbbbbbo ', 'ocbaaaaaabbo', 'ocbaaaaaabbo', ' ocbbbbbbbo ', '  oooocdoo  ', '     ocdo   ', '     occo   ', '     ooo    ', '            ', '            '],
 };
 const WEAPON_SHAPE: Record<string, string> = {
   plasma_axe: 'axe', arc_spear: 'spear', hunter_knife: 'knife', parry_blade: 'knife', junk_hammer: 'hammer', thorn_whip: 'whip',
   hunting_rifle: 'rifle', rail_rifle: 'rifle', prism_lance: 'rifle', twin_blaster: 'twin', logic_repeater: 'twin',
   scatter_gun: 'scatter', bomb_launcher: 'launcher', ember_cannon: 'launcher',
-  saw_glaive: 'glaive', mine_layer: 'launcher', turret_pod: 'launcher', wisp_staff: 'launcher', pup_whistle: 'launcher',
+  saw_glaive: 'glaive', mine_layer: 'mine', turret_pod: 'pod', wisp_staff: 'wisp', pup_whistle: 'pup',
 };
 /** Distinct held-weapon silhouette names (for tests). */
 export const weaponShapeOf = (id: string): string | undefined => WEAPON_SHAPE[id];

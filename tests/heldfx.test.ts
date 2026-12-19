@@ -45,6 +45,9 @@ describe('held weapon art', () => {
       expect(d.rows).not.toEqual(iconDef('pistol').rows);
     }
     expect(new Set(['plasma_axe', 'arc_spear', 'hunter_knife', 'junk_hammer', 'thorn_whip'].map((i) => iconDef(i).rows.join('|'))).size).toBe(5);
+    const tech = ['mine_layer', 'turret_pod', 'wisp_staff', 'pup_whistle'];
+    for (const id of tech) for (const r of iconDef(id).rows) expect(r.length).toBe(12);
+    expect(new Set([...tech, 'bomb_launcher'].map((i) => iconDef(i).rows.join('|'))).size).toBe(5);
     expect(iconDef('energy_blade').rows).toEqual(iconDef('blade').rows);
   });
 });
