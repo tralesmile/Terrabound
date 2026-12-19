@@ -1300,6 +1300,7 @@ export class Renderer {
     this.drawMines(ctx, game, shakeX, shakeY, time);
     this.drawPods(ctx, game, shakeX, shakeY, time);
     this.drawWisps(ctx, game, shakeX, shakeY, time);
+    this.drawPup(ctx, game, shakeX, shakeY, time);
     this.drawUnderwater(ctx, game);
     this.drawHurt(ctx, game, fx, time);
   }
@@ -1439,6 +1440,27 @@ export class Renderer {
       ctx.fillRect(x - scale * 1.2, y - scale * 1.2, scale * 2.4, scale * 2.4);
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** The robot pup: a small boxy body, head with a blinking eye, and wagging tail. */
+  private drawPup(ctx: CanvasRenderingContext2D, game: Game, shakeX: number, shakeY: number, time: number): void {
+    const p = game.pup;
+    if (!p) return;
+    const s = this.scale;
+    const x = this.sx(p.x, shakeX);
+    const y = this.sy(p.y, shakeY);
+    const d = p.dir;
+    ctx.fillStyle = '#8a6b3f';
+    ctx.fillRect(x - s * 4, y - s * 5, s * 8, s * 4);
+    const step = Math.floor(time * 12) % 2;
+    ctx.fillRect(x - s * 3.5, y - s * 1.2 + step * s * 0.4, s * 1.4, s * 1.2);
+    ctx.fillRect(x + s * 2, y - s * 1.2 - step * s * 0.4 + s * 0.4, s * 1.4, s * 1.2);
+    ctx.fillStyle = '#c9a36b';
+    ctx.fillRect(x + d * s * 3 - s * 2, y - s * 7, s * 4, s * 3.4);
+    ctx.fillStyle = Math.floor(time * 3) % 7 ? '#ffe08a' : '#3a2a14';
+    ctx.fillRect(x + d * s * 4 - s * 0.5, y - s * 6, s * 1.2, s * 1.2);
+    ctx.fillStyle = '#8a6b3f';
+    ctx.fillRect(x - d * s * 5.5, y - s * 6 + Math.sin(time * 14) * s * 0.6, s * 1.5, s * 2);
   }
 
   /** Planted turret pods: a stubby base with a swivel eye. */

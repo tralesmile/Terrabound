@@ -1697,3 +1697,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** second summoner (a ground pet that chases); running-water sound; dune-vault find.
 
 **Known issues:** no e2e screenshot for mine layer, turret pod, wisp or parry blade; they reuse the launcher icon.
+
+## 2026-12-19 Scheduled run 163
+
+**Done:** Pup whistle, the ground summoner (workshop GEAR ranged: 6 scrap, 4 metal, 4 wire, 2 circuit): calls one robot pup that trots after you, hops one-tile steps, runs at the nearest walking foe within 7 tiles and bites for 0.8x weapon damage every 0.8 s, 30 s, no battery. `sim/pup.ts`, `game.pup`, drawn boxy pup. 4 new unit tests (`tests/pup.test.ts`). No save change. No review or research (lean budget; not Monday).
+
+**Next:** running-water sound; dune-vault find; Mk II gear tiers; e2e screenshots for new weapons.
+
+**Known issues:** pup, mine layer, turret pod, wisp and parry blade reuse the launcher icon and have no e2e screenshot. Repo checkout was detached on main (old); work is on dev.

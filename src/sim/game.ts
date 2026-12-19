@@ -78,6 +78,7 @@ import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, weatherSolar, weath
 import { MAX_PART, VEHICLES, bayAt, bayCharge, cargoLoad, cargoOf, defaultGarage, isVehicle, parkOffset, partCost, partsOf, vehicleStats, type PartId, type PartLevels, type VehicleId } from './garage';
 import { activeTierKeys, setStates, type SetId, type SetState } from './sets';
 import { ACC_SLOTS, GEAR, airJumpSources, gearStats, sanitizeGear, toggleAccessory, type GearId, type GearSlot, type GearStats, type Loadout } from './gear';
+import { PUP, callPup, pupTarget, stepPup, type Pup } from './pup';
 import { WISP, callWisp, wispHome, wispTarget, type Wisp } from './wisp';
 import { POD, plantPod, podTarget, type Pod } from './turretpod';
 import { MINE, mineTripped, plantMine, type Mine } from './mines';
@@ -492,6 +493,8 @@ export class Game {
   pods: Pod[] = [];
   /** Called wisps that circle the player (wisp.ts). */
   wisps: Wisp[] = [];
+  /** The called robot pup, if any (pup.ts). */
+  pup: Pup | null = null;
   fallers: Faller[] = [];
   hazards: HazardField = { emitters: [], gas: [] };
   /** True while the player stands in a gas pocket (render/HUD). */
@@ -1386,6 +1389,7 @@ export class Game {
     this.mines = [];
     this.pods = [];
     this.wisps = [];
+    this.pup = null;
     this.drops = [];
     this.ghosts = [];
     this.boss = null;
@@ -2791,7 +2795,7 @@ export class Game {
     }
     const g = this.gear;
     // Lobbed bombs keep their arc; straight bolts lock onto a target near the finger or aim.
-    const locked = (g.ranged === 'bomb' || g.ranged === 'mine' || g.ranged === 'turret' || g.ranged === 'wisp') ? null : this.assistShot(c, ox, oy, dx, dy);
+    const locked = (g.ranged === 'bomb' || g.ranged === 'mine' || g.ranged === 'turret' || g.ranged === 'wisp' || g.ranged === 'pup') ? null : this.assistShot(c, ox, oy, dx, dy);
     if (locked) {
       dx = locked.x - ox;
       dy = locked.y - oy;
@@ -2806,8 +2810,13 @@ export class Game {
     }
     // A thrown glaive is muscle, not battery, but there is only one: wait for the catch.
     if (g.ranged === 'glaive' && this.shots.some((s) => s.glaive)) return;
-    if (!this.isAtBase() && g.ranged !== 'glaive' && g.ranged !== 'mine' && g.ranged !== 'turret' && g.ranged !== 'wisp') this.battery = Math.max(0, this.battery - PISTOL_COST * (g.ranged === 'pulse' ? 1 : 1.5));
+    if (!this.isAtBase() && g.ranged !== 'glaive' && g.ranged !== 'mine' && g.ranged !== 'turret' && g.ranged !== 'wisp' && g.ranged !== 'pup') this.battery = Math.max(0, this.battery - PISTOL_COST * (g.ranged === 'pulse' ? 1 : 1.5));
     this.pistolCd = g.rangedCd;
+    if (g.ranged === 'pup') {
+      this.pup = callPup(ox, this.body.y);
+      this.emit({ t: 'minearm', x: ox, y: oy });
+      return;
+    }
     if (g.ranged === 'wisp') {
       callWisp(this.wisps, ox, oy - 1);
       this.emit({ t: 'minearm', x: ox, y: oy });
@@ -2994,6 +3003,29 @@ export class Game {
     this.stepMines(dt);
     this.stepPods(dt);
     this.stepWisps(dt);
+    this.stepPupAi(dt);
+  }
+
+  /** The pup trots after the player, runs at the nearest foe in sight and bites it. */
+  private stepPupAi(dt: number): void {
+    const p = this.pup;
+    if (!p) return;
+    const foes = this.enemies.filter((e) => e.hp > 0 && !ENEMIES[e.kind].flying).map((e) => ({ e, x: e.x, y: e.y - 0.4 }));
+    const f = pupTarget(p, foes);
+    const b = this.body;
+    const goal = f ? f.x : Math.abs(b.x - p.x) > PUP.idle ? b.x : p.x;
+    stepPup(p, dt, goal, (tx, ty) => this.world.isSolid(tx, ty));
+    if (Math.hypot(b.x - p.x, b.y - p.y) > 14) {
+      p.x = b.x;
+      p.y = b.y;
+      p.vy = 0;
+    }
+    if (f && p.cd <= 0 && Math.abs(f.x - p.x) <= PUP.reach && Math.abs(f.y - p.y) < 1.2) {
+      const dmg = (this.gear.ranged === 'pup' ? this.gear.rangedDmg : 12) * PUP.dmgMul;
+      this.damageEnemy(f.e, dmg, p.dir, 'summon');
+      p.cd = PUP.cd;
+    }
+    if (p.t >= PUP.life) this.pup = null;
   }
 
   /** Wisps drift after the player and zap the nearest foe in sight. */
