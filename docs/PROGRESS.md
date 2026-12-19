@@ -1705,3 +1705,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** running-water sound; dune-vault find; Mk II gear tiers; e2e screenshots for new weapons.
 
 **Known issues:** pup, mine layer, turret pod, wisp and parry blade reuse the launcher icon and have no e2e screenshot. Repo checkout was detached on main (old); work is on dev.
+
+## 2026-12-19 Scheduled run 164
+
+**Done:** Distinct 12x12 icons for mine layer, turret pod, wisp staff and pup whistle (no longer the launcher shape); test in `tests/heldfx.test.ts`. No save change. No review or research (lean budget; not Monday). Full gate green and shipped.
+
+**Next:** running-water sound; dune-vault find; Mk II gear tiers; e2e screenshots for new weapons.
+
+**Known issues:** no e2e screenshot for the new weapons. `npm run ship` takes about 10 min; run it in the background and poll. Checkout may start detached on main: use `git checkout -B dev origin/dev`.
