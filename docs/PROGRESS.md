@@ -1713,3 +1713,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** running-water sound; dune-vault find; Mk II gear tiers; e2e screenshots for new weapons.
 
 **Known issues:** no e2e screenshot for the new weapons. `npm run ship` takes about 10 min; run it in the background and poll. Checkout may start detached on main: use `git checkout -B dev origin/dev`.
+
+## 2026-12-20 Scheduled run 165
+
+**Done:** Gear tiers Mk II slice 1 (workshop, plasma/circuit costs): Ridge helm (10% armor, +3 light, +25% dig), Alloy vest (30% armor, +30 HP, -10% drain), Stride boots (double jump + dash), Volt halberd (22 dmg, 3.2 reach). Data-only in `gear.ts`, test `tests/mk2.test.ts`. No save change. No review or research (lean; Sunday).
+
+**Next:** Mk II ranged and accessories, Mk III; running-water sound; dune-vault find.
+
+**Known issues:** Mk II items use generic slot icons; `npm run check` takes ~8 min.

@@ -123,7 +123,11 @@ export type GearId =
   | 'ember_wing'
   | 'frost_heart'
   | 'logic_chip'
-  | 'null_core';
+  | 'null_core'
+  | 'ridge_helm'
+  | 'alloy_vest'
+  | 'stride_boots'
+  | 'volt_halberd';
 
 export const GEAR: Record<GearId, GearDef> = {
   energy_blade: { name: 'Energy blade', slot: 'melee', desc: 'Quick arc, 12 damage', cost: {}, mod: {}, color: '#36e0e8', accent: '#c8ffff' },
@@ -184,6 +188,11 @@ export const GEAR: Record<GearId, GearDef> = {
   frost_heart: { name: 'Frost heart', slot: 'acc', desc: 'Titan trinket: 12% armor, +20 health', cost: {}, mod: { armor: 0.12, maxHp: 20 }, bossOnly: true, color: '#e6f6ff', accent: '#36e0e8' },
   logic_chip: { name: 'Logic chip', slot: 'acc', desc: 'Warden trinket: +20% dig speed, battery lasts 15% longer', cost: {}, mod: { digMul: 1.2, drainMul: 0.85 }, bossOnly: true, color: '#5aff9a', accent: '#eaffd0' },
   null_core: { name: 'Null core', slot: 'acc', desc: 'Hollow AI trinket: battery lasts 30% longer, pulls loot from 8 tiles', cost: {}, mod: { drainMul: 0.7, magnet: 8 }, bossOnly: true, color: '#ff5aff', accent: '#ffffff' },
+  // Mk II tier (mid layers): better than the first craft, cheaper than boss or deep-layer gear.
+  ridge_helm: { name: 'Ridge helm Mk II', slot: 'head', desc: 'Mk II: 10% armor, +3 light, +25% dig speed', cost: { metal: 8, plasma: 3, crystal: 4 }, mod: { armor: 0.1, light: 3, digMul: 1.25 }, color: '#ffe7a0', accent: '#ff9a3c' },
+  alloy_vest: { name: 'Alloy vest Mk II', slot: 'body', desc: 'Mk II: 30% armor, +30 health, battery lasts 10% longer', cost: { metal: 16, plasma: 4, circuit: 3 }, mod: { armor: 0.3, maxHp: 30, drainMul: 0.9 }, color: '#aab6d0', accent: '#36e0e8' },
+  stride_boots: { name: 'Stride boots Mk II', slot: 'feet', desc: 'Mk II: double jump and dash', cost: { metal: 6, plasma: 3, circuit: 3 }, mod: { airJumps: 1, dash: true }, color: '#7dffb0', accent: '#ff5a5a' },
+  volt_halberd: { name: 'Volt halberd Mk II', slot: 'melee', desc: 'Mk II: 22 damage, 3.2 tile reach, quick', cost: { metal: 10, plasma: 4, circuit: 4 }, mod: { meleeDmg: 22, meleeRange: 3.2, meleeCd: 0.28 }, color: '#b06bff', accent: '#8ff4ff' },
   sky_jet: { name: 'Sky Jet', slot: 'vehicle', desc: 'Garage: a small plane, fly anywhere (uses battery)', cost: { metal: 20, copper_wire: 12, crystal: 8 }, mod: {}, garage: true, color: '#5aa6ff', accent: '#ffffff' },
   cargo_lifter: { name: 'Cargo Lifter', slot: 'vehicle', desc: 'Garage: a heavy plane with a +30 cargo hold (uses battery)', cost: { metal: 26, iron_scrap: 12, copper_wire: 14, crystal: 10 }, mod: {}, garage: true, color: '#f0b43c', accent: '#ffffff' },
 };

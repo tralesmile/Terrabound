@@ -44,7 +44,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 - [x] "Reboot Phase" world change after a key boss (Terraria hardmode idea): new ores, enemies and events, tinted surface; opt-in with a confirmation. (run 155: slice 1 done, `sim/reboot.ts`, save v36: offered after the Logic Warden, Echo ore 30+ rows down, wild foes 35% tougher and drop echo, Echo core upgrade, violet sky. run 156: slice 2 done: echo afterimages `sim/echoghost.ts` and a SYSTEM REBOOT story card. run 157: slice 3, the Echo edge blade and an echo in the music, which closes it.)
 - [ ] (thrown: glaive run 158; parry blade run 159; mine layer run 160; turret pod run 161; summoner: Wisp staff run 162; ground pet Pup whistle run 163) Weapon classes: more summoners (a pet that fights beside you; one summoner done); target 30+ weapons (modifiers already exist) with a distinct feel each.
   - [x] (run 158) Thrown, first one: Saw glaive (`glaive.ts`): out and back, cuts twice, one in the air, no battery. Still open: more thrown, tech (mines, turrets), summoner, shield and parry.
-- [ ] Gear tiers Mk II and Mk III so variety exists at every layer (Core Keeper players complain about thin weapon and armour variety).
+- [ ] (run 165: Mk II slice 1 done: ridge helm, alloy vest, stride boots, volt halberd; still open: Mk II ranged and accessories, Mk III) Gear tiers Mk II and Mk III so variety exists at every layer (Core Keeper players complain about thin weapon and armour variety).
 
 ### P12-C Build and automate (more to do and build)
 
