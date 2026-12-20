@@ -12,4 +12,9 @@ describe('Mk II gear', () => {
     expect(gearStats({ feet: 'stride_boots' })).toMatchObject({ airJumps: 1, dash: true });
     expect(gearStats({ melee: 'volt_halberd' }).meleeDmg).toBe(22);
   });
+  it('Mk II ranged weapons out-damage their first craft', () => {
+    expect(gearStats({ ranged: 'plasma_carbine' }).rangedDmg).toBeGreaterThan(gearStats({ ranged: 'rail_rifle' }).rangedDmg);
+    expect(gearStats({ ranged: 'storm_scatter' }).rangedDmg).toBeGreaterThan(gearStats({ ranged: 'scatter_gun' }).rangedDmg);
+    expect(GEAR.plasma_carbine.bossOnly).toBeFalsy();
+  });
 });

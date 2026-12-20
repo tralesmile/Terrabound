@@ -193,6 +193,8 @@ export const GEAR: Record<GearId, GearDef> = {
   alloy_vest: { name: 'Alloy vest Mk II', slot: 'body', desc: 'Mk II: 30% armor, +30 health, battery lasts 10% longer', cost: { metal: 16, plasma: 4, circuit: 3 }, mod: { armor: 0.3, maxHp: 30, drainMul: 0.9 }, color: '#aab6d0', accent: '#36e0e8' },
   stride_boots: { name: 'Stride boots Mk II', slot: 'feet', desc: 'Mk II: double jump and dash', cost: { metal: 6, plasma: 3, circuit: 3 }, mod: { airJumps: 1, dash: true }, color: '#7dffb0', accent: '#ff5a5a' },
   volt_halberd: { name: 'Volt halberd Mk II', slot: 'melee', desc: 'Mk II: 22 damage, 3.2 tile reach, quick', cost: { metal: 10, plasma: 4, circuit: 4 }, mod: { meleeDmg: 22, meleeRange: 3.2, meleeCd: 0.28 }, color: '#b06bff', accent: '#8ff4ff' },
+  plasma_carbine: { name: 'Plasma carbine Mk II', slot: 'ranged', desc: 'Mk II: piercing bolt, 22 damage, fast', cost: { metal: 10, plasma: 4, circuit: 4 }, mod: { ranged: 'rail', rangedDmg: 22, rangedCd: 0.36 }, color: '#4aa8ff', accent: '#e0f4ff' },
+  storm_scatter: { name: 'Storm scatter Mk II', slot: 'ranged', desc: 'Mk II: three heavy bolts in a spread, 11 damage each', cost: { metal: 10, plasma: 4, circuit: 3 }, mod: { ranged: 'scatter', rangedDmg: 11, rangedCd: 0.5 }, color: '#ff7a3c', accent: '#fff0a0' },
   sky_jet: { name: 'Sky Jet', slot: 'vehicle', desc: 'Garage: a small plane, fly anywhere (uses battery)', cost: { metal: 20, copper_wire: 12, crystal: 8 }, mod: {}, garage: true, color: '#5aa6ff', accent: '#ffffff' },
   cargo_lifter: { name: 'Cargo Lifter', slot: 'vehicle', desc: 'Garage: a heavy plane with a +30 cargo hold (uses battery)', cost: { metal: 26, iron_scrap: 12, copper_wire: 14, crystal: 10 }, mod: {}, garage: true, color: '#f0b43c', accent: '#ffffff' },
 };

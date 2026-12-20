@@ -1721,3 +1721,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Mk II ranged and accessories, Mk III; running-water sound; dune-vault find.
 
 **Known issues:** Mk II items use generic slot icons; `npm run check` takes ~8 min.
+
+## 2026-12-20 Scheduled run 166
+
+**Done:** Mk II ranged weapons: Plasma carbine (rail, 22 dmg, 0.36 s) and Storm scatter (3 bolts, 11 dmg each), workshop-craftable with plasma/circuit. Data-only in `gear.ts`, test added to `tests/mk2.test.ts`. No save change. No review or research (lean; Sunday).
+
+**Next:** Mk II accessories, Mk III; running-water sound; dune-vault find.
+
+**Known issues:** Mk II items use generic icons; ship takes ~10 min.
