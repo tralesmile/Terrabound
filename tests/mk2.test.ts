@@ -17,4 +17,15 @@ describe('Mk II gear', () => {
     expect(gearStats({ ranged: 'storm_scatter' }).rangedDmg).toBeGreaterThan(gearStats({ ranged: 'scatter_gun' }).rangedDmg);
     expect(GEAR.plasma_carbine.bossOnly).toBeFalsy();
   });
+  it('Mk II accessories beat their first craft and are craftable', () => {
+    for (const [mk, base] of [['surge_ring', 'magnet_ring'], ['ward_charm', 'aegis_charm'], ['prospector_lens', 'lamp_shard']] as const) {
+      expect(GEAR[mk].bossOnly).toBeFalsy();
+      expect(GEAR[mk].slot).toBe('acc');
+      expect(Object.keys(GEAR[mk].cost).length).toBeGreaterThan(0);
+      expect(GEAR[base].slot).toBe('acc');
+    }
+    expect(gearStats({}, ['ward_charm']).armor).toBeGreaterThan(gearStats({}, ['aegis_charm']).armor);
+    expect(gearStats({}, ['prospector_lens']).light).toBeGreaterThan(gearStats({}, ['lamp_shard']).light);
+    expect(gearStats({}, ['surge_ring']).magnet).toBeGreaterThan(gearStats({}, ['magnet_ring']).magnet);
+  });
 });

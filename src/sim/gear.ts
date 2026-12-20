@@ -78,6 +78,9 @@ export type GearId =
   | 'mine_layer'
   | 'turret_pod'
   | 'wisp_staff'
+  | 'surge_ring'
+  | 'ward_charm'
+  | 'prospector_lens'
   | 'pup_whistle'
   | 'rail_rifle'
   | 'scatter_gun'
@@ -182,6 +185,9 @@ export const GEAR: Record<GearId, GearDef> = {
   grip_gloves: { name: 'Grip gloves', slot: 'acc', desc: 'Accessory: +15% dig speed', cost: { iron_scrap: 8, biomass: 4 }, mod: { digMul: 1.15 }, color: '#e8a33d', accent: '#ffd8a8' },
   aegis_charm: { name: 'Aegis charm', slot: 'acc', desc: 'Accessory: 8% armor', cost: { metal: 6, crystal: 2 }, mod: { armor: 0.08 }, color: '#8e98b0', accent: '#e6f6ff' },
   feather_charm: { name: 'Feather charm', slot: 'acc', desc: 'Accessory: one extra jump in the air', cost: { biomass: 6, crystal: 4, copper_wire: 4 }, mod: { airJumps: 1 }, color: '#7dffb0', accent: '#ffffff' },
+  surge_ring: { name: 'Surge ring Mk II', slot: 'acc', desc: 'Mk II accessory: pulls in loot from 9 tiles, battery lasts 10% longer', cost: { metal: 6, plasma: 2, circuit: 2 }, mod: { magnet: 9, drainMul: 0.9 }, color: '#ff7a5a', accent: '#ffe0d0' },
+  ward_charm: { name: 'Ward charm Mk II', slot: 'acc', desc: 'Mk II accessory: 14% armor, +20 health', cost: { metal: 8, plasma: 2, crystal: 4 }, mod: { armor: 0.14, maxHp: 20 }, color: '#9ab0d8', accent: '#e6f6ff' },
+  prospector_lens: { name: 'Prospector lens Mk II', slot: 'acc', desc: 'Mk II accessory: +3 light radius, +25% dig speed', cost: { crystal: 6, plasma: 2, circuit: 2 }, mod: { light: 3, digMul: 1.25 }, color: '#ffe27a', accent: '#8ff4ff' },
   // Boss-only accessories (loot.ts bossBonus): a boss kill can drop its own trinket, stronger than the craftables.
   scrap_core: { name: 'Scrap core', slot: 'acc', desc: 'Colossus trinket: +25 health, 6% armor', cost: {}, mod: { maxHp: 25, armor: 0.06 }, bossOnly: true, color: '#c77a5e', accent: '#ff5a2a' },
   bloom_seed: { name: 'Bloom seed', slot: 'acc', desc: 'Vine Queen trinket: melee hits heal 2 HP, +10 health', cost: {}, mod: { leech: 2, maxHp: 10 }, bossOnly: true, color: '#7fcf5a', accent: '#ff7ab8' },

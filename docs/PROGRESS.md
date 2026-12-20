@@ -1729,3 +1729,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Mk II accessories, Mk III; running-water sound; dune-vault find.
 
 **Known issues:** Mk II items use generic icons; ship takes ~10 min.
+
+## 2026-12-20 Scheduled run 167
+
+**Done:** Mk II accessories: Surge ring (9-tile magnet, -10% drain), Ward charm (14% armor, +20 HP), Prospector lens (+3 light, +25% dig); workshop-craftable with plasma/circuit. Data-only in `gear.ts`, test in `tests/mk2.test.ts`. No save change. No review or research (lean; Sunday).
+
+**Next:** Mk III tier; running-water sound; dune-vault find.
+
+**Known issues:** Mk II items use generic icons; checkout starts on main, use `git checkout -B dev origin/dev`; need `npm ci` before tests.
