@@ -125,6 +125,8 @@ export type GearId =
   | 'logic_chip'
   | 'null_core'
   | 'ridge_helm'
+  | 'plasma_carbine'
+  | 'storm_scatter'
   | 'alloy_vest'
   | 'stride_boots'
   | 'volt_halberd';
