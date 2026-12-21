@@ -132,7 +132,10 @@ export type GearId =
   | 'storm_scatter'
   | 'alloy_vest'
   | 'stride_boots'
-  | 'volt_halberd';
+  | 'volt_halberd'
+  | 'core_helm'
+  | 'shard_plate'
+  | 'core_lance';
 
 export const GEAR: Record<GearId, GearDef> = {
   energy_blade: { name: 'Energy blade', slot: 'melee', desc: 'Quick arc, 12 damage', cost: {}, mod: {}, color: '#36e0e8', accent: '#c8ffff' },
@@ -203,6 +206,10 @@ export const GEAR: Record<GearId, GearDef> = {
   volt_halberd: { name: 'Volt halberd Mk II', slot: 'melee', desc: 'Mk II: 22 damage, 3.2 tile reach, quick', cost: { metal: 10, plasma: 4, circuit: 4 }, mod: { meleeDmg: 22, meleeRange: 3.2, meleeCd: 0.28 }, color: '#b06bff', accent: '#8ff4ff' },
   plasma_carbine: { name: 'Plasma carbine Mk II', slot: 'ranged', desc: 'Mk II: piercing bolt, 22 damage, fast', cost: { metal: 10, plasma: 4, circuit: 4 }, mod: { ranged: 'rail', rangedDmg: 22, rangedCd: 0.36 }, color: '#4aa8ff', accent: '#e0f4ff' },
   storm_scatter: { name: 'Storm scatter Mk II', slot: 'ranged', desc: 'Mk II: three heavy bolts in a spread, 11 damage each', cost: { metal: 10, plasma: 4, circuit: 3 }, mod: { ranged: 'scatter', rangedDmg: 11, rangedCd: 0.5 }, color: '#ff7a3c', accent: '#fff0a0' },
+  // Mk III tier (deep layers): needs core shards, so it sits beside boss gear without needing a boss kill.
+  core_helm: { name: 'Core helm Mk III', slot: 'head', desc: 'Mk III: 16% armor, +4 light, +40% dig speed', cost: { metal: 12, plasma: 6, core_shard: 3 }, mod: { armor: 0.16, light: 4, digMul: 1.4 }, color: '#ffb0ff', accent: '#ffffff' },
+  shard_plate: { name: 'Shard plate Mk III', slot: 'body', desc: 'Mk III: 40% armor, +50 health, battery lasts 15% longer', cost: { metal: 22, plasma: 8, core_shard: 4 }, mod: { armor: 0.4, maxHp: 50, drainMul: 0.85 }, color: '#d0a0ff', accent: '#ff5aff' },
+  core_lance: { name: 'Core lance Mk III', slot: 'melee', desc: 'Mk III: 32 damage, 3.4 tile reach, quick', cost: { metal: 14, plasma: 6, core_shard: 4 }, mod: { meleeDmg: 32, meleeRange: 3.4, meleeCd: 0.28 }, color: '#ff5aff', accent: '#ffffff' },
   sky_jet: { name: 'Sky Jet', slot: 'vehicle', desc: 'Garage: a small plane, fly anywhere (uses battery)', cost: { metal: 20, copper_wire: 12, crystal: 8 }, mod: {}, garage: true, color: '#5aa6ff', accent: '#ffffff' },
   cargo_lifter: { name: 'Cargo Lifter', slot: 'vehicle', desc: 'Garage: a heavy plane with a +30 cargo hold (uses battery)', cost: { metal: 26, iron_scrap: 12, copper_wire: 14, crystal: 10 }, mod: {}, garage: true, color: '#f0b43c', accent: '#ffffff' },
 };

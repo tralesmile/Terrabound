@@ -29,3 +29,16 @@ describe('Mk II gear', () => {
     expect(gearStats({}, ['surge_ring']).magnet).toBeGreaterThan(gearStats({}, ['magnet_ring']).magnet);
   });
 });
+
+describe('Mk III gear', () => {
+  it('beats Mk II in its slot and costs core shards', () => {
+    for (const [mk3, mk2] of [['core_helm', 'ridge_helm'], ['shard_plate', 'alloy_vest'], ['core_lance', 'volt_halberd']] as const) {
+      expect(GEAR[mk3].slot).toBe(GEAR[mk2].slot);
+      expect(GEAR[mk3].cost.core_shard).toBeGreaterThan(0);
+      expect(GEAR[mk3].bossOnly).toBeFalsy();
+    }
+    expect(gearStats({ head: 'core_helm' }).armor).toBeGreaterThan(gearStats({ head: 'ridge_helm' }).armor);
+    expect(gearStats({ body: 'shard_plate' }).armor).toBeGreaterThan(gearStats({ body: 'alloy_vest' }).armor);
+    expect(gearStats({ melee: 'core_lance' }).meleeDmg).toBeGreaterThan(22);
+  });
+});

@@ -1737,3 +1737,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Mk III tier; running-water sound; dune-vault find.
 
 **Known issues:** Mk II items use generic icons; checkout starts on main, use `git checkout -B dev origin/dev`; need `npm ci` before tests.
+
+## 2026-12-21 Scheduled run 168
+
+**Done:** Mk III tier (core-shard cost): Core helm, Shard plate, Core lance; data-only in `gear.ts`, test in `tests/mk2.test.ts`. No save change. No review or research (lean budget).
+
+**Next:** Mk III ranged/boots/accessory; running-water sound; dune-vault find.
+
+**Known issues:** Mk II/III items use generic icons; ship ~10 min. Checkout may start detached: `git fetch origin && git checkout -B dev origin/dev`.
