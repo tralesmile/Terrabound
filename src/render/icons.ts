@@ -1398,6 +1398,13 @@ export function iconDef(id: ItemId | Tool | string): IconDef {
   return FALLBACK;
 }
 
+/** Mk tier of a gear piece (1 for base gear), read from its name. */
+export function gearTier(id: string): number {
+  const g = GEAR[id as GearId];
+  if (!g) return 1;
+  return / Mk III$/.test(g.name) ? 3 : / Mk II$/.test(g.name) ? 2 : 1;
+}
+
 /** Draw an icon with its top-left at (x, y), each art pixel s screen px. */
 export function drawIcon(ctx: CanvasRenderingContext2D, id: ItemId | Tool | string, x: number, y: number, s: number, flip = false): void {
   const d = iconDef(id);
@@ -1411,6 +1418,14 @@ export function drawIcon(ctx: CanvasRenderingContext2D, id: ItemId | Tool | stri
       ctx.fillStyle = col;
       const cx = flip ? ICON - 1 - c : c;
       ctx.fillRect(Math.round(x + cx * s), Math.round(y + r * s), Math.ceil(s), Math.ceil(s));
+    }
+  }
+  const tier = gearTier(id);
+  if (tier > 1) {
+    for (let i = 0; i < tier - 1; i++) {
+      const px = flip ? i : ICON - 1 - i;
+      ctx.fillStyle = '#ffe36a';
+      ctx.fillRect(Math.round(x + px * s), Math.round(y + (ICON - 1) * s), Math.ceil(s), Math.ceil(s));
     }
   }
 }

@@ -1753,3 +1753,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** running-water sound; dune-vault find; distinct icons for Mk II/III gear.
 
 **Known issues:** Mk II/III items use generic slot icons; ship ~10 min. Checkout: `git fetch origin && git checkout -B dev origin/dev`.
+
+## 2026-12-21 Scheduled run 170
+
+**Done:** Gear tier pips on icons: Mk II shows 1 gold pip, Mk III 2, bottom-right of the icon (`gearTier` in `icons.ts`, test in `tests/icons.test.ts`). No save change. No review or research (lean; not first run on Monday).
+
+**Next:** running-water sound; dune-vault find; fully distinct Mk II/III icon shapes.
+
+**Known issues:** ship ~10 min. Checkout: `git fetch origin && git checkout -B dev origin/dev`.

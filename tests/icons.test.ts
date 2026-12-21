@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ICON, iconDef } from '../src/render/icons';
+import { ICON, gearTier, iconDef } from '../src/render/icons';
 import { GEAR_IDS } from '../src/sim/gear';
 import { ITEM_IDS } from '../src/sim/tiles';
 import { TOOLS } from '../src/sim/game';
@@ -26,5 +26,14 @@ describe('tile table', () => {
     expect(ids).toEqual(ids.map((_, i) => i));
     expect(TILES.length).toBe(ids.length);
     expect(TILES[T.SAPLING].name).toBe('Sapling');
+  });
+});
+
+describe('gear tier pips', () => {
+  it('reads Mk tier from the gear name', () => {
+    expect(gearTier('core_helm')).toBe(3);
+    expect(gearTier('void_band')).toBe(3);
+    expect(gearTier('stride_boots')).toBe(2);
+    expect(gearTier('pickaxe')).toBe(1);
   });
 });
