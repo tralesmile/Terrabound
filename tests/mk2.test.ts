@@ -41,4 +41,10 @@ describe('Mk III gear', () => {
     expect(gearStats({ body: 'shard_plate' }).armor).toBeGreaterThan(gearStats({ body: 'alloy_vest' }).armor);
     expect(gearStats({ melee: 'core_lance' }).meleeDmg).toBeGreaterThan(22);
   });
+  it('Mk III ranged, boots and accessory beat Mk II', () => {
+    expect(gearStats({ ranged: 'core_driver' }).rangedDmg).toBeGreaterThan(gearStats({ ranged: 'plasma_carbine' }).rangedDmg);
+    expect(gearStats({ feet: 'shard_treads' }).airJumps).toBeGreaterThan(gearStats({ feet: 'stride_boots' }).airJumps);
+    expect(gearStats({}, ['void_band']).magnet).toBeGreaterThan(gearStats({}, ['surge_ring']).magnet);
+    for (const id of ['core_driver', 'shard_treads', 'void_band'] as const) expect(GEAR[id].cost.core_shard).toBeGreaterThan(0);
+  });
 });

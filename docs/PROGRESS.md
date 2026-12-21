@@ -1745,3 +1745,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Mk III ranged/boots/accessory; running-water sound; dune-vault find.
 
 **Known issues:** Mk II/III items use generic icons; ship ~10 min. Checkout may start detached: `git fetch origin && git checkout -B dev origin/dev`.
+
+## 2026-12-21 Scheduled run 169
+
+**Done:** Mk III completed: Core driver (rail, 34 dmg), Shard treads (2 air jumps + dash), Void band (12% armor, 10-tile magnet, -15% drain). Data-only in `gear.ts`, test in `tests/mk2.test.ts`. No save change. No review or research (lean; not first run on Monday).
+
+**Next:** running-water sound; dune-vault find; distinct icons for Mk II/III gear.
+
+**Known issues:** Mk II/III items use generic slot icons; ship ~10 min. Checkout: `git fetch origin && git checkout -B dev origin/dev`.

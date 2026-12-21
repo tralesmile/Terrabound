@@ -135,7 +135,10 @@ export type GearId =
   | 'volt_halberd'
   | 'core_helm'
   | 'shard_plate'
-  | 'core_lance';
+  | 'core_lance'
+  | 'core_driver'
+  | 'shard_treads'
+  | 'void_band';
 
 export const GEAR: Record<GearId, GearDef> = {
   energy_blade: { name: 'Energy blade', slot: 'melee', desc: 'Quick arc, 12 damage', cost: {}, mod: {}, color: '#36e0e8', accent: '#c8ffff' },
@@ -210,6 +213,9 @@ export const GEAR: Record<GearId, GearDef> = {
   core_helm: { name: 'Core helm Mk III', slot: 'head', desc: 'Mk III: 16% armor, +4 light, +40% dig speed', cost: { metal: 12, plasma: 6, core_shard: 3 }, mod: { armor: 0.16, light: 4, digMul: 1.4 }, color: '#ffb0ff', accent: '#ffffff' },
   shard_plate: { name: 'Shard plate Mk III', slot: 'body', desc: 'Mk III: 40% armor, +50 health, battery lasts 15% longer', cost: { metal: 22, plasma: 8, core_shard: 4 }, mod: { armor: 0.4, maxHp: 50, drainMul: 0.85 }, color: '#d0a0ff', accent: '#ff5aff' },
   core_lance: { name: 'Core lance Mk III', slot: 'melee', desc: 'Mk III: 32 damage, 3.4 tile reach, quick', cost: { metal: 14, plasma: 6, core_shard: 4 }, mod: { meleeDmg: 32, meleeRange: 3.4, meleeCd: 0.28 }, color: '#ff5aff', accent: '#ffffff' },
+  core_driver: { name: 'Core driver Mk III', slot: 'ranged', desc: 'Mk III: piercing bolt, 34 damage', cost: { metal: 14, plasma: 6, core_shard: 4 }, mod: { ranged: 'rail', rangedDmg: 34, rangedCd: 0.34 }, color: '#ff5aff', accent: '#ffe0ff' },
+  shard_treads: { name: 'Shard treads Mk III', slot: 'feet', desc: 'Mk III: two extra air jumps and dash', cost: { metal: 10, plasma: 5, core_shard: 3 }, mod: { airJumps: 2, dash: true }, color: '#d0a0ff', accent: '#ff5aff' },
+  void_band: { name: 'Void band Mk III', slot: 'acc', desc: 'Accessory (Mk III): 12% armor, pulls in loot from 10 tiles, battery lasts 15% longer', cost: { metal: 8, plasma: 4, core_shard: 3 }, mod: { armor: 0.12, magnet: 10, drainMul: 0.85 }, color: '#5a2a7a', accent: '#ff5aff' },
   sky_jet: { name: 'Sky Jet', slot: 'vehicle', desc: 'Garage: a small plane, fly anywhere (uses battery)', cost: { metal: 20, copper_wire: 12, crystal: 8 }, mod: {}, garage: true, color: '#5aa6ff', accent: '#ffffff' },
   cargo_lifter: { name: 'Cargo Lifter', slot: 'vehicle', desc: 'Garage: a heavy plane with a +30 cargo hold (uses battery)', cost: { metal: 26, iron_scrap: 12, copper_wire: 14, crystal: 10 }, mod: {}, garage: true, color: '#f0b43c', accent: '#ffffff' },
 };
