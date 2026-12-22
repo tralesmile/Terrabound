@@ -11,7 +11,7 @@ export type Counter =
   | 'mined' | 'kills' | 'chests' | 'discoveries' | 'bosses' | 'bossKinds' | 'victory' | 'depth'
   | 'fish' | 'harvest' | 'planted' | 'meals' | 'crafted' | 'upgrades' | 'smelted' | 'trades'
   | 'research' | 'robots' | 'raids' | 'records' | 'rides' | 'hooks' | 'dashes' | 'banked'
-  | 'deaths' | 'rooms' | 'lore' | 'meteors' | 'mods' | 'trees' | 'salvage';
+  | 'deaths' | 'rooms' | 'lore' | 'meteors' | 'mods' | 'trees' | 'salvage' | 'vaults';
 
 export type Tier = 1 | 2 | 3;
 
@@ -44,6 +44,7 @@ export const AWARDS: readonly AwardDef[] = [
   a('disc2', 'Cartographer', 'Discover 12 codex entries', 'discoveries', 12, 2),
   a('lore1', 'Archivist', 'Read 5 data logs', 'lore', 5),
   a('salvage1', 'Salvage diver', 'Open a chest in a drowned hall', 'salvage', 1, 2),
+  a('vault1', 'Sand delver', 'Open a chest in a buried dune vault', 'vaults', 1, 2),
   a('kill1', 'Scrapper', 'Destroy 10 enemies', 'kills', 10),
   a('kill2', 'Exterminator', 'Destroy 150 enemies', 'kills', 150, 2),
   a('kill3', 'Machine breaker', 'Destroy 600 enemies', 'kills', 600, 3),
@@ -81,7 +82,7 @@ export const AWARDS: readonly AwardDef[] = [
 const GIFT_ITEM: Record<Counter, ItemId> = {
   mined: 'torch', depth: 'torch', dashes: 'torch', hooks: 'ladder',
   kills: 'medkit', bosses: 'medkit', bossKinds: 'medkit', deaths: 'medkit', raids: 'metal',
-  chests: 'crystal', salvage: 'crystal', discoveries: 'crystal', lore: 'crystal', meteors: 'crystal', records: 'crystal', victory: 'crystal',
+  chests: 'crystal', salvage: 'crystal', vaults: 'crystal', discoveries: 'crystal', lore: 'crystal', meteors: 'crystal', records: 'crystal', victory: 'crystal',
   fish: 'seed', harvest: 'seed', planted: 'seed', meals: 'seed', trees: 'seed',
   crafted: 'metal', upgrades: 'metal', smelted: 'metal', banked: 'metal',
   trades: 'copper_wire', research: 'copper_wire', mods: 'copper_wire', rides: 'copper_wire',
@@ -146,6 +147,7 @@ export function countEvent(aw: Awards, e: GameEvent): void {
     case 'chest':
       add(aw, 'chests');
       if (e.hall) add(aw, 'salvage');
+      if (e.vault) add(aw, 'vaults');
       break;
     case 'discover': add(aw, 'discoveries'); break;
     case 'lore': add(aw, 'lore'); break;

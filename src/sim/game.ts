@@ -113,7 +113,7 @@ import { planHut, stampHut } from './prefab';
 import { REBOOT, canReboot, seedEcho } from './reboot';
 import { type EchoGhost, GHOST, leavesGhost, stepGhosts } from './echoghost';
 import { PAD_HALF, SPAWN_LIGHT_MAX, W, WALL_ITEM, isBuiltWall, WORLD_H, WORLD_W, World, generateWorld } from './world';
-import { duneArea } from './dunes';
+import { duneArea, inVault } from './dunes';
 import { drownedArea, inHall } from './drowned';
 import { ORBITAL, lowGravAt, orbitalArea } from './orbital';
 import { BLOOM, bloomArea, bloomField, stepBloom, touchingBloom, type BloomField, type Cell } from './bloom';
@@ -193,7 +193,7 @@ export type GameEvent =
   | { t: 'pickup'; item: ItemId; x: number; y: number }
   | { t: 'place'; x: number; y: number }
   | { t: 'full' }
-  | { t: 'chest'; x: number; y: number; items: number; hall?: boolean }
+  | { t: 'chest'; x: number; y: number; items: number; hall?: boolean; vault?: boolean }
   | { t: 'discover'; id: string; name: string }
   /** First sight of an enemy kind this save never met: the HUD names its pattern (teach.ts). */
   | { t: 'teach'; kind: EnemyKind; x: number; y: number }
@@ -4107,7 +4107,7 @@ export class Game {
     if (this.world.get(tx, ty) !== T.CHEST) return false;
     this.chestContents(tx, ty);
     this.chestOpen = { x: tx, y: ty };
-    this.emit({ t: 'chest', x: tx, y: ty, items: invTotal(this.chestContents(tx, ty)), ...(inHall(this.world, tx, ty) ? { hall: true } : {}) });
+    this.emit({ t: 'chest', x: tx, y: ty, items: invTotal(this.chestContents(tx, ty)), ...(inHall(this.world, tx, ty) ? { hall: true } : {}), ...(inVault(this.world, tx, ty) ? { vault: true } : {}) });
     return true;
   }
 

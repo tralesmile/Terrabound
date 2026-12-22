@@ -1761,3 +1761,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** running-water sound; dune-vault find; fully distinct Mk II/III icon shapes.
 
 **Known issues:** ship ~10 min. Checkout: `git fetch origin && git checkout -B dev origin/dev`.
+
+## 2026-12-22 Scheduled run 171
+
+**Done:** Dune vault find: opening a chest in a buried dune vault unlocks the Sand delver award and the Dunegold suit paint (`inVault` in `dunes.ts`, `vault` flag on the chest event, counter `vaults`). Tests in `tests/salvage.test.ts`. No save change (awards are id lists). No review or research (lean; Tuesday).
+
+**Next:** running-water sound; fully distinct Mk II/III icon shapes.
+
+**Known issues:** ship ~10 min; full vitest run exceeds 2 min in one call, use timeouts.

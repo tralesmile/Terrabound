@@ -107,7 +107,7 @@ Seed premise to refine, not to rewrite: you are a repair technician in a suit on
 
 ### P12-H Discovered by research (runs append here; one line each, dated, with the reason; promote into A-G when ready)
 
-- [ ] (2026-12-14 run 147; drowned halls done run 148 with the Tidewater paint, dune vaults still open) Each set-piece gives its own find: drowned halls and dune vaults should hold something only they give (a cosmetic paint, a log, a blueprint), because Dome Keeper's top complaints are repetition and thin unlocks and our halls use ordinary chest loot.
+- [x] (2026-12-14 run 147; drowned halls run 148 Tidewater paint; dune vaults run 171 Dunegold paint, award Sand delver) Each set-piece gives its own find: drowned halls and dune vaults should hold something only they give (a cosmetic paint, a log, a blueprint), because Dome Keeper's top complaints are repetition and thin unlocks and our halls use ordinary chest loot.
 - [x] (run 145, `footshadow.ts`) (2026-12-11 run 145) Soft contact shadow (a dark ellipse, alpha by height above ground) under the player and enemies; render-only depth cue from the xDasher devlog.
 - [ ] (2026-12-14 run 146) Boss and big-foe tells by sound as well as picture: give each boss attack its own short wind-up sound, so it reads while you watch your feet (telegraphing article: cues can be animation, sound, effects or rumble). Do together with the run 138 punish glow.
 - [ ] (2026-12-14 run 146) Blade edge over the pistol on flopped or dazed foes is now the worm's reward; audit that every new dazed state shows the chevron (table test over kinds that set `stunT`), since Necesse players report melee feeling weak.

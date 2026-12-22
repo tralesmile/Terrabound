@@ -111,6 +111,11 @@ export function placeDunes(world: World): number {
   return n;
 }
 
+/** True when (x, y) is inside a buried dune vault (its chests are the Dunegold find). */
+export function inVault(world: World, x: number, y: number): boolean {
+  return world.structures.some((s) => s.kind === 'vault' && x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1);
+}
+
 /** Area naming: the Dune Sea mood holds while inside a sea's box (with a margin), with hysteresis. */
 export const DUNE_AREA = { enter: 0, leave: 6 };
 

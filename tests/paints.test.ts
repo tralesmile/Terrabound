@@ -8,9 +8,9 @@ import { SAVE_VERSION, defaultSave, parseSave, serializeSave } from '../src/sim/
 const withDone = (...ids: string[]) => ({ ...newAwards(), done: ids });
 
 describe('suit paints', () => {
-  it('every gold award unlocks exactly one paint; the only other paint is the drowned-hall find', () => {
+  it('every gold award unlocks exactly one paint; the only other paints are set-piece finds', () => {
     const gold = AWARDS.filter((a) => a.tier === 3).map((a) => a.id).sort();
-    expect(PAINTS.map((p) => p.award).sort()).toEqual([...gold, 'salvage1'].sort());
+    expect(PAINTS.map((p) => p.award).sort()).toEqual([...gold, 'salvage1', 'vault1'].sort());
     expect(new Set(PAINT_IDS).size).toBe(PAINTS.length);
     for (const p of PAINTS) {
       expect(p.c1).toMatch(/^#[0-9a-f]{6}$/);

@@ -1,6 +1,6 @@
 /**
  * Suit paints: cosmetic suit colours, one per gold award (Terraria-style vanity for long goals),
- * plus set-piece finds that only one place gives (Tidewater: the drowned halls).
+ * plus set-piece finds that only one place gives (Tidewater: the drowned halls; Dunegold: the buried dune vaults).
  * Pure data. Nothing is sold here and nothing expires; a paint is earned once and kept.
  * Saved as SaveData.paint (v25): a paint id, or null for the default look (colour follows armour tier).
  */
@@ -23,6 +23,7 @@ export const PAINTS: readonly PaintDef[] = [
   { id: 'scholar', name: 'Scholar', award: 'sci2', c1: '#36d0d8', c2: '#1f8a90' },
   { id: 'gilded', name: 'Gilded', award: 'up2', c1: '#ffd23a', c2: '#c9961a' },
   { id: 'hollow', name: 'Hollow', award: 'win', c1: '#f2eeff', c2: '#b88cff' },
+  { id: 'dunegold', name: 'Dunegold', award: 'vault1', c1: '#e8b45a', c2: '#a8702a' },
   { id: 'tidewater', name: 'Tidewater', award: 'salvage1', c1: '#3f7fe0', c2: '#234a96' },
 ];
 
