@@ -190,6 +190,12 @@ export class Sfx {
     this.tone(420 + power * 120, 0.12, 'sine', 0.06 + power * 0.08, 140);
   }
 
+  /** Running water nearby: a soft filtered trickle, louder with `level` (0..1); call a few times a second. */
+  flow(level: number): void {
+    if (level < 0.05 || !this.ok('flow', 380)) return;
+    this.noise(0.45, 0.02 + level * 0.09);
+  }
+
   handle(e: GameEvent): void {
     switch (e.t) {
       case 'dig':

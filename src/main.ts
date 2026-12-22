@@ -41,6 +41,7 @@ import { loadRaw, saveRaw } from './platform/storage';
 import { Fx, splashColor, splashPower } from './render/fx';
 import { scorchK } from './render/scorchfx';
 import { isLiquid } from './sim/liquids';
+import { flowLoudness } from './sim/flowsound';
 import { BODY_H } from './sim/physics';
 import { Renderer } from './render/renderer';
 import { ENEMY_ART_UNIT, ENEMY_LOOKS, ENEMY_W, TILE_COLORS, drawGallery, enemyFrame, spriteDebris } from './render/sprites';
@@ -593,6 +594,7 @@ function boot(): void {
   let musicMood: Mood | null = null;
   // Splash on entering/leaving a pool and air bubbles from the helmet while under (cosmetic only).
   let prevLiquid = 0;
+  let flowT = 0;
   const liquidKind = (t: number): 'water' | 'acid' | 'magma' => (t === T.ACID_POOL ? 'acid' : t === T.MAGMA ? 'magma' : 'water');
   const liquidTop = (x: number, y: number): number => {
     const tx = Math.floor(x);
@@ -611,6 +613,11 @@ function boot(): void {
       if (fx.splash(b.x, top, p, splashColor(kind)) > 0) sfx.splash(p);
     }
     prevLiquid = now;
+    flowT -= dt;
+    if (flowT <= 0) {
+      flowT = 0.4;
+      sfx.flow(flowLoudness(game.world, b.x, b.y - BODY_H / 2));
+    }
     const head = game.world.get(Math.floor(b.x), Math.floor(b.y - BODY_H + 0.3));
     fx.bubbles(dt, now !== 0 && isLiquid(head), b.x, b.y - BODY_H + 0.4, game.facing, liquidKind(now) === 'water' ? '#cfeeff' : splashColor(liquidKind(now)).foam);
   };

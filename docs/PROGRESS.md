@@ -1769,3 +1769,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** running-water sound; fully distinct Mk II/III icon shapes.
 
 **Known issues:** ship ~10 min; full vitest run exceeds 2 min in one call, use timeouts.
+
+## 2026-12-22 Scheduled run 172
+
+**Done:** Running-water sound: `flowLoudness` (`src/sim/flowsound.ts`) scores falling streams and thin films within 10 tiles; `sfx.flow` plays a soft trickle scaled by it, polled every 0.4 s in `liquidFx`. Still pools stay silent. Tests in `tests/flowsound.test.ts`. No save change. No review or research (lean; Tuesday).
+
+**Next:** fully distinct Mk II/III icon shapes.
+
+**Known issues:** ship ~10 min; run vitest with timeouts.
