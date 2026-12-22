@@ -1406,8 +1406,27 @@ export function gearTier(id: string): number {
 }
 
 /** Draw an icon with its top-left at (x, y), each art pixel s screen px. */
+/** Empty cells that touch a filled cell (4-neighbour), inside the icon grid: the outline ring used for Mk II/III. */
+export function tierRing(rows: readonly string[]): [number, number][] {
+  const filled = (r: number, c: number): boolean => r >= 0 && r < rows.length && c >= 0 && c < rows[r].length && rows[r][c] !== ' ';
+  const out: [number, number][] = [];
+  for (let r = 0; r < ICON; r++) for (let c = 0; c < ICON; c++) {
+    if (filled(r, c)) continue;
+    if (filled(r - 1, c) || filled(r + 1, c) || filled(r, c - 1) || filled(r, c + 1)) out.push([r, c]);
+  }
+  return out;
+}
+
 export function drawIcon(ctx: CanvasRenderingContext2D, id: ItemId | Tool | string, x: number, y: number, s: number, flip = false): void {
   const d = iconDef(id);
+  const ringTier = gearTier(id);
+  if (ringTier > 1) {
+    ctx.fillStyle = ringTier === 3 ? 'rgba(255,214,90,0.55)' : 'rgba(190,225,255,0.45)';
+    for (const [r, c] of tierRing(d.rows)) {
+      const cx = flip ? ICON - 1 - c : c;
+      ctx.fillRect(Math.round(x + cx * s), Math.round(y + r * s), Math.ceil(s), Math.ceil(s));
+    }
+  }
   for (let r = 0; r < d.rows.length; r++) {
     const row = d.rows[r];
     for (let c = 0; c < row.length; c++) {

@@ -1777,3 +1777,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** fully distinct Mk II/III icon shapes.
 
 **Known issues:** ship ~10 min; run vitest with timeouts.
+
+## 2026-12-22 Scheduled run 173
+
+**Done:** Mk II/III gear icons now get a 1px glow ring (silver-blue for Mk II, gold for Mk III) via `tierRing` in `icons.ts`, on top of the pips. Test in `tests/icons.test.ts`. No save change. No review or research (lean; Tuesday).
+
+**Next:** next unchecked BACKLOG item (weapon classes / defence).
+
+**Known issues:** ship ~10 min.
