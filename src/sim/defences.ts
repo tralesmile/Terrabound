@@ -7,7 +7,7 @@ import { clearLine } from './dronepath';
 import { ENEMIES, type Enemy } from './enemies';
 import { MACHINE_TILES } from './power';
 export { TURRET_DRAW } from './power';
-import { CHEW_TIME } from './raids';
+import { CHEW_TIME, chewTarget } from './raids';
 import { T } from './tiles';
 import type { World } from './world';
 
@@ -164,4 +164,22 @@ export function baseGauge(turrets: number, charge: number, cap: number): { text:
   if (turrets <= 0 || cap <= 0) return null;
   const pct = Math.round((Math.max(0, Math.min(cap, charge)) / cap) * 100);
   return { text: `BASE ${pct}%`, low: pct < 25 };
+}
+
+/** A base block a raider is chewing right now, with how far gone it is (0..1). For the wall-HP crack bar. Pure. */
+export interface WallWear { x: number; y: number; frac: number }
+
+/** Blocks under chewing: one entry per block (the most worn), only while chew progress is above zero. Pure. */
+export function wallWear(world: World, enemies: readonly Enemy[]): WallWear[] {
+  const out = new Map<number, WallWear>();
+  for (const e of enemies) {
+    if (!e.raid || e.hp <= 0 || (e.chew ?? 0) <= 0) continue;
+    const c = chewTarget(world, e);
+    if (!c) continue;
+    const frac = Math.min(1, (e.chew ?? 0) / chewTime(world.get(c.x, c.y)));
+    const k = c.y * 100000 + c.x;
+    const old = out.get(k);
+    if (!old || old.frac < frac) out.set(k, { x: c.x, y: c.y, frac });
+  }
+  return [...out.values()];
 }

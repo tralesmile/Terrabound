@@ -1801,3 +1801,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more summoners/defence (shield dome, wall HP).
 
 **Known issues:** ship ~10 min.
+
+## 2026-12-23 Scheduled run 176
+
+**Done:** Wall HP: a bar drains over the base block a raider is chewing (renderer) with pure `wallWear` in `defences.ts`; test in `tests/raidpolish.test.ts`. No save change. No review or research (lean; Wednesday). Note: repo had no `dev` branch, created it from main.
+
+**Next:** shield dome, Hollow Surge tie-in; more summoners.
+
+**Known issues:** ship ~10 min.

@@ -70,6 +70,8 @@ import { hash2 } from '../sim/rng';
 import { ITEMS, T, TILES, invTotal, type ItemId } from '../sim/tiles';
 import { isLiquid, levelAt as liquidLevel } from '../sim/liquids';
 import { W } from '../sim/world';
+import { chewTarget } from '../sim/raids';
+import { chewTime } from '../sim/defences';
 import { BODY_H } from '../sim/physics';
 import { clingPose } from './cling';
 import { HIT_SQUASH_TIME, hitSquash, hurtSquash, hurtVignette, softFlash, magmaBubble, magmaEmber, magmaPulse, squashScale, type Fx, crouchSquash, rearScale, stretchScale } from './fx';
@@ -737,6 +739,19 @@ export class Renderer {
         ctx.fillRect(ex - 2 * scale, cy, scale, scale);
         ctx.fillRect(ex - scale, cy + scale, 2 * scale, scale);
         ctx.fillRect(ex + scale, cy, scale, scale);
+      }
+      if (e.raid && (e.chew ?? 0) > 0) {
+        // Wall HP: a bar over the block being chewed that drains as the raider gnaws through it.
+        const c = chewTarget(game.world, e);
+        if (c) {
+          const frac = Math.min(1, (e.chew ?? 0) / chewTime(game.world.get(c.x, c.y)));
+          const bx = this.sx(c.x, shakeX);
+          const by = this.sy(c.y, shakeY) - 3 * scale;
+          ctx.fillStyle = '#1a0d00';
+          ctx.fillRect(bx, by, ts, 2 * scale);
+          ctx.fillStyle = frac > 0.66 ? '#ff4a3a' : '#ffcf4a';
+          ctx.fillRect(bx, by, Math.round(ts * (1 - frac)), 2 * scale);
+        }
       }
       if (e.teach) {
         // A teacher (first of its kind) wears a bobbing amber "!" until its harmless first touch.

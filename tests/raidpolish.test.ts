@@ -134,3 +134,19 @@ describe('turret tiers and shield wall', () => {
     expect(chewTime(T.SHIELD)).toBe(CHEW_TIME * SHIELD_MULT);
   });
 });
+
+import { wallWear } from '../src/sim/defences';
+describe('wall wear (wall HP bar)', () => {
+  it('reports the chewed block with progress, and nothing when idle', () => {
+    const w = flat();
+    w.set(56, 19, T.REINFORCED);
+    const e = makeEnemy(1, 'crawler', 55.5, 20);
+    e.raid = true;
+    e.dir = 1;
+    expect(wallWear(w, [e])).toEqual([]);
+    e.chew = (CHEW_TIME * REINFORCED_MULT) / 2;
+    const out = wallWear(w, [e]);
+    expect(out.length).toBe(1);
+    expect(out[0].frac).toBeCloseTo(0.5);
+  });
+});
