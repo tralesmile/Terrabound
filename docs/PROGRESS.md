@@ -1793,3 +1793,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more summoners/defence (shield dome, wall HP); distinct Longshot/Needler silhouettes.
 
 **Known issues:** ship ~10 min.
+
+## 2026-12-23 Scheduled run 175
+
+**Done:** Distinct held-weapon silhouettes for Longshot (long barrel with scope) and Needler (needle-spike rack) in `icons.ts`; test in `tests/heldfx.test.ts`. No save change. No review or research (lean; Wednesday).
+
+**Next:** more summoners/defence (shield dome, wall HP).
+
+**Known issues:** ship ~10 min.

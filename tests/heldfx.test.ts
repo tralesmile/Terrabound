@@ -35,6 +35,12 @@ describe('held weapon art', () => {
     expect(outlinePixels(iconDef('blade').rows, 12).length).toBeGreaterThan(10);
   });
 
+  it('Longshot and Needler have their own silhouettes', () => {
+    const ids = ['longshot', 'needler', 'hunting_rifle', 'twin_blaster'];
+    for (const id of ids) for (const r of iconDef(id).rows) expect(r.length).toBe(12);
+    expect(new Set(ids.map((i) => iconDef(i).rows.join('|'))).size).toBe(4);
+  });
+
   it('weapons have their own silhouettes, 12 columns wide, not the shared blade or pistol', () => {
     for (const id of ['plasma_axe', 'arc_spear', 'hunter_knife', 'junk_hammer', 'thorn_whip', 'hunting_rifle', 'twin_blaster', 'scatter_gun', 'bomb_launcher']) {
       expect(weaponShapeOf(id)).toBeTruthy();

@@ -1348,6 +1348,8 @@ const WEAPON_SHAPES: Record<string, string[]> = {
   whip: ['      ooo   ', '     oaaao  ', '      oobao ', '        oao ', '       oao  ', '      oao   ', '    ooao    ', '   oaoo     ', '  ococ      ', ' ococ       ', 'ooo         ', '            '],
   rifle: ['            ', '            ', '   ooooooooo', 'ooccbbbbbbbo', 'ocaaaaaaoooo', 'ooooocdo    ', '    occo    ', '    ooo     ', '            ', '            ', '            ', '            '],
   twin: ['            ', ' oooooooo   ', ' obbbbbbao  ', ' oooooooooo ', ' obbbbbbaao ', ' oooocdooooo', '    ocdo    ', '    occo    ', '    ooo     ', '            ', '            ', '            '],
+  longshot: ['            ', '          oo', 'oooooooooobo', 'occbbbbbbbbo', 'ocaaaaaaooo ', 'ooooocdo    ', '    occo    ', '    ooo     ', '            ', '            ', '            ', '            '],
+  needler: ['            ', '            ', ' o  o  o    ', ' ob ob ob   ', ' oooooooooo ', ' ocaaaaaabbo', ' ocaaaaaaoo ', ' oooocdoo   ', '    ocdo    ', '    occo    ', '    ooo     ', '            '],
   scatter: ['            ', '            ', '  oooooooooo', ' ocbbbbbbbbo', ' ocaaaaaaaao', ' ocbbbbbbbbo', '  ooocdoooo ', '    ocdo    ', '    occo    ', '    ooo     ', '            ', '            '],
   glaive: ['     oo     ', '    oaao    ', '    oaao ooo', '    oabooaao', '     oaoaao ', '  oooocco   ', ' oaaocco    ', 'oaaoooao    ', 'ooo oabo    ', '    oaao    ', '    oaao    ', '     oo     '],
   mine: ['            ', '            ', '    o  o    ', '   o oo o   ', '  ooccccoo  ', ' occaaaaaco ', ' ocabbbbaco ', ' occaaaaaco ', '  oooooooo  ', '            ', '            ', '            '],
@@ -1358,7 +1360,7 @@ const WEAPON_SHAPES: Record<string, string[]> = {
 };
 const WEAPON_SHAPE: Record<string, string> = {
   plasma_axe: 'axe', arc_spear: 'spear', hunter_knife: 'knife', parry_blade: 'knife', junk_hammer: 'hammer', thorn_whip: 'whip',
-  longshot: 'rifle', needler: 'twin', hunting_rifle: 'rifle', rail_rifle: 'rifle', prism_lance: 'rifle', twin_blaster: 'twin', logic_repeater: 'twin',
+  longshot: 'longshot', needler: 'needler', hunting_rifle: 'rifle', rail_rifle: 'rifle', prism_lance: 'rifle', twin_blaster: 'twin', logic_repeater: 'twin',
   scatter_gun: 'scatter', bomb_launcher: 'launcher', ember_cannon: 'launcher',
   saw_glaive: 'glaive', mine_layer: 'mine', turret_pod: 'pod', wisp_staff: 'wisp', pup_whistle: 'pup',
 };
