@@ -1785,3 +1785,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** next unchecked BACKLOG item (weapon classes / defence).
 
 **Known issues:** ship ~10 min.
+
+## 2026-12-23 Scheduled run 174
+
+**Done:** Two craftable ranged weapons, data-only in `gear.ts`: Longshot (rail, 40 dmg, 1.5 s, pierces) and Needler (pulse, 3 dmg, 0.09 s); icons reuse rifle/twin shapes. Test in `tests/weaponset.test.ts`. No save change. No review or research (lean; Wednesday).
+
+**Next:** more summoners/defence (shield dome, wall HP); distinct Longshot/Needler silhouettes.
+
+**Known issues:** ship ~10 min.

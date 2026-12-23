@@ -104,6 +104,8 @@ export type GearId =
   | 'ember_cannon'
   | 'frost_core'
   | 'logic_repeater'
+  | 'longshot'
+  | 'needler'
   | 'ai_crown'
   | 'plasma_saber'
   | 'echo_edge'
@@ -167,6 +169,8 @@ export const GEAR: Record<GearId, GearDef> = {
   thorn_whip: { name: 'Thorn whip', slot: 'melee', desc: 'Vine Queen trophy: 4.5 tile reach, 20 damage', cost: {}, mod: { meleeDmg: 20, meleeRange: 4.5, meleeCd: 0.32 }, bossOnly: true, color: '#7fcf5a', accent: '#ff7ab8' },
   prism_lance: { name: 'Prism lance', slot: 'ranged', desc: 'Golem trophy: piercing beam, 26 damage', cost: {}, mod: { ranged: 'rail', rangedDmg: 26, rangedCd: 0.4 }, bossOnly: true, color: '#d8b8ff', accent: '#8ff4ff' },
   ember_cannon: { name: 'Ember cannon', slot: 'ranged', desc: 'Wyrm trophy: heavy bombs, 34 damage', cost: {}, mod: { ranged: 'bomb', rangedDmg: 34, rangedCd: 0.7 }, bossOnly: true, color: '#ff8a3c', accent: '#ffd24a' },
+  longshot: { name: 'Longshot', slot: 'ranged', desc: 'Slow, heavy piercing slug, 40 damage. Make it count', cost: { metal: 6, crystal: 4, circuit: 2 }, mod: { ranged: 'rail', rangedDmg: 40, rangedCd: 1.5, pierce: true }, color: '#8fb4d8', accent: '#e8f6ff' },
+  needler: { name: 'Needler', slot: 'ranged', desc: 'Spits needles very fast, 3 damage each', cost: { iron_scrap: 14, copper_wire: 8, crystal: 2 }, mod: { ranged: 'pulse', rangedDmg: 3, rangedCd: 0.09 }, color: '#7be0a8', accent: '#d8ffe8' },
   logic_repeater: { name: 'Logic repeater', slot: 'ranged', desc: 'Warden trophy: rapid piercing bolts, 18 damage', cost: {}, mod: { ranged: 'rail', rangedDmg: 18, rangedCd: 0.22 }, bossOnly: true, color: '#5aff9a', accent: '#eaffd0' },
   frost_core: { name: 'Frost core armor', slot: 'body', desc: 'Titan trophy: 35% armor, +40 health', cost: {}, mod: { armor: 0.35, maxHp: 40 }, bossOnly: true, color: '#e6f6ff', accent: '#36e0e8' },
   ai_crown: { name: 'Crown of the Hollow', slot: 'head', desc: 'Final trophy: 20% armor, +4 light, +50% dig speed', cost: {}, mod: { armor: 0.2, light: 4, digMul: 1.5 }, bossOnly: true, color: '#ff5aff', accent: '#ffffff' },

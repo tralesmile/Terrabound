@@ -18,3 +18,15 @@ describe('hunting weapon set', () => {
     expect(GEAR.hunting_rifle.mod.rangedCd).toBeGreaterThan(GEAR.rail_rifle.mod.rangedCd ?? 0);
   });
 });
+
+describe('longshot and needler', () => {
+  it('sit at opposite ends of the ranged range and are craftable', () => {
+    for (const id of ['longshot', 'needler'] as const) {
+      expect(GEAR[id].bossOnly).toBeFalsy();
+      expect(Object.keys(GEAR[id].cost).length).toBeGreaterThan(0);
+    }
+    expect(GEAR.longshot.mod.rangedDmg).toBeGreaterThan(GEAR.hunting_rifle.mod.rangedDmg ?? 99);
+    expect(GEAR.longshot.mod.rangedCd).toBeGreaterThan(1);
+    expect(GEAR.needler.mod.rangedCd).toBeLessThan(GEAR.twin_blaster.mod.rangedCd ?? 0);
+  });
+});
