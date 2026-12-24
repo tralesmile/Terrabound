@@ -244,3 +244,16 @@ describe('base gauge chip', () => {
     expect(baseGauge(2, 500, 100)?.text).toBe('BASE 100%');
   });
 });
+
+import { shieldField, chewTime as chewT } from '../src/sim/defences';
+import { T as TT } from '../src/sim/tiles';
+describe('shield field', () => {
+  it('scales shield walls with battery charge, nothing else', () => {
+    expect(shieldField(0)).toBe(1);
+    expect(shieldField(1)).toBe(1.5);
+    expect(shieldField(NaN)).toBe(1);
+    expect(shieldField(9)).toBe(1.5);
+    expect(chewT(TT.SHIELD, 1)).toBeCloseTo(chewT(TT.SHIELD, 0) * 1.5);
+    expect(chewT(TT.REINFORCED, 1)).toBe(chewT(TT.REINFORCED, 0));
+  });
+});

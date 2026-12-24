@@ -29,7 +29,7 @@ const NOTES: Partial<Record<number, string>> = {
   [T.DRONE]: 'Sends a drone to mine nearby blocks.',
   [T.TURRET]: 'Shoots raiders near the base while powered.',
   [T.SPIKES]: 'Hurts enemies that walk over it.',
-  [T.SHIELD]: 'Hardest wall there is.',
+  [T.SHIELD]: 'Hardest wall there is, up to 50% tougher with a charged base battery.',
   [T.SAPLING]: 'Grows into a tree on soil.',
   [T.SPRINKLER]: 'Waters crops next to it.',
   [T.POT]: 'Unlocks meal recipes at the workshop.',

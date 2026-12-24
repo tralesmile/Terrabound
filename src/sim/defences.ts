@@ -47,9 +47,14 @@ export interface TurretShot {
   id: number;
 }
 
+/** Shield walls draw on the base battery: a full battery makes them 50% tougher, an empty one leaves the plain wall. Pure. */
+export function shieldField(charge01: number): number {
+  return 1 + 0.5 * Math.max(0, Math.min(1, Number.isFinite(charge01) ? charge01 : 0));
+}
+
 /** Seconds of chewing to knock a base block loose: reinforced walls take REINFORCED_MULT times longer. Pure. */
-export function chewTime(tile: number): number {
-  if (tile === T.SHIELD) return CHEW_TIME * SHIELD_MULT;
+export function chewTime(tile: number, charge01 = 0): number {
+  if (tile === T.SHIELD) return CHEW_TIME * SHIELD_MULT * shieldField(charge01);
   return tile === T.REINFORCED ? CHEW_TIME * REINFORCED_MULT : CHEW_TIME;
 }
 

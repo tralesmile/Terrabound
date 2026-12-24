@@ -3638,7 +3638,7 @@ export class Game {
       }
       e.chew = (e.chew ?? 0) + dt;
       const tile = w.get(c.x, c.y);
-      if (e.chew >= chewTime(tile)) {
+      if (e.chew >= chewTime(tile, this.power.cap > 0 ? this.power.charge / this.power.cap : 0)) {
         e.chew = 0;
         r.chewed++;
         const item = removeTile(w, c.x, c.y).drop;

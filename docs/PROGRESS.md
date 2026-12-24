@@ -1809,3 +1809,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** shield dome, Hollow Surge tie-in; more summoners.
 
 **Known issues:** ship ~10 min.
+
+## 2026-12-24 Scheduled run 177
+
+**Done:** Shield-wall field: shield walls take up to 50% longer to chew with a charged base battery (`shieldField` in `defences.ts`, wired in raid chew); tooltip updated; test in `tests/defences.test.ts`. No save change. No review or research (lean; Thursday). Local checkout lacked `dev`; fetch origin/dev before work.
+
+**Next:** Hollow Surge tie-in; more summoners.
+
+**Known issues:** ship ~10 min.
