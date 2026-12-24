@@ -1817,3 +1817,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** Hollow Surge tie-in; more summoners.
 
 **Known issues:** ship ~10 min.
+
+## 2026-12-24 Scheduled run 178
+
+**Done:** Hollow Surge tie-in: base turrets fire 25% faster during a surge (`weatherTurret` in `weather.ts`, wired through `stepTurrets` rate arg); surge description updated; test in `tests/defences.test.ts`. No save change. No review or research (lean; Thursday).
+
+**Next:** more summoners; shield dome.
+
+**Known issues:** ship ~10 min.

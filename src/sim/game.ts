@@ -74,7 +74,7 @@ import { BIOME_BOSSES, BOSS_IDS, GATE_BOSSES, FINAL_BOSS, ARENA_HALF, ATTACK_TIM
 import { B, BIOMES, type BiomeId } from './biomes';
 import { LAYERS, layerAt, openGates } from './layers';
 import { HAIL, type HailWhy } from './hail';
-import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, weatherSolar, weatherSpawn, type WeatherKind } from './weather';
+import { METEOR_RATE, weatherAt, weatherDrain, weatherEnemy, weatherSolar, weatherSpawn, weatherTurret, type WeatherKind } from './weather';
 import { MAX_PART, VEHICLES, bayAt, bayCharge, cargoLoad, cargoOf, defaultGarage, isVehicle, parkOffset, partCost, partsOf, vehicleStats, type PartId, type PartLevels, type VehicleId } from './garage';
 import { activeTierKeys, setStates, type SetId, type SetState } from './sets';
 import { ACC_SLOTS, GEAR, airJumpSources, gearStats, sanitizeGear, toggleAccessory, type GearId, type GearSlot, type GearStats, type Loadout } from './gear';
@@ -3590,7 +3590,7 @@ export class Game {
   /** Base turrets shoot, spike traps bite (defences.ts). */
   private stepDefences(dt: number): void {
     if (this.turrets.length > 0) {
-      for (const sh of stepTurrets(this.world, this.turrets, this.enemies, this.power.ratio, dt, this.upgrades.turret ?? 0)) {
+      for (const sh of stepTurrets(this.world, this.turrets, this.enemies, this.power.ratio, dt, this.upgrades.turret ?? 0, weatherTurret(this.weather))) {
         const en = this.enemies.find((x) => x.id === sh.id);
         if (en && en.hp > 0) {
           this.damageEnemy(en, turretStats(this.upgrades.turret ?? 0).dmg, Math.sign(sh.tx - sh.x) || 1, 'defence');

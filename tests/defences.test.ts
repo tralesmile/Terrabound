@@ -257,3 +257,11 @@ describe('shield field', () => {
     expect(chewT(TT.REINFORCED, 1)).toBe(chewT(TT.REINFORCED, 0));
   });
 });
+
+describe('surge turrets', () => {
+  it('weatherTurret speeds fire only in a surge', async () => {
+    const { weatherTurret } = await import('../src/sim/weather');
+    expect(weatherTurret('surge')).toBe(1.25);
+    expect(weatherTurret('clear')).toBe(1);
+  });
+});

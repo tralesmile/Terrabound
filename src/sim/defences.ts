@@ -97,12 +97,12 @@ export function turretTarget(world: World, t: Turret, enemies: readonly Enemy[],
  * Step every turret. `power` is the grid's met share (0..1): no power, no shots; half power, half the fire rate.
  * Mutates cooldown and aim; returns the shots fired this step (the game applies the damage). Pure.
  */
-export function stepTurrets(world: World, turrets: Turret[], enemies: readonly Enemy[], power: number, dt: number, tier = 0): TurretShot[] {
+export function stepTurrets(world: World, turrets: Turret[], enemies: readonly Enemy[], power: number, dt: number, tier = 0, rate = 1): TurretShot[] {
   const shots: TurretShot[] = [];
   if (power <= 0) return shots;
   const st = turretStats(tier);
   for (const t of turrets) {
-    t.cd = Math.max(0, t.cd - dt * Math.min(1, power));
+    t.cd = Math.max(0, t.cd - dt * Math.min(1, power) * rate);
     if (t.cd > 0) continue;
     const e = turretTarget(world, t, enemies, st.range);
     if (!e) continue;

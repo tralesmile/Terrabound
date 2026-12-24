@@ -18,7 +18,7 @@ export const WEATHER: Record<WeatherKind, WeatherDef> = {
   dust: { name: 'Dust storm', desc: 'Visibility drops on the surface' },
   meteors: { name: 'Meteor shower', desc: 'Falling stars bring rare ore: watch the sky!' },
   eclipse: { name: 'Eclipse', desc: 'Darkness at noon: stronger enemies, richer loot' },
-  surge: { name: 'Hollow surge', desc: 'The Hollow stirs at dusk: more enemies below, richer crystal drops' },
+  surge: { name: 'Hollow surge', desc: 'The Hollow stirs at dusk: more enemies below, richer crystal drops, base turrets fire 25% faster' },
   flare: { name: 'Solar flare', desc: 'Solar cells at base make 50% more power: charge your batteries' },
   acid: { name: 'Acid rain', desc: 'Corrosive rain: batteries drain 15% faster on dives, but enemies drop extra crystals' },
   magnetic: { name: 'Magnetic storm', desc: 'Batteries drain 25% faster on dives: bank early' },
@@ -75,6 +75,11 @@ export function weatherDrain(kind: WeatherKind): number {
 /** Enemy spawn interval multiplier on dives: a Hollow surge brings them 40% faster. */
 export function weatherSpawn(kind: WeatherKind): number {
   return kind === 'surge' ? 0.6 : 1;
+}
+
+/** Base turret fire-rate multiplier: a Hollow surge makes them cycle 25% faster (the base fights back). */
+export function weatherTurret(kind: WeatherKind): number {
+  return kind === 'surge' ? 1.25 : 1;
 }
 
 /** Solar output multiplier at base: a solar flare gives cells 50% more. */
