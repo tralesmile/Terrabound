@@ -29,9 +29,9 @@ export interface Wisp {
 }
 
 /** Call a wisp, fading the oldest when too many. Returns the one that faded, if any. */
-export function callWisp(ws: Wisp[], x: number, y: number): Wisp | undefined {
+export function callWisp(ws: Wisp[], x: number, y: number, max: number = WISP.max): Wisp | undefined {
   ws.push({ x, y, t: 0, cd: 0.4, ph: ws.length ? ws[ws.length - 1].ph + 0.5 : 0 });
-  return ws.length > WISP.max ? ws.shift() : undefined;
+  return ws.length > max ? ws.shift() : undefined;
 }
 
 /** Where the wisp wants to be: on a bobbing orbit around the owner. */

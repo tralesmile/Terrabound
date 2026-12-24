@@ -48,3 +48,17 @@ describe('wisp staff', () => {
     expect(g.wisps.length).toBe(0);
   });
 });
+
+describe('hive staff', () => {
+  it('allows five wisps, each weaker than the Wisp staff', () => {
+    const s = gearStats({ ranged: 'hive_staff' });
+    expect(s.ranged).toBe('wisp');
+    expect(s.wispMax).toBe(5);
+    expect(gearStats({ ranged: 'wisp_staff' }).wispMax).toBe(0);
+    expect(s.rangedDmg).toBeLessThan(gearStats({ ranged: 'wisp_staff' }).rangedDmg);
+    const ws: Wisp[] = [];
+    for (let i = 0; i < 6; i++) callWisp(ws, i, 0, s.wispMax);
+    expect(ws.length).toBe(5);
+    expect(ws[0].x).toBe(1);
+  });
+});

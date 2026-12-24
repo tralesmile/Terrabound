@@ -1825,3 +1825,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more summoners; shield dome.
 
 **Known issues:** ship ~10 min.
+
+## 2026-12-24 Scheduled run 179
+
+**Done:** Hive staff summoner: up to five weaker wisps at once (`wispMax` gear stat, `callWisp` max arg); test in `tests/wisp.test.ts`. No save change. No review or research (lean; Thursday).
+
+**Next:** more summoners; shield dome.
+
+**Known issues:** ship ~10 min; plain `npm run check | tail` can exceed the 2 min tool timeout, run via `npm run ship` with a long timeout.

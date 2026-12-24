@@ -45,6 +45,8 @@ export interface GearStats {
   echoStrike: number;
   /** Parry blade: seconds after a swing in which one hit is turned aside (0 = none). */
   parry: number;
+  /** Summon staff: how many wisps may orbit at once (0 = the default of WISP.max). */
+  wispMax: number;
 }
 
 export interface GearDef {
@@ -78,6 +80,7 @@ export type GearId =
   | 'mine_layer'
   | 'turret_pod'
   | 'wisp_staff'
+  | 'hive_staff'
   | 'surge_ring'
   | 'ward_charm'
   | 'prospector_lens'
@@ -177,6 +180,7 @@ export const GEAR: Record<GearId, GearDef> = {
   plasma_saber: { name: 'Plasma saber', slot: 'melee', desc: 'Deep-layer blade: 40 damage, 3 tile reach', cost: { plasma: 8, circuit: 6, metal: 10 }, mod: { meleeDmg: 40, meleeRange: 3, meleeCd: 0.3 }, color: '#ff5a8a', accent: '#ffd0e0' },
   pup_whistle: { name: 'Pup whistle', slot: 'ranged', desc: 'Whistle up a robot pup that runs at foes and bites for 30 s. One at a time, no battery', cost: { iron_scrap: 6, metal: 4, copper_wire: 4, circuit: 2 }, mod: { ranged: 'pup', rangedDmg: 20, rangedCd: 1 }, color: '#c9a36b', accent: '#ffe08a' },
   wisp_staff: { name: 'Wisp staff', slot: 'ranged', desc: 'Call a wisp that circles you and zaps the nearest foe for 25 s. Two at once, no battery', cost: { iron_scrap: 6, crystal: 6, plasma: 2, circuit: 3 }, mod: { ranged: 'wisp', rangedDmg: 22, rangedCd: 1 }, color: '#9be8ff', accent: '#ffffff' },
+  hive_staff: { name: 'Hive staff', slot: 'ranged', desc: 'Call weak wisps that swarm you: up to five at once for 25 s, 9 damage a zap. No battery', cost: { metal: 6, crystal: 8, plasma: 3, circuit: 4 }, mod: { ranged: 'wisp', rangedDmg: 13, rangedCd: 0.6, wispMax: 5 }, color: '#b8ffb0', accent: '#ffffff' },
   turret_pod: { name: 'Turret pod', slot: 'ranged', desc: 'Lob a pod: it sticks and pings the nearest foe for 18 s. Two at once, no battery', cost: { iron_scrap: 8, metal: 8, copper_wire: 8, crystal: 4 }, mod: { ranged: 'turret', rangedDmg: 24, rangedCd: 0.8 }, color: '#4a6a8a', accent: '#6ee7ff' },
   mine_layer: { name: 'Mine layer', slot: 'ranged', desc: 'Lob a mine: it sticks, arms, and blasts foes that come close. Three at once, no battery', cost: { iron_scrap: 8, metal: 6, copper_wire: 6, crystal: 3 }, mod: { ranged: 'mine', rangedDmg: 26, rangedCd: 0.6 }, color: '#6b7a8a', accent: '#ffd24a' },
   parry_blade: { name: 'Parry blade', slot: 'melee', desc: 'Time a swing as a foe strikes: the hit is turned aside, it is thrown back and you get 8 battery', cost: { iron_scrap: 8, metal: 5, crystal: 2 }, mod: { meleeDmg: 10, meleeRange: 2.2, meleeCd: 0.4, parry: 0.28 }, color: '#7fd0ff', accent: '#ffffff' },
@@ -255,6 +259,7 @@ export const BASE_STATS: GearStats = {
   leech: 0,
   echoStrike: 0,
   parry: 0,
+  wispMax: 0,
 };
 
 /** Combine the equipped gear and worn accessories into one stat block. */
@@ -288,6 +293,7 @@ export function gearStats(equip: Loadout, acc: readonly GearId[] = []): GearStat
     if (m.rangedCd !== undefined) s.rangedCd = m.rangedCd;
     if (m.echoStrike !== undefined) s.echoStrike = m.echoStrike;
     if (m.parry !== undefined) s.parry = m.parry;
+    if (m.wispMax !== undefined) s.wispMax = m.wispMax;
   }
   // Armor set bonuses (sets.ts): 2- and 3-piece tiers stack on top of the pieces' own stats.
   for (const m of setMods(equip)) {

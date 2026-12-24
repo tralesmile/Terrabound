@@ -2818,7 +2818,7 @@ export class Game {
       return;
     }
     if (g.ranged === 'wisp') {
-      callWisp(this.wisps, ox, oy - 1);
+      callWisp(this.wisps, ox, oy - 1, g.wispMax || WISP.max);
       this.emit({ t: 'minearm', x: ox, y: oy });
       return;
     }
