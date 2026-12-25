@@ -1833,3 +1833,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more summoners; shield dome.
 
 **Known issues:** ship ~10 min; plain `npm run check | tail` can exceed the 2 min tool timeout, run via `npm run ship` with a long timeout.
+
+## 2026-12-25 Scheduled run 180
+
+**Done:** Fixed wall HP bar ignoring the shield field (bar finished early on charged shield walls); shared `chargeFrac` in `defences.ts` used by sim and renderer; test in `tests/defences.test.ts`. No save change. No review or research (lean; Friday).
+
+**Next:** more summoners; shield dome.
+
+**Known issues:** ship takes ~15 min; run it in the background (nohup) and poll the log, a foreground call hits the 10 min tool timeout.

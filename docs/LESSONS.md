@@ -603,3 +603,5 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - (run 158) The full gate is longer than the 10-minute tool limit: start `npm run ship` (and the baseline check) with `nohup ... &` and poll the log. A new `GameEvent` name can collide with an existing one (`catch` is fishing's); run `tsc` right after adding one. Bolts fly at chest height and skim low foes: give a new projectile its own hit size and test it on a crawler.
 
 - 2026-12-20: new accessories must have desc starting "Accessory" (tests/accessories.test.ts). Run `npx vitest run` fully before `npm run ship` (cheap) so a 10-min gate is not wasted.
+
+- 2026-12-25: renderer recomputed chew time without the battery charge, so the HP bar disagreed with the sim. Guard: both now call `chargeFrac`+`chewTime`; derive display values from the same helper as the sim.
