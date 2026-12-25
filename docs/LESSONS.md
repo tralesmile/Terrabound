@@ -605,3 +605,5 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - 2026-12-20: new accessories must have desc starting "Accessory" (tests/accessories.test.ts). Run `npx vitest run` fully before `npm run ship` (cheap) so a 10-min gate is not wasted.
 
 - 2026-12-25: renderer recomputed chew time without the battery charge, so the HP bar disagreed with the sim. Guard: both now call `chargeFrac`+`chewTime`; derive display values from the same helper as the sim.
+
+- **Lava frame-time probe is flaky on a loaded box** (run 181: failed twice at 14 vs 8 ms with no code near it, passed the third time at 13.3 vs 10.5). Guard: if only that probe fails and nothing touched lava/renderer draw cost, rerun ship once or twice before profiling; do not weaken it.
