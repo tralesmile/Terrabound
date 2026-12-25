@@ -265,3 +265,13 @@ describe('surge turrets', () => {
     expect(weatherTurret('clear')).toBe(1);
   });
 });
+
+import { chargeFrac } from '../src/sim/defences';
+describe('chargeFrac', () => {
+  it('clamps and handles no battery', () => {
+    expect(chargeFrac(5, 0)).toBe(0);
+    expect(chargeFrac(5, 10)).toBe(0.5);
+    expect(chargeFrac(50, 10)).toBe(1);
+    expect(chargeFrac(-1, 10)).toBe(0);
+  });
+});

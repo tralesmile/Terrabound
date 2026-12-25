@@ -90,7 +90,7 @@ import { automationHint, stepGrid, newPower, scanMachines, stepSmelting, stepMin
 import { DRONE_ROLES, ENEMY_NEAR, HP_LOW, DEEP_AT, RULE_MAX, ROLE_INFO, sanitizeRules, type DroneRule, listBays, nextRole, roleOf, stepFieldDrones, surveyBays, syncDrones, type DroneEvent, type DroneRole, type FieldDrone, GUARD_DMG } from './drones';
 import { FULL, LIQUID_HZ, coolMagma, flowLiquids, isLiquid, levelAt } from './liquids';
 import { isNight, DAY_LENGTH } from './daynight';
-import { SPIKE_DMG, SPIKE_TICK, turretStats, chewTime, machineGoal, spikeVictims, stepTurrets, syncTurrets, type Turret } from './defences';
+import { chargeFrac, SPIKE_DMG, SPIKE_TICK, turretStats, chewTime, machineGoal, spikeVictims, stepTurrets, syncTurrets, type Turret } from './defences';
 import { findRooms, mountOk, roomHint, type Room } from './rooms';
 import { RESEARCH, applyResearch, researchMissing, type ResearchId } from './research';
 import { REFORGE_COST, applyPrefixes, rollReforge, type PrefixId, type WeaponSlot } from './rarity';
@@ -3638,7 +3638,7 @@ export class Game {
       }
       e.chew = (e.chew ?? 0) + dt;
       const tile = w.get(c.x, c.y);
-      if (e.chew >= chewTime(tile, this.power.cap > 0 ? this.power.charge / this.power.cap : 0)) {
+      if (e.chew >= chewTime(tile, chargeFrac(this.power.charge, this.power.cap))) {
         e.chew = 0;
         r.chewed++;
         const item = removeTile(w, c.x, c.y).drop;

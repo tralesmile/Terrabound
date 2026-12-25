@@ -58,6 +58,11 @@ export function chewTime(tile: number, charge01 = 0): number {
   return tile === T.REINFORCED ? CHEW_TIME * REINFORCED_MULT : CHEW_TIME;
 }
 
+/** Base battery charge 0..1 (0 when there is no battery). Pure. */
+export function chargeFrac(charge: number, cap: number): number {
+  return cap > 0 ? Math.max(0, Math.min(1, charge / cap)) : 0;
+}
+
 /** Turret tiles in the base strip, keeping cooldown and aim for turrets that were already there. Pure. */
 export function syncTurrets(world: World, prev: Turret[]): Turret[] {
   const out: Turret[] = [];
