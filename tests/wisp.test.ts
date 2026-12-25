@@ -62,3 +62,16 @@ describe('hive staff', () => {
     expect(ws[0].x).toBe(1);
   });
 });
+
+describe('lone star staff', () => {
+  it('keeps one strong wisp, a new call replaces it', () => {
+    const s = gearStats({ ranged: 'lone_star_staff' });
+    expect(s.wispMax).toBe(1);
+    expect(s.rangedDmg).toBeGreaterThan(gearStats({ ranged: 'wisp_staff' }).rangedDmg);
+    const ws: Wisp[] = [];
+    callWisp(ws, 0, 0, s.wispMax);
+    callWisp(ws, 5, 0, s.wispMax);
+    expect(ws.length).toBe(1);
+    expect(ws[0].x).toBe(5);
+  });
+});

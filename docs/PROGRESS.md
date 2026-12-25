@@ -1849,3 +1849,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more summoners; furniture/room score.
 
 **Known issues:** ship ~15 min (run in background).
+
+## 2026-12-25 Scheduled run 182
+
+**Done:** Lone star staff summoner: one strong wisp (40 damage a zap, `wispMax` 1); gear entry, icon, test in `tests/wisp.test.ts`. No save change. No review or research (lean; Friday).
+
+**Next:** more summoners; furniture/room score.
+
+**Known issues:** ship ~15 min (run in background).
