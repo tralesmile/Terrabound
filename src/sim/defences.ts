@@ -58,6 +58,18 @@ export function chewTime(tile: number, charge01 = 0): number {
   return tile === T.REINFORCED ? CHEW_TIME * REINFORCED_MULT : CHEW_TIME;
 }
 
+/** Shield dome: a plain or reinforced block touching a shield wall (4 neighbours) is 25% tougher too, so one shield wall shades its row. Pure. */
+export function domeMult(world: World, x: number, y: number): number {
+  if (world.get(x, y) === T.SHIELD) return 1;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (world.get(x + dx, y + dy) === T.SHIELD) return 1.25;
+  return 1;
+}
+
+/** Chew seconds for the block at x,y including the battery field and the dome. Pure. */
+export function chewNeed(world: World, x: number, y: number, charge01 = 0): number {
+  return chewTime(world.get(x, y), charge01) * domeMult(world, x, y);
+}
+
 /** Base battery charge 0..1 (0 when there is no battery). Pure. */
 export function chargeFrac(charge: number, cap: number): number {
   return cap > 0 ? Math.max(0, Math.min(1, charge / cap)) : 0;
@@ -186,7 +198,7 @@ export function wallWear(world: World, enemies: readonly Enemy[]): WallWear[] {
     if (!e.raid || e.hp <= 0 || (e.chew ?? 0) <= 0) continue;
     const c = chewTarget(world, e);
     if (!c) continue;
-    const frac = Math.min(1, (e.chew ?? 0) / chewTime(world.get(c.x, c.y)));
+    const frac = Math.min(1, (e.chew ?? 0) / chewNeed(world, c.x, c.y));
     const k = c.y * 100000 + c.x;
     const old = out.get(k);
     if (!old || old.frac < frac) out.set(k, { x: c.x, y: c.y, frac });

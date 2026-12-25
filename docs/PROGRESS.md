@@ -1841,3 +1841,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more summoners; shield dome.
 
 **Known issues:** ship takes ~15 min; run it in the background (nohup) and poll the log, a foreground call hits the 10 min tool timeout.
+
+## 2026-12-25 Scheduled run 181
+
+**Done:** Shield dome: blocks touching a shield wall take 25% longer to chew (`domeMult`, `chewNeed` in `defences.ts`; used by raid chew, wall HP bar and renderer); test in `tests/defences.test.ts`. No save change. No review or research (lean; Friday).
+
+**Next:** more summoners; furniture/room score.
+
+**Known issues:** ship ~15 min (run in background).

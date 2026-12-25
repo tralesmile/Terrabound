@@ -275,3 +275,18 @@ describe('chargeFrac', () => {
     expect(chargeFrac(-1, 10)).toBe(0);
   });
 });
+
+import { domeMult, chewNeed } from '../src/sim/defences';
+describe('shield dome', () => {
+  it('toughens blocks touching a shield wall only', () => {
+    const w = new World(40, 40, 3);
+    w.set(10, 10, TT.SHIELD);
+    w.set(11, 10, TT.REINFORCED);
+    w.set(20, 10, TT.REINFORCED);
+    expect(domeMult(w, 11, 10)).toBe(1.25);
+    expect(domeMult(w, 10, 10)).toBe(1);
+    expect(domeMult(w, 20, 10)).toBe(1);
+    expect(chewNeed(w, 11, 10)).toBeCloseTo(chewT(TT.REINFORCED) * 1.25);
+    expect(chewNeed(w, 20, 10)).toBe(chewT(TT.REINFORCED));
+  });
+});
