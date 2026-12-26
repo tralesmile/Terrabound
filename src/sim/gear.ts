@@ -82,6 +82,7 @@ export type GearId =
   | 'wisp_staff'
   | 'hive_staff'
   | 'lone_star_staff'
+  | 'trio_staff'
   | 'surge_ring'
   | 'ward_charm'
   | 'prospector_lens'
@@ -183,6 +184,7 @@ export const GEAR: Record<GearId, GearDef> = {
   wisp_staff: { name: 'Wisp staff', slot: 'ranged', desc: 'Call a wisp that circles you and zaps the nearest foe for 25 s. Two at once, no battery', cost: { iron_scrap: 6, crystal: 6, plasma: 2, circuit: 3 }, mod: { ranged: 'wisp', rangedDmg: 22, rangedCd: 1 }, color: '#9be8ff', accent: '#ffffff' },
   hive_staff: { name: 'Hive staff', slot: 'ranged', desc: 'Call weak wisps that swarm you: up to five at once for 25 s, 9 damage a zap. No battery', cost: { metal: 6, crystal: 8, plasma: 3, circuit: 4 }, mod: { ranged: 'wisp', rangedDmg: 13, rangedCd: 0.6, wispMax: 5 }, color: '#b8ffb0', accent: '#ffffff' },
   lone_star_staff: { name: 'Lone star staff', slot: 'ranged', desc: 'Call one strong wisp for 25 s: 40 damage a zap, a new call replaces it. No battery', cost: { metal: 8, crystal: 10, plasma: 4, circuit: 5 }, mod: { ranged: 'wisp', rangedDmg: 57, rangedCd: 1.4, wispMax: 1 }, color: '#ffe9a0', accent: '#ffffff' },
+  trio_staff: { name: 'Trio staff', slot: 'ranged', desc: 'Call three steady wisps for 25 s: 18 damage a zap, a new call replaces the oldest. No battery', cost: { metal: 7, crystal: 9, plasma: 3, circuit: 4 }, mod: { ranged: 'wisp', rangedDmg: 26, rangedCd: 0.9, wispMax: 3 }, color: '#c8b0ff', accent: '#ffffff' },
   turret_pod: { name: 'Turret pod', slot: 'ranged', desc: 'Lob a pod: it sticks and pings the nearest foe for 18 s. Two at once, no battery', cost: { iron_scrap: 8, metal: 8, copper_wire: 8, crystal: 4 }, mod: { ranged: 'turret', rangedDmg: 24, rangedCd: 0.8 }, color: '#4a6a8a', accent: '#6ee7ff' },
   mine_layer: { name: 'Mine layer', slot: 'ranged', desc: 'Lob a mine: it sticks, arms, and blasts foes that come close. Three at once, no battery', cost: { iron_scrap: 8, metal: 6, copper_wire: 6, crystal: 3 }, mod: { ranged: 'mine', rangedDmg: 26, rangedCd: 0.6 }, color: '#6b7a8a', accent: '#ffd24a' },
   parry_blade: { name: 'Parry blade', slot: 'melee', desc: 'Time a swing as a foe strikes: the hit is turned aside, it is thrown back and you get 8 battery', cost: { iron_scrap: 8, metal: 5, crystal: 2 }, mod: { meleeDmg: 10, meleeRange: 2.2, meleeCd: 0.4, parry: 0.28 }, color: '#7fd0ff', accent: '#ffffff' },

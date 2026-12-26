@@ -1857,3 +1857,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more summoners; furniture/room score.
 
 **Known issues:** ship ~15 min (run in background).
+
+## 2026-12-26 Scheduled run 183
+
+**Done:** Trio staff summoner (three wisps, 18 damage a zap); gear entry, icon, test in `tests/wisp.test.ts`. No save change. No review or research (lean; Saturday).
+
+**Next:** more summoners; furniture/room score.
+
+**Known issues:** ship ~15 min (run in background). Starting `npm run check` right after editing files can race the edit; write code first, then run the gate.

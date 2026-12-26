@@ -75,3 +75,15 @@ describe('lone star staff', () => {
     expect(ws[0].x).toBe(5);
   });
 });
+
+describe('trio staff', () => {
+  it('keeps three wisps between hive and wisp staff damage', () => {
+    const s = gearStats({ ranged: 'trio_staff' });
+    expect(s.wispMax).toBe(3);
+    expect(s.rangedDmg).toBeGreaterThan(gearStats({ ranged: 'hive_staff' }).rangedDmg);
+    expect(s.rangedDmg).toBeGreaterThan(gearStats({ ranged: 'wisp_staff' }).rangedDmg);
+    const ws: Wisp[] = [];
+    for (let i = 0; i < 4; i++) callWisp(ws, i, 0, s.wispMax);
+    expect(ws.length).toBe(3);
+  });
+});
