@@ -1865,3 +1865,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more summoners; furniture/room score.
 
 **Known issues:** ship ~15 min (run in background). Starting `npm run check` right after editing files can race the edit; write code first, then run the gate.
+
+## 2026-12-26 Scheduled run 184
+
+**Done:** Gale staff summoner (four quick wisps, 12 damage a zap); gear entry, icon, test in `tests/wisp.test.ts`. No save change. No review or research (lean; Saturday).
+
+**Next:** furniture/room score checklist polish; other weapon classes (summoners are plentiful now).
+
+**Known issues:** ship ~15 min (run in background). A fresh clone's local `main` can be stale: `git checkout -B dev origin/main` before editing.
