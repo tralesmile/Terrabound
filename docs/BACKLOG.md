@@ -48,7 +48,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 
 ### P12-C Build and automate (more to do and build)
 
-- [ ] Furniture and decor sets plus a room quality score with a visible checklist that decides which robot moves in (`rooms.ts`).
+- [ ] (run 185: room hint shows a [x]/[ ] checklist of space, light, table, bed) Furniture and decor sets plus a room quality score with a visible checklist that decides which robot moves in (`rooms.ts`).
 - [ ] (run 102: timer and AND gate now live here; they drive `charges.ts`) Wiring and logic: switch, pressure plate, timer, AND/OR gate, signal lamp, door, trap; extends `lasergrid` and `power`.
 - [ ] Logistics (conveyors, sorters, depots) ONLY if it adds real decisions (placement, throughput, defence, drone hauling). Earlier runs dropped conveyors because the stash is shared; revisit only with that test in mind, otherwise skip.
 - [ ] Drone programming v2: more conditions and actions, builder and farmer drones, path visualisation, copy-paste blueprints of a base section.

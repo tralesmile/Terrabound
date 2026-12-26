@@ -1873,3 +1873,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** furniture/room score checklist polish; other weapon classes (summoners are plentiful now).
 
 **Known issues:** ship ~15 min (run in background). A fresh clone's local `main` can be stale: `git checkout -B dev origin/main` before editing.
+
+## 2026-12-26 Scheduled run 185
+
+**Done:** Room checklist (`roomChecklist` in `rooms.ts`): the room hint now ends with `[x] space [x] light [ ] table [ ] bed`; tests in `tests/rooms.test.ts`. No save change. No review or research (lean; Saturday).
+
+**Next:** more furniture sets; other weapon classes.
+
+**Known issues:** ship ~15 min.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { World } from '../src/sim/world';
 import { T, TILES, ITEMS, PLACEABLE } from '../src/sim/tiles';
-import { FURNITURE, ROOM_MAX, ROOM_MIN, findRooms, roomAt, roomEdges, roomHint } from '../src/sim/rooms';
+import { FURNITURE, ROOM_MAX, ROOM_MIN, findRooms, roomAt, roomChecklist, roomEdges, roomHint } from '../src/sim/rooms';
 import { BASE_KEEP, captureBase, stampBase } from '../src/sim/base';
 import { recipeById } from '../src/sim/recipes';
 import { FURNITURE_ART, screenLines } from '../src/render/furniture';
@@ -112,11 +112,13 @@ describe('rooms', () => {
     expect(r?.valid).toBe(false);
     expect(r?.missing).toEqual(['a light', 'a table', 'a bed']);
     expect(roomHint(r ?? null)).toContain('needs a light, a table, a bed');
+    expect(roomChecklist(r!)).toBe('[x] space [ ] light [ ] table [ ] bed');
     w.set(56, 18, T.BED);
     w.set(57, 18, T.TABLE);
     w.set(59, 16, T.TORCH);
     r = roomAt(w, 57, 17);
     expect(r?.valid).toBe(true);
+    expect(roomChecklist(r!)).toBe('[x] space [x] light [x] table [x] bed');
     expect(r?.comfort).toBe(0);
     w.set(58, 18, T.POT_PLANT);
     w.set(57, 16, T.SCREEN);

@@ -199,6 +199,12 @@ export function findRooms(world: World): Room[] {
   return out;
 }
 
+/** Home checklist in plain words: "[x] space [x] light [ ] table [ ] bed". Pure. */
+export function roomChecklist(r: Room): string {
+  const item = (ok: boolean, name: string): string => `${ok ? '[x]' : '[ ]'} ${name}`;
+  return [item(!r.missing.includes('more space'), 'space'), item(r.light, 'light'), item(r.table, 'table'), item(r.bed, 'bed')].join(' ');
+}
+
 /** One-line hint for the player standing in a room (null outside rooms). Pure. */
 export function roomHint(r: Room | null): string | null {
   if (!r) return null;
@@ -206,7 +212,7 @@ export function roomHint(r: Room | null): string | null {
     const more = r.ideas.length ? `, add ${r.ideas.slice(0, 2).join(' or ')}` : '';
     return `Room ready: a robot can move in here (comfort ${r.comfort}/${COMFORT_MAX}${more})`;
   }
-  return `Room: needs ${r.missing.join(', ')} (Fabricator)`;
+  return `Room: needs ${r.missing.join(', ')} (Fabricator). ${roomChecklist(r)}`;
 }
 
 /**
