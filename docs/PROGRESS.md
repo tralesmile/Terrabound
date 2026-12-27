@@ -1881,3 +1881,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more furniture sets; other weapon classes.
 
 **Known issues:** ship ~15 min.
+
+## 2026-12-27 Scheduled run 186
+
+**Done:** Duo staff summoner (two steady wisps, 28 damage a zap); gear entry, icon, test in `tests/wisp.test.ts`. No save change. No review or research (lean; Sunday).
+
+**Next:** more furniture sets; non-summoner weapon classes.
+
+**Known issues:** ship ~15 min. Local `dev` was missing: `git checkout -B dev origin/main`.

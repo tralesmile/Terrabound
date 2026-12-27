@@ -98,3 +98,14 @@ describe('gale staff', () => {
     expect(ws.length).toBe(4);
   });
 });
+
+describe('duo staff', () => {
+  it('keeps two steady wisps', () => {
+    const s = gearStats({ ranged: 'duo_staff' });
+    expect(s.wispMax).toBe(2);
+    expect(s.rangedDmg).toBeGreaterThan(gearStats({ ranged: 'trio_staff' }).rangedDmg);
+    const ws: Wisp[] = [];
+    for (let i = 0; i < 4; i++) callWisp(ws, i, 0, s.wispMax);
+    expect(ws.length).toBe(2);
+  });
+});
