@@ -609,3 +609,5 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - **Lava frame-time probe is flaky on a loaded box** (run 181: failed twice at 14 vs 8 ms with no code near it, passed the third time at 13.3 vs 10.5). Guard: if only that probe fails and nothing touched lava/renderer draw cost, rerun ship once or twice before profiling; do not weaken it.
 
 - Run 184: local `main`/detached HEAD was behind origin; edits silently missed files. Guard: start with `git fetch && git checkout -B dev origin/main`.
+
+- Run 187: started `npm run ship` before committing; it exits at once on a dirty tree. Guard: `git commit` first, then ship.

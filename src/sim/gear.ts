@@ -85,6 +85,7 @@ export type GearId =
   | 'trio_staff'
   | 'gale_staff'
   | 'duo_staff'
+  | 'rivet_hammer'
   | 'surge_ring'
   | 'ward_charm'
   | 'prospector_lens'
@@ -189,6 +190,7 @@ export const GEAR: Record<GearId, GearDef> = {
   trio_staff: { name: 'Trio staff', slot: 'ranged', desc: 'Call three steady wisps for 25 s: 18 damage a zap, a new call replaces the oldest. No battery', cost: { metal: 7, crystal: 9, plasma: 3, circuit: 4 }, mod: { ranged: 'wisp', rangedDmg: 26, rangedCd: 0.9, wispMax: 3 }, color: '#c8b0ff', accent: '#ffffff' },
   gale_staff: { name: 'Gale staff', slot: 'ranged', desc: 'Call four quick wisps for 25 s: 12 damage a zap, a new call replaces the oldest. No battery', cost: { metal: 7, crystal: 9, plasma: 3, circuit: 4 }, mod: { ranged: 'wisp', rangedDmg: 17, rangedCd: 0.7, wispMax: 4 }, color: '#a0ffe0', accent: '#ffffff' },
   duo_staff: { name: 'Duo staff', slot: 'ranged', desc: 'Call two steady wisps for 25 s: 28 damage a zap, a new call replaces the oldest. No battery', cost: { metal: 6, crystal: 7, plasma: 2, circuit: 3 }, mod: { ranged: 'wisp', rangedDmg: 28, rangedCd: 0.9, wispMax: 2 }, color: '#c0e0ff', accent: '#ffffff' },
+  rivet_hammer: { name: 'Rivet hammer', slot: 'melee', desc: 'Slow, heavy swings: 32 damage, 2 tile reach. Hits hard, misses hurt', cost: { iron_scrap: 14, metal: 8, copper_wire: 4 }, mod: { meleeDmg: 32, meleeRange: 2, meleeCd: 0.62 }, color: '#a8b0c0', accent: '#ffb347' },
   turret_pod: { name: 'Turret pod', slot: 'ranged', desc: 'Lob a pod: it sticks and pings the nearest foe for 18 s. Two at once, no battery', cost: { iron_scrap: 8, metal: 8, copper_wire: 8, crystal: 4 }, mod: { ranged: 'turret', rangedDmg: 24, rangedCd: 0.8 }, color: '#4a6a8a', accent: '#6ee7ff' },
   mine_layer: { name: 'Mine layer', slot: 'ranged', desc: 'Lob a mine: it sticks, arms, and blasts foes that come close. Three at once, no battery', cost: { iron_scrap: 8, metal: 6, copper_wire: 6, crystal: 3 }, mod: { ranged: 'mine', rangedDmg: 26, rangedCd: 0.6 }, color: '#6b7a8a', accent: '#ffd24a' },
   parry_blade: { name: 'Parry blade', slot: 'melee', desc: 'Time a swing as a foe strikes: the hit is turned aside, it is thrown back and you get 8 battery', cost: { iron_scrap: 8, metal: 5, crystal: 2 }, mod: { meleeDmg: 10, meleeRange: 2.2, meleeCd: 0.4, parry: 0.28 }, color: '#7fd0ff', accent: '#ffffff' },

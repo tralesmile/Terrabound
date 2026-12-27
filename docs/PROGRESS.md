@@ -1889,3 +1889,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more furniture sets; non-summoner weapon classes.
 
 **Known issues:** ship ~15 min. Local `dev` was missing: `git checkout -B dev origin/main`.
+
+## 2026-12-27 Scheduled run 187
+
+**Done:** Rivet hammer (slow heavy melee, 32 damage, hammer silhouette); test in `tests/wisp.test.ts`. No save change. No review or research (lean; Sunday).
+
+**Next:** more furniture sets; ranged/melee classes beyond summoners.
+
+**Known issues:** ship ~15 min; ship refuses uncommitted changes, so commit before running it (lost ~9 min this run).

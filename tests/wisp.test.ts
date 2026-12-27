@@ -109,3 +109,12 @@ describe('duo staff', () => {
     expect(ws.length).toBe(2);
   });
 });
+
+describe('rivet hammer', () => {
+  it('hits harder but slower than the knife', () => {
+    const h = gearStats({ melee: 'rivet_hammer' });
+    const k = gearStats({ melee: 'hunter_knife' });
+    expect(h.meleeDmg).toBeGreaterThan(k.meleeDmg);
+    expect(h.meleeCd).toBeGreaterThan(k.meleeCd);
+  });
+});
