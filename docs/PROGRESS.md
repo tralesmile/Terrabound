@@ -1897,3 +1897,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more furniture sets; ranged/melee classes beyond summoners.
 
 **Known issues:** ship ~15 min; ship refuses uncommitted changes, so commit before running it (lost ~9 min this run).
+
+## 2026-12-27 Scheduled run 188
+
+**Done:** Cutlass (balanced melee, 18 damage, 2.4 reach, 0.28 s); gear entry, icon, test in `tests/wisp.test.ts`. No save change. No review or research (lean; Sunday).
+
+**Next:** more furniture sets; ranged classes beyond summoners.
+
+**Known issues:** ship ~15 min. Fresh clone has no local `dev`: `git checkout -b dev origin/dev`.

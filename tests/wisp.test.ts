@@ -118,3 +118,11 @@ describe('rivet hammer', () => {
     expect(h.meleeCd).toBeGreaterThan(k.meleeCd);
   });
 });
+
+describe('cutlass', () => {
+  it('sits between the knife and the axe', () => {
+    const c = gearStats({ melee: 'cutlass' });
+    expect(c.meleeDmg).toBeGreaterThan(gearStats({ melee: 'hunter_knife' }).meleeDmg);
+    expect(c.meleeDmg).toBeLessThan(gearStats({ melee: 'plasma_axe' }).meleeDmg);
+  });
+});
