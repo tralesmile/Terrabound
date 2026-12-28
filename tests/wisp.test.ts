@@ -124,5 +124,11 @@ describe('cutlass', () => {
     const c = gearStats({ melee: 'cutlass' });
     expect(c.meleeDmg).toBeGreaterThan(gearStats({ melee: 'hunter_knife' }).meleeDmg);
     expect(c.meleeDmg).toBeLessThan(gearStats({ melee: 'plasma_axe' }).meleeDmg);
+describe('sidewinder', () => {
+  it('is a mid-rate pulse sidearm between needler and longshot', () => {
+    const s = gearStats({ ranged: 'sidewinder' });
+    expect(s.rangedDmg).toBeGreaterThan(gearStats({ ranged: 'needler' }).rangedDmg);
+    expect(s.rangedDmg).toBeLessThan(gearStats({ ranged: 'longshot' }).rangedDmg);
+    expect(s.rangedCd).toBeGreaterThan(gearStats({ ranged: 'needler' }).rangedCd);
   });
 });

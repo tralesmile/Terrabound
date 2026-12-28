@@ -1905,3 +1905,10 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more furniture sets; ranged classes beyond summoners.
 
 **Known issues:** ship ~15 min. Fresh clone has no local `dev`: `git checkout -b dev origin/dev`.
+## 2026-12-28 Scheduled run 189
+
+**Done:** Sidewinder (steady pulse sidearm, 9 damage, 0.2 s); gear entry, icon reuse, test in `tests/wisp.test.ts`. No save change. No review or research (lean; Monday review skipped, not first-run check).
+
+**Next:** more furniture sets; ranged variety beyond pulse.
+
+**Known issues:** ship ~15 min (run in background; `npm run check` alone exceeds 10 min foreground). Fresh clone: `git checkout -B dev origin/main`.
