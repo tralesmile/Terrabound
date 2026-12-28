@@ -116,6 +116,7 @@ export type GearId =
   | 'longshot'
   | 'needler'
   | 'sidewinder'
+  | 'hailer'
   | 'ai_crown'
   | 'plasma_saber'
   | 'echo_edge'
@@ -181,6 +182,7 @@ export const GEAR: Record<GearId, GearDef> = {
   ember_cannon: { name: 'Ember cannon', slot: 'ranged', desc: 'Wyrm trophy: heavy bombs, 34 damage', cost: {}, mod: { ranged: 'bomb', rangedDmg: 34, rangedCd: 0.7 }, bossOnly: true, color: '#ff8a3c', accent: '#ffd24a' },
   longshot: { name: 'Longshot', slot: 'ranged', desc: 'Slow, heavy piercing slug, 40 damage. Make it count', cost: { metal: 6, crystal: 4, circuit: 2 }, mod: { ranged: 'rail', rangedDmg: 40, rangedCd: 1.5, pierce: true }, color: '#8fb4d8', accent: '#e8f6ff' },
   sidewinder: { name: 'Sidewinder', slot: 'ranged', desc: 'Steady sidearm: 9 damage a shot, quick trigger', cost: { iron_scrap: 8, copper_wire: 5, circuit: 1 }, mod: { ranged: 'pulse', rangedDmg: 9, rangedCd: 0.2 }, color: '#d0a060', accent: '#fff0c0' },
+  hailer: { name: 'Hailer', slot: 'ranged', desc: 'Rapid short-range spread, 5 damage a bolt', cost: { iron_scrap: 16, copper_wire: 8, circuit: 1 }, mod: { ranged: 'scatter', rangedDmg: 5, rangedCd: 0.32 }, color: '#c8c0d8', accent: '#ffe0a0' },
   needler: { name: 'Needler', slot: 'ranged', desc: 'Spits needles very fast, 3 damage each', cost: { iron_scrap: 14, copper_wire: 8, crystal: 2 }, mod: { ranged: 'pulse', rangedDmg: 3, rangedCd: 0.09 }, color: '#7be0a8', accent: '#d8ffe8' },
   logic_repeater: { name: 'Logic repeater', slot: 'ranged', desc: 'Warden trophy: rapid piercing bolts, 18 damage', cost: {}, mod: { ranged: 'rail', rangedDmg: 18, rangedCd: 0.22 }, bossOnly: true, color: '#5aff9a', accent: '#eaffd0' },
   frost_core: { name: 'Frost core armor', slot: 'body', desc: 'Titan trophy: 35% armor, +40 health', cost: {}, mod: { armor: 0.35, maxHp: 40 }, bossOnly: true, color: '#e6f6ff', accent: '#36e0e8' },

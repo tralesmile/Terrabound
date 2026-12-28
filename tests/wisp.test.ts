@@ -135,3 +135,13 @@ describe('sidewinder', () => {
     expect(s.rangedCd).toBeGreaterThan(gearStats({ ranged: 'needler' }).rangedCd);
   });
 });
+
+describe('hailer', () => {
+  it('is a faster, lighter scatter than the scatter gun', () => {
+    const h = gearStats({ ranged: 'hailer' });
+    const g = gearStats({ ranged: 'scatter_gun' });
+    expect(h.ranged).toBe('scatter');
+    expect(h.rangedCd).toBeLessThan(g.rangedCd);
+    expect(h.rangedDmg).toBeLessThan(g.rangedDmg);
+  });
+});
