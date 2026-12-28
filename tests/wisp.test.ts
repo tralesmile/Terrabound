@@ -123,6 +123,9 @@ describe('cutlass', () => {
   it('sits between the knife and the axe', () => {
     const c = gearStats({ melee: 'cutlass' });
     expect(c.meleeDmg).toBeGreaterThan(gearStats({ melee: 'hunter_knife' }).meleeDmg);
+  });
+});
+
     expect(c.meleeDmg).toBeLessThan(gearStats({ melee: 'plasma_axe' }).meleeDmg);
 describe('sidewinder', () => {
   it('is a mid-rate pulse sidearm between needler and longshot', () => {
