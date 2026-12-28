@@ -1920,3 +1920,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more furniture sets; ranged variety beyond pulse and scatter.
 
 **Known issues:** ship ~15 min; run in background. Fresh clone: `git checkout -B dev origin/main` (re-fetch first).
+
+## 2026-12-28 Scheduled run 191
+
+**Done:** Stinger (flurry dagger, 7 damage, 0.12 s, 1.8 reach); gear entry, icon reuse, test in `tests/wisp.test.ts`. No save change. No review or research (lean).
+
+**Next:** more furniture sets; melee/ranged variety.
+
+**Known issues:** ship ~15 min; run in background. Fresh clone: `git checkout -B dev origin/main`.

@@ -145,3 +145,13 @@ describe('hailer', () => {
     expect(h.rangedDmg).toBeLessThan(g.rangedDmg);
   });
 });
+
+describe('stinger', () => {
+  it('is the fastest, lightest melee with short reach', () => {
+    const s = gearStats({ melee: 'stinger' });
+    const c = gearStats({ melee: 'cutlass' });
+    expect(s.meleeCd).toBeLessThan(c.meleeCd);
+    expect(s.meleeDmg).toBeLessThan(c.meleeDmg);
+    expect(s.meleeRange).toBeLessThan(c.meleeRange);
+  });
+});
