@@ -118,6 +118,7 @@ export type GearId =
   | 'sidewinder'
   | 'hailer'
   | 'stinger'
+  | 'pike'
   | 'ai_crown'
   | 'plasma_saber'
   | 'echo_edge'
@@ -185,6 +186,7 @@ export const GEAR: Record<GearId, GearDef> = {
   sidewinder: { name: 'Sidewinder', slot: 'ranged', desc: 'Steady sidearm: 9 damage a shot, quick trigger', cost: { iron_scrap: 8, copper_wire: 5, circuit: 1 }, mod: { ranged: 'pulse', rangedDmg: 9, rangedCd: 0.2 }, color: '#d0a060', accent: '#fff0c0' },
   hailer: { name: 'Hailer', slot: 'ranged', desc: 'Rapid short-range spread, 5 damage a bolt', cost: { iron_scrap: 16, copper_wire: 8, circuit: 1 }, mod: { ranged: 'scatter', rangedDmg: 5, rangedCd: 0.32 }, color: '#c8c0d8', accent: '#ffe0a0' },
   stinger: { name: 'Stinger', slot: 'melee', desc: 'Flurry dagger: 7 damage, very fast, short reach', cost: { iron_scrap: 10, copper_wire: 4 }, mod: { meleeDmg: 7, meleeRange: 1.8, meleeCd: 0.12 }, color: '#b8c8a0', accent: '#f0ffd0' },
+  pike: { name: 'Pike', slot: 'melee', desc: 'Longest reach 4.4 tiles, 20 damage, slow thrust', cost: { iron_scrap: 14, copper_wire: 6, crystal: 2 }, mod: { meleeDmg: 20, meleeRange: 4.4, meleeCd: 0.5 }, color: '#a8b0c0', accent: '#f0f4ff' },
   needler: { name: 'Needler', slot: 'ranged', desc: 'Spits needles very fast, 3 damage each', cost: { iron_scrap: 14, copper_wire: 8, crystal: 2 }, mod: { ranged: 'pulse', rangedDmg: 3, rangedCd: 0.09 }, color: '#7be0a8', accent: '#d8ffe8' },
   logic_repeater: { name: 'Logic repeater', slot: 'ranged', desc: 'Warden trophy: rapid piercing bolts, 18 damage', cost: {}, mod: { ranged: 'rail', rangedDmg: 18, rangedCd: 0.22 }, bossOnly: true, color: '#5aff9a', accent: '#eaffd0' },
   frost_core: { name: 'Frost core armor', slot: 'body', desc: 'Titan trophy: 35% armor, +40 health', cost: {}, mod: { armor: 0.35, maxHp: 40 }, bossOnly: true, color: '#e6f6ff', accent: '#36e0e8' },

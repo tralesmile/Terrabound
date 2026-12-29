@@ -155,3 +155,12 @@ describe('stinger', () => {
     expect(s.meleeRange).toBeLessThan(c.meleeRange);
   });
 });
+
+describe('pike', () => {
+  it('has the longest reach of the melee weapons and is slow', () => {
+    const p = gearStats({ melee: 'pike' });
+    const a = gearStats({ melee: 'arc_spear' });
+    expect(p.meleeRange).toBeGreaterThan(a.meleeRange);
+    expect(p.meleeCd).toBeGreaterThan(a.meleeCd);
+  });
+});

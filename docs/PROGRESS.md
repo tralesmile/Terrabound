@@ -1928,3 +1928,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more furniture sets; melee/ranged variety.
 
 **Known issues:** ship ~15 min; run in background. Fresh clone: `git checkout -B dev origin/main`.
+
+## 2026-12-29 Scheduled run 192
+
+**Done:** Pike (longest reach 4.4, 20 damage, 0.5 s); gear entry, icon reuse, test in `tests/wisp.test.ts`. No save change. No review or research (lean; Tuesday).
+
+**Next:** more furniture sets; melee/ranged variety.
+
+**Known issues:** ship ~15 min; run in background. Fresh clone: `git checkout -B dev origin/main`.
