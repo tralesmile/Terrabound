@@ -1944,3 +1944,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more furniture sets; weapon variety is near saturation, switch to rooms/wiring items.
 
 **Known issues:** ship ~15 min; run in background. Fresh clone: `git fetch && git checkout -B dev origin/main`, then `npm ci`.
+
+## 2026-12-29 Scheduled run 194
+
+**Done:** Wall shelf (wall-mounted decor, fifth comfort kind; recipe 2 rust + 1 crystal for 2); tile 96, item `shelf`, art, icon, tests in `tests/shelf.test.ts`; updated furniture count in `tests/rooms.test.ts`. No save change (tile appended). No review or research (lean; Tuesday).
+
+**Next:** more rooms/wiring items (signal lamp, switch).
+
+**Known issues:** full check takes ~8 min; run in background (`nohup`) and poll.
