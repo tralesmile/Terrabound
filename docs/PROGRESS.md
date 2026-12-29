@@ -1936,3 +1936,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more furniture sets; melee/ranged variety.
 
 **Known issues:** ship ~15 min; run in background. Fresh clone: `git checkout -B dev origin/main`.
+
+## 2026-12-29 Scheduled run 193
+
+**Done:** Bolter (heavy pulse sidearm, 14 damage, 0.38 s); gear entry, icon reuse, test in `tests/wisp.test.ts`. No save change. No review or research (lean; Tuesday).
+
+**Next:** more furniture sets; weapon variety is near saturation, switch to rooms/wiring items.
+
+**Known issues:** ship ~15 min; run in background. Fresh clone: `git fetch && git checkout -B dev origin/main`, then `npm ci`.

@@ -164,3 +164,13 @@ describe('pike', () => {
     expect(p.meleeCd).toBeGreaterThan(a.meleeCd);
   });
 });
+
+describe('bolter', () => {
+  it('is a heavier, slower pulse than the sidewinder', () => {
+    const b = gearStats({ ranged: 'bolter' });
+    const w = gearStats({ ranged: 'sidewinder' });
+    expect(b.ranged).toBe('pulse');
+    expect(b.rangedDmg).toBeGreaterThan(w.rangedDmg);
+    expect(b.rangedCd).toBeGreaterThan(w.rangedCd);
+  });
+});

@@ -119,6 +119,7 @@ export type GearId =
   | 'hailer'
   | 'stinger'
   | 'pike'
+  | 'bolter'
   | 'ai_crown'
   | 'plasma_saber'
   | 'echo_edge'
@@ -184,6 +185,7 @@ export const GEAR: Record<GearId, GearDef> = {
   ember_cannon: { name: 'Ember cannon', slot: 'ranged', desc: 'Wyrm trophy: heavy bombs, 34 damage', cost: {}, mod: { ranged: 'bomb', rangedDmg: 34, rangedCd: 0.7 }, bossOnly: true, color: '#ff8a3c', accent: '#ffd24a' },
   longshot: { name: 'Longshot', slot: 'ranged', desc: 'Slow, heavy piercing slug, 40 damage. Make it count', cost: { metal: 6, crystal: 4, circuit: 2 }, mod: { ranged: 'rail', rangedDmg: 40, rangedCd: 1.5, pierce: true }, color: '#8fb4d8', accent: '#e8f6ff' },
   sidewinder: { name: 'Sidewinder', slot: 'ranged', desc: 'Steady sidearm: 9 damage a shot, quick trigger', cost: { iron_scrap: 8, copper_wire: 5, circuit: 1 }, mod: { ranged: 'pulse', rangedDmg: 9, rangedCd: 0.2 }, color: '#d0a060', accent: '#fff0c0' },
+  bolter: { name: 'Bolter', slot: 'ranged', desc: 'Heavy pulse: 14 damage a bolt, measured trigger', cost: { iron_scrap: 12, copper_wire: 6, circuit: 1 }, mod: { ranged: 'pulse', rangedDmg: 14, rangedCd: 0.38 }, color: '#b87a50', accent: '#ffe0b0' },
   hailer: { name: 'Hailer', slot: 'ranged', desc: 'Rapid short-range spread, 5 damage a bolt', cost: { iron_scrap: 16, copper_wire: 8, circuit: 1 }, mod: { ranged: 'scatter', rangedDmg: 5, rangedCd: 0.32 }, color: '#c8c0d8', accent: '#ffe0a0' },
   stinger: { name: 'Stinger', slot: 'melee', desc: 'Flurry dagger: 7 damage, very fast, short reach', cost: { iron_scrap: 10, copper_wire: 4 }, mod: { meleeDmg: 7, meleeRange: 1.8, meleeCd: 0.12 }, color: '#b8c8a0', accent: '#f0ffd0' },
   pike: { name: 'Pike', slot: 'melee', desc: 'Longest reach 4.4 tiles, 20 damage, slow thrust', cost: { iron_scrap: 14, copper_wire: 6, crystal: 2 }, mod: { meleeDmg: 20, meleeRange: 4.4, meleeCd: 0.5 }, color: '#a8b0c0', accent: '#f0f4ff' },
