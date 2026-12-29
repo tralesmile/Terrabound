@@ -526,6 +526,7 @@ export const TILE_COLORS: Record<number, string> = {
   [T.BED_FOOT]: '#6a8ad8',
   [T.TABLE_END]: '#a07a4a',
   [T.CHAIR]: '#c9a35a',
+  [T.SHELF]: '#b08a52',
   [T.WINDOW]: '#9fd8ff',
   [T.LIFT]: '#5ad8ff',
   [T.AQUARIUM]: '#6ac8f0',

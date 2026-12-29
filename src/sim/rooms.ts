@@ -13,11 +13,11 @@ export const ROOM_MIN = 12;
 export const ROOM_MAX = 80;
 
 /** Placeable furniture tiles (non-solid, minable). The bed and table go down 2 tiles wide (wide.ts). */
-export const FURNITURE: ReadonlySet<number> = new Set<number>([T.TABLE, T.LAMP, T.SCREEN, T.POT_PLANT, T.BANNER, T.BED, T.CHAIR]);
+export const FURNITURE: ReadonlySet<number> = new Set<number>([T.TABLE, T.LAMP, T.SCREEN, T.POT_PLANT, T.BANNER, T.BED, T.CHAIR, T.SHELF]);
 /** Tiles that light a room. */
 export const ROOM_LIGHTS: ReadonlySet<number> = new Set<number>([T.TORCH, T.LAMP]);
 /** Decorations that add comfort (one point per kind). */
-export const DECOR: readonly number[] = [T.SCREEN, T.POT_PLANT, T.BANNER, T.CHAIR];
+export const DECOR: readonly number[] = [T.SCREEN, T.POT_PLANT, T.BANNER, T.CHAIR, T.SHELF];
 /** Showpiece blocks: an aquarium or neon block in the room's walls adds one comfort point. */
 export const FEATURE_TILES: ReadonlySet<number> = new Set<number>([T.AQUARIUM, T.NEON_CYAN, T.NEON_PINK]);
 /** Highest comfort score. */
@@ -68,7 +68,7 @@ function bounds(t: number): boolean {
 }
 
 /** Furniture that hangs on a wall: it needs a back wall behind it, or a block above or beside it. */
-export const WALL_MOUNTED: ReadonlySet<number> = new Set<number>([T.SCREEN, T.BANNER]);
+export const WALL_MOUNTED: ReadonlySet<number> = new Set<number>([T.SCREEN, T.BANNER, T.SHELF]);
 
 /**
  * Whether `tile` may go at (x, y) as far as mounting goes: wall-mounted pieces need a back wall
@@ -157,6 +157,7 @@ export function roomAt(world: World, x: number, y: number, leaked?: Set<number>)
     if (!decor.has(T.BANNER)) ideas.push('a banner');
     if (!decor.has(T.CHAIR)) ideas.push('a chair');
     if (!decor.has(T.SCREEN)) ideas.push('a screen');
+    if (!decor.has(T.SHELF)) ideas.push('a shelf');
   }
   const missing: string[] = [];
   if (cells.length < ROOM_MIN) missing.push('more space');

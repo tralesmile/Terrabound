@@ -46,6 +46,7 @@ export const RECIPES: Recipe[] = [
   { id: 'lamp', name: 'Lamp x2', out: 'lamp', qty: 2, cost: { iron_scrap: 1, crystal: 1 } },
   { id: 'screen', name: 'Wall screen x1', out: 'screen', qty: 1, cost: { metal: 1, copper_wire: 1 }, fab: 1 },
   { id: 'potplant', name: 'Potted plant x1', out: 'potplant', qty: 1, cost: { rust: 1, biomass: 2 } },
+  { id: 'shelf', name: 'Wall shelf x2 (decor: a room comfort point)', out: 'shelf', qty: 2, cost: { rust: 2, crystal: 1 } },
   { id: 'chair', name: 'Chair x2', out: 'chair', qty: 2, cost: { rust: 3 } },
   { id: 'window', name: 'Window x4', out: 'window', qty: 4, cost: { rust: 2, crystal: 1 } },
   { id: 'panel', name: 'Hull panel x4', out: 'panel', qty: 4, cost: { metal: 2 } },
