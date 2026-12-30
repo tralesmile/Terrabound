@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { World } from '../src/sim/world';
 import { T, TILES, ITEMS, PLACEABLE } from '../src/sim/tiles';
-import { pressSignals, stepSignals, SIGNAL } from '../src/sim/signal';
+import { pressSignals, stepSignals, toggleSwitch, SIGNAL } from '../src/sim/signal';
 import { BASE_KEEP } from '../src/sim/base';
 import { recipeById } from '../src/sim/recipes';
 import { iconDef } from '../src/render/icons';
@@ -39,6 +39,29 @@ describe('signal lamp', () => {
     stepSignals(lit, SIGNAL.glow - 0.5);
     expect(lit.size).toBe(1);
     stepSignals(lit, 1);
+    expect(lit.size).toBe(0);
+  });
+
+  it('wall switch latches lamps in reach on and off', () => {
+    expect(recipeById('switch')?.out).toBe('switch');
+    expect(ITEMS.switch.places).toBe(T.SWITCH);
+    expect(PLACEABLE).toContain('switch');
+    expect(TILES[T.SWITCH].drop).toBe('switch');
+    expect(BASE_KEEP.has(T.SWITCH)).toBe(true);
+    expect(iconDef('switch')).toBeTruthy();
+    expect(TILE_COLORS[T.SWITCH]).toBeTruthy();
+    expect(FURNITURE_ART[T.SWITCH]).toBeTruthy();
+    const w = flat();
+    w.set(40, 18, T.SWITCH);
+    w.set(44, 15, T.SIGNAL);
+    w.set(70, 15, T.SIGNAL);
+    const lit = new Map<number, number>();
+    const on = new Set<number>();
+    expect(toggleSwitch(w, lit, on, 40, 18)).toEqual({ on: true, lamps: 1 });
+    stepSignals(lit, 100);
+    expect(lit.has(15 * w.w + 44)).toBe(true);
+    expect(lit.has(15 * w.w + 70)).toBe(false);
+    expect(toggleSwitch(w, lit, on, 40, 18)).toEqual({ on: false, lamps: 1 });
     expect(lit.size).toBe(0);
   });
 });

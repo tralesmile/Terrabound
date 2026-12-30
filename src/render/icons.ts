@@ -1044,6 +1044,23 @@ export const ICONS: Record<string, IconDef> = {
       '            ',
     ],
   },
+  switch: {
+    pal: { a: '#566078', b: '#8e98b0', c: '#2a2f3c', d: '#c9d2e6' },
+    rows: [
+      '            ',
+      '            ',
+      '            ',
+      '   oooooo   ',
+      '   obbbbo   ',
+      '   obccbo   ',
+      '   obcdbo   ',
+      '   obcdbo   ',
+      '   obbbbo   ',
+      '   oooooo   ',
+      '            ',
+      '            ',
+    ],
+  },
   shelf: {
     pal: { a: '#8a6a36', b: '#c9a35a', c: '#e04a5a', d: '#36e0e8', e: '#ffcf4a' },
     rows: [

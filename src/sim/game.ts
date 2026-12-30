@@ -36,7 +36,7 @@ import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
 import { blastBreaks } from './blastreach';
 import { stepRide, zipOffer, type Ride } from './zipline';
-import { pressSignals, stepSignals } from './signal';
+import { pressSignals, stepSignals, toggleSwitch } from './signal';
 import { CHARGE, igniteWithin, pressPlates, stepFuses, type Fuse } from './charges';
 import { COLLAPSE, isCollapseDepth, pickCollapse, stepCollapse, type CollapseWarn } from './collapse';
 import { FALL, FALLS, disturb, stepFalling, stepPour, type PourMeter, type FallBody, type FallWarn } from './falling';
@@ -548,6 +548,8 @@ export class Game {
   fuses: Fuse[] = [];
   /** Lit signal lamps: cell index -> seconds of glow left. */
   signals = new Map<number, number>();
+  /** Wall switches that are on (cell indices); not saved. */
+  switchesOn = new Set<number>();
   /** A cone that is rumbling before it erupts (t counts up to ERUPT.rumbleT), or null. */
   rumble: { cone: Structure; t: number } | null = null;
   /** Seconds until the nearest live cone next erupts (counts down only while one is near). */
@@ -1445,6 +1447,7 @@ export class Game {
     this.lavaBombs = [];
     this.fuses = [];
     this.signals.clear();
+    this.switchesOn.clear();
     this.rumble = null;
     this.eruptCd = 12;
     this.runDeepest = 0;
@@ -2302,6 +2305,7 @@ export class Game {
     const npcTap = pressed && c.aim ? this.npcAtTile(c.aim.tx, c.aim.ty) : null;
     if (npcTap) this.emit({ t: 'npctalk', kind: npcTap.kind });
     else if (pressed && c.aim && this.merchantAtTile(c.aim.tx, c.aim.ty)) this.emit({ t: 'npctalk', kind: 'merchant' });
+    if (pressed && c.aim && this.world.get(c.aim.tx, c.aim.ty) === T.SWITCH && this.reachable(c.aim.tx, c.aim.ty)) toggleSwitch(this.world, this.signals, this.switchesOn, c.aim.tx, c.aim.ty);
     // A tap on a drone bay in the base changes its role (holding still digs it up).
     if (pressed && c.aim && this.world.get(c.aim.tx, c.aim.ty) === T.DRONE && this.reachable(c.aim.tx, c.aim.ty)) {
       const key = `${c.aim.tx - this.world.padX},${this.world.padY - c.aim.ty}`;

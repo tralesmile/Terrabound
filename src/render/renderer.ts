@@ -538,6 +538,7 @@ export class Renderer {
     this.machinesSun = game.power.supply > 0;
     this.turretsOn = game.power.ratio > 0;
     this.signalsLit = game.signals;
+    this.switchesOn = game.switchesOn;
     this.trophies = game.wardens;
     this.trophiesShown = 0;
     this.turretAim.clear();
@@ -2504,6 +2505,13 @@ export class Renderer {
     }
   }
 
+  /** Wall switch: a lever knob that sits up (green) when on and down (red) when off. */
+  private drawSwitchLever(ctx: CanvasRenderingContext2D, on: boolean, x: number, y: number, ts: number): void {
+    const u = ts / 16;
+    ctx.fillStyle = on ? '#5aff9a' : '#e0503a';
+    ctx.fillRect(x + 7 * u, y + (on ? 5.5 : 8.5) * u, 2 * u, 2 * u);
+  }
+
   /** Signal lamp: a red flare with a halo and a fading pulse while a plate nearby was just stepped on. */
   private drawSignalGlow(ctx: CanvasRenderingContext2D, left: number, x: number, y: number, ts: number, time: number): void {
     if (left <= 0) return;
@@ -2544,6 +2552,7 @@ export class Renderer {
   private turretAim = new Map<number, number>();
   private turretsOn = false;
   private signalsLit: ReadonlyMap<number, number> = new Map();
+  private switchesOn: ReadonlySet<number> = new Set();
   private machinesOn = false;
   private minersOn = false;
   private dronesOn = false;
@@ -2576,6 +2585,7 @@ export class Renderer {
         else if (t === T.SPRINKLER || isCropTile(t)) this.drawFarmTile(ctx, world, t, tx, ty, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time);
         else if (t === T.WINDOW) this.drawWindow(ctx, world, tx, ty, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time);
         else if (t === T.LIFT) this.drawLiftGlow(ctx, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time, ty);
+        else if (t === T.SWITCH) this.drawSwitchLever(ctx, this.switchesOn.has(ty * world.w + tx), this.sx(tx, shakeX), this.sy(ty, shakeY), ts)
         else if (t === T.SIGNAL) this.drawSignalGlow(ctx, this.signalsLit.get(ty * world.w + tx) ?? 0, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time)
         else if (t === T.LAMP || t === T.SCREEN) this.drawFurnitureGlow(ctx, t, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time, tx);
         else if (t === T.TURRET) this.drawTurretTop(ctx, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, this.turretAim.get(ty * world.w + tx) ?? -Math.PI / 2, this.turretsOn, time);

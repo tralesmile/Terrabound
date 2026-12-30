@@ -51,3 +51,27 @@ export function stepSignals(lit: Map<number, number>, dt: number): void {
     else lit.set(k, t - dt);
   }
 }
+
+/** Glow value of a lamp latched on by a switch (burns down so slowly it never ends within a dive). */
+export const LATCH = 1e9;
+/** Reach of a wall switch in tiles. */
+export const SWITCH_REACH = 8;
+
+/** Flip a switch: latches every signal lamp in reach on, or releases them. Returns the new state and lamps touched. */
+export function toggleSwitch(world: Reader, lit: Map<number, number>, on: Set<number>, tx: number, ty: number): { on: boolean; lamps: number } {
+  const k = ty * world.w + tx;
+  const next = !on.has(k);
+  if (next) on.add(k);
+  else on.delete(k);
+  let lamps = 0;
+  for (let y = ty - SWITCH_REACH; y <= ty + SWITCH_REACH; y++) {
+    for (let x = tx - SWITCH_REACH; x <= tx + SWITCH_REACH; x++) {
+      if (world.get(x, y) !== T.SIGNAL || Math.hypot(x - tx, y - ty) > SWITCH_REACH) continue;
+      const i = y * world.w + x;
+      if (next) lit.set(i, LATCH);
+      else lit.delete(i);
+      lamps++;
+    }
+  }
+  return { on: next, lamps };
+}

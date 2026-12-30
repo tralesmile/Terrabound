@@ -1960,3 +1960,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** switch / door trigger wired to plates.
 
 **Known issues:** full check ~8 min; run in background. Fresh clone: `git fetch && git checkout -B dev origin/main`.
+
+## 2026-12-30 Scheduled run 196
+
+**Done:** Wall switch (tile 98, item `switch`): tap latches signal lamps within 8 tiles on/off, hold digs it; green/red lever; `toggleSwitch` in `src/sim/signal.ts`, test in `tests/signal.test.ts`. No save change (tile appended, kept in bases). No review or research (lean; Wednesday).
+
+**Next:** door trigger wired to plates/switch.
+
+**Known issues:** full check ~8 min; run in background. Stale local main: use `git checkout -B dev origin/main` after `git fetch`.
