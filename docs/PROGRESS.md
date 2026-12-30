@@ -1952,3 +1952,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more rooms/wiring items (signal lamp, switch).
 
 **Known issues:** full check takes ~8 min; run in background (`nohup`) and poll.
+
+## 2026-12-30 Scheduled run 195
+
+**Done:** Signal lamp (tile 97, item `signal`): flares 3 s when a pressure plate within 6 tiles is stepped on by you or an enemy, adds light; `src/sim/signal.ts`, tests in `tests/signal.test.ts`. No save change (tile appended, kept in bases). No review or research (lean; Wednesday).
+
+**Next:** switch / door trigger wired to plates.
+
+**Known issues:** full check ~8 min; run in background. Fresh clone: `git fetch && git checkout -B dev origin/main`.

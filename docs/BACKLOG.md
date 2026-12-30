@@ -49,7 +49,7 @@ Owner goal: make Terrabound feel closer to Terraria, Starbound and Core Keeper (
 ### P12-C Build and automate (more to do and build)
 
 - [ ] (run 185: room hint shows a [x]/[ ] checklist of space, light, table, bed; run 194: wall shelf, fifth decor kind) Furniture and decor sets plus a room quality score with a visible checklist that decides which robot moves in (`rooms.ts`).
-- [ ] (run 102: timer and AND gate now live here; they drive `charges.ts`) Wiring and logic: switch, pressure plate, timer, AND/OR gate, signal lamp, door, trap; extends `lasergrid` and `power`.
+- [ ] (run 102: timer and AND gate now live here; they drive `charges.ts`; run 195: signal lamp flares when a plate nearby is stepped on, `signal.ts`; next: switch, door trigger) Wiring and logic: switch, pressure plate, timer, AND/OR gate, signal lamp, door, trap; extends `lasergrid` and `power`.
 - [ ] Logistics (conveyors, sorters, depots) ONLY if it adds real decisions (placement, throughput, defence, drone hauling). Earlier runs dropped conveyors because the stash is shared; revisit only with that test in mind, otherwise skip.
 - [ ] Drone programming v2: more conditions and actions, builder and farmer drones, path visualisation, copy-paste blueprints of a base section.
 - [ ] (run 110 done: themed raid nights with a counter on the warning, `raidtheme.ts`; run 120: raid plate shows turret charge; run 121: HUD BASE % chip while away, `baseGauge`; run 176: wall HP bar over the block being chewed; run 178: surge speeds turrets 25%; run 181: shield dome, blocks touching a shield wall +25%) Defence: turrets, shield domes, walls with HP, raid waves that threaten automation (`raids.ts`, `defences.ts`), tied to Hollow Surge. This is the "survive" pillar.

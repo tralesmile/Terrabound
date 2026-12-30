@@ -36,6 +36,7 @@ import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
 import { blastBreaks } from './blastreach';
 import { stepRide, zipOffer, type Ride } from './zipline';
+import { pressSignals, stepSignals } from './signal';
 import { CHARGE, igniteWithin, pressPlates, stepFuses, type Fuse } from './charges';
 import { COLLAPSE, isCollapseDepth, pickCollapse, stepCollapse, type CollapseWarn } from './collapse';
 import { FALL, FALLS, disturb, stepFalling, stepPour, type PourMeter, type FallBody, type FallWarn } from './falling';
@@ -545,6 +546,8 @@ export class Game {
   lavaBombs: LavaBomb[] = [];
   /** Lit blast charges counting down (charges.ts); not saved, a dive restarts clean. */
   fuses: Fuse[] = [];
+  /** Lit signal lamps: cell index -> seconds of glow left. */
+  signals = new Map<number, number>();
   /** A cone that is rumbling before it erupts (t counts up to ERUPT.rumbleT), or null. */
   rumble: { cone: Structure; t: number } | null = null;
   /** Seconds until the nearest live cone next erupts (counts down only while one is near). */
@@ -1441,6 +1444,7 @@ export class Game {
     this.collapseCd = COLLAPSE.period;
     this.lavaBombs = [];
     this.fuses = [];
+    this.signals.clear();
     this.rumble = null;
     this.eruptCd = 12;
     this.runDeepest = 0;
@@ -1716,6 +1720,8 @@ export class Game {
   /** Lit charges burn down and go off; each blast lights any charge next to it (chain reaction). */
   private stepCharges(dt: number): void {
     this.tripCharges();
+    pressSignals(this.world, this.signals, this.body.x, this.body.y, HALF_W, 1.8);
+    if (this.signals.size > 0) stepSignals(this.signals, dt);
     if (this.fuses.length < CHARGE.maxFuses) pressPlates(this.world, this.fuses, this.body.x, this.body.y, HALF_W, 1.8);
     if (this.fuses.length === 0) return;
     for (const f of stepFuses(this.fuses, dt)) this.explode(f.x, f.y, CHARGE.dmg, CHARGE.radius, true);
@@ -1733,6 +1739,7 @@ export class Game {
         if (this.world.get(tx, ty) === T.CHARGE) igniteWithin(this.world, this.fuses, tx + 0.5, ty + 0.5, 0.4);
       }
       pressPlates(this.world, this.fuses, e.x, e.y, d.halfW, d.h);
+      pressSignals(this.world, this.signals, e.x, e.y, d.halfW, d.h);
     }
   }
 

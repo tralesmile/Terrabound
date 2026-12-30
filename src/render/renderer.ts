@@ -537,6 +537,7 @@ export class Renderer {
     this.dronesOn = game.power.drones > 0 && game.power.ratio > 0;
     this.machinesSun = game.power.supply > 0;
     this.turretsOn = game.power.ratio > 0;
+    this.signalsLit = game.signals;
     this.trophies = game.wardens;
     this.trophiesShown = 0;
     this.turretAim.clear();
@@ -2503,6 +2504,19 @@ export class Renderer {
     }
   }
 
+  /** Signal lamp: a red flare with a halo and a fading pulse while a plate nearby was just stepped on. */
+  private drawSignalGlow(ctx: CanvasRenderingContext2D, left: number, x: number, y: number, ts: number, time: number): void {
+    if (left <= 0) return;
+    const u = ts / 16;
+    const f = Math.min(1, left / 0.6) * (0.75 + 0.25 * Math.sin(time * 18));
+    ctx.fillStyle = `rgba(255,90,58,${0.22 * f})`;
+    ctx.beginPath();
+    ctx.arc(x + 8 * u, y + 6 * u, 9 * u, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(255,200,170,${0.85 * f})`;
+    ctx.fillRect(x + 6 * u, y + 4 * u, 4 * u, 4 * u);
+  }
+
   /** Lamp halo and a live wall screen (scrolling readout and a blinking cursor). */
   private drawFurnitureGlow(ctx: CanvasRenderingContext2D, t: number, x: number, y: number, ts: number, time: number, tx: number): void {
     const u = ts / 16;
@@ -2529,6 +2543,7 @@ export class Renderer {
 
   private turretAim = new Map<number, number>();
   private turretsOn = false;
+  private signalsLit: ReadonlyMap<number, number> = new Map();
   private machinesOn = false;
   private minersOn = false;
   private dronesOn = false;
@@ -2561,6 +2576,7 @@ export class Renderer {
         else if (t === T.SPRINKLER || isCropTile(t)) this.drawFarmTile(ctx, world, t, tx, ty, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time);
         else if (t === T.WINDOW) this.drawWindow(ctx, world, tx, ty, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time);
         else if (t === T.LIFT) this.drawLiftGlow(ctx, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time, ty);
+        else if (t === T.SIGNAL) this.drawSignalGlow(ctx, this.signalsLit.get(ty * world.w + tx) ?? 0, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time)
         else if (t === T.LAMP || t === T.SCREEN) this.drawFurnitureGlow(ctx, t, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, time, tx);
         else if (t === T.TURRET) this.drawTurretTop(ctx, this.sx(tx, shakeX), this.sy(ty, shakeY), ts, this.turretAim.get(ty * world.w + tx) ?? -Math.PI / 2, this.turretsOn, time);
         else if (t === T.BATTERY) {
@@ -4343,7 +4359,7 @@ export class Renderer {
     const lampR = game.derived.lampRadius;
     // Night dims the open sky (but keeps it readable); steps of 4 levels so the cache is not rebuilt every frame.
     const skyLevel = Math.round((SKY_LEVEL * (0.45 + 0.55 * daylight(game.time) * weatherLight(game.weather))) / 4) * 4;
-    const key = `${x0},${y0},${lw},${lh},${ptx},${pty},${lampR},${world.version},${world.torches.size},${skyLevel}`;
+    const key = `${x0},${y0},${lw},${lh},${ptx},${pty},${lampR},${world.version},${world.torches.size},${skyLevel},${this.signalsLit.size}`;
     if (key !== this.lightKey || !this.light) {
       this.lightKey = key;
       const sources = frameSources(world.torches, world.w, { x: ptx, y: pty, radius: lampR }, { x: world.padX, y: world.padY });
@@ -4353,6 +4369,7 @@ export class Renderer {
           const tt = world.tiles[yy * world.w + xx];
           if (tt === T.TERMINAL) sources.push({ x: xx, y: yy, level: 22 });
           else if (tt === T.ZIP) sources.push({ x: xx, y: yy, level: 12 });
+          else if (tt === T.SIGNAL && this.signalsLit.has(yy * world.w + xx)) sources.push({ x: xx, y: yy, level: 20 });
           else if (tt === T.CHARGE || tt === T.PLATE) sources.push({ x: xx, y: yy, level: tt === T.CHARGE ? 14 : 10 });
           else if (tt === T.CLEANSER) sources.push({ x: xx, y: yy, level: 24 });
           else if ((tt === T.GATE || tt === T.CIRCUIT_ORE || tt === T.PLASMA_ORE || tt === T.CORE_ORE) && !world.isSolid(xx, yy - 1)) sources.push({ x: xx, y: yy, level: tt === T.GATE ? 16 : 12 });

@@ -138,6 +138,27 @@ export const FURNITURE_ART: Record<number, FurnitureArt> = {
       'ooo          ooo',
     ],
   },
+  [T.SIGNAL]: {
+    pal: { o: O, a: '#5a2418', b: '#a8402a', c: '#566078', d: '#8e98b0' },
+    rows: [
+      '                ',
+      '                ',
+      '                ',
+      '      oooo      ',
+      '     oabbao     ',
+      '     oabbao     ',
+      '     oaaaao     ',
+      '      oooo      ',
+      '     occcco     ',
+      '     odddco     ',
+      '     oooooo     ',
+      '                ',
+      '                ',
+      '                ',
+      '                ',
+      '                ',
+    ],
+  },
   [T.SHELF]: {
     pal: { o: O, a: '#8a6a36', b: '#c9a35a', c: '#e04a5a', d: '#36e0e8', e: '#ffcf4a' },
     rows: [

@@ -44,6 +44,7 @@ const NOTES: Partial<Record<number, string>> = {
   [T.OBSIDIAN]: 'Glassy rock: magma quenched by water from above. Very hard.',
   [T.SPORE]: 'Springy fungus: land on it to bounce, no fall damage. Hold {down} to stand still.',
   [T.ZIP]: 'Two with a clear run link into a cable. Stand at one and press {use} to ride. Move or jump to let go.',
+  [T.SIGNAL]: 'Flares for 3 s when a pressure plate within 6 tiles is stepped on.',
   [T.PLATE]: 'Step on it (you or an enemy) to light charges within 6 tiles.',
   [T.CHARGE]: 'Lit by a blast or bolt; chains to neighbouring charges.',
   [T.GRAVEL]: 'Loose: falls when nothing holds it up.',

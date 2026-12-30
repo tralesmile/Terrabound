@@ -1027,6 +1027,23 @@ export const ICONS: Record<string, IconDef> = {
       'ooo      ooo',
     ],
   },
+  signal: {
+    pal: { a: '#5a2418', b: '#ff6a3a', c: '#566078', d: '#8e98b0' },
+    rows: [
+      '            ',
+      '            ',
+      '    oooo    ',
+      '   oabbao   ',
+      '   obbbbo   ',
+      '   oabbao   ',
+      '    oooo    ',
+      '   occcco   ',
+      '   odddco   ',
+      '   oooooo   ',
+      '            ',
+      '            ',
+    ],
+  },
   shelf: {
     pal: { a: '#8a6a36', b: '#c9a35a', c: '#e04a5a', d: '#36e0e8', e: '#ffcf4a' },
     rows: [
