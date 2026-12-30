@@ -15,6 +15,7 @@ export const SIGNAL = {
 interface Reader {
   w: number;
   get(x: number, y: number): number;
+  set(x: number, y: number, t: number): void;
 }
 
 /** Light every signal lamp within the plate reach of (px, py). Returns how many were lit. */
@@ -66,7 +67,12 @@ export function toggleSwitch(world: Reader, lit: Map<number, number>, on: Set<nu
   let lamps = 0;
   for (let y = ty - SWITCH_REACH; y <= ty + SWITCH_REACH; y++) {
     for (let x = tx - SWITCH_REACH; x <= tx + SWITCH_REACH; x++) {
-      if (world.get(x, y) !== T.SIGNAL || Math.hypot(x - tx, y - ty) > SWITCH_REACH) continue;
+      const g = world.get(x, y);
+      if ((g === T.SGATE || g === T.SGATE_OPEN) && Math.hypot(x - tx, y - ty) <= SWITCH_REACH) {
+        world.set(x, y, next ? T.SGATE_OPEN : T.SGATE);
+        continue;
+      }
+      if (g !== T.SIGNAL || Math.hypot(x - tx, y - ty) > SWITCH_REACH) continue;
       const i = y * world.w + x;
       if (next) lit.set(i, LATCH);
       else lit.delete(i);

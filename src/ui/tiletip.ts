@@ -44,6 +44,8 @@ const NOTES: Partial<Record<number, string>> = {
   [T.OBSIDIAN]: 'Glassy rock: magma quenched by water from above. Very hard.',
   [T.SPORE]: 'Springy fungus: land on it to bounce, no fall damage. Hold {down} to stand still.',
   [T.ZIP]: 'Two with a clear run link into a cable. Stand at one and press {use} to ride. Move or jump to let go.',
+  [T.SGATE]: 'Solid until a wall switch within 8 tiles opens it. Flip again to close.',
+  [T.SGATE_OPEN]: 'Open: walk through. A wall switch within 8 tiles closes it.',
   [T.SWITCH]: 'Tap to latch signal lamps within 8 tiles on or off. Hold to dig up.',
   [T.SIGNAL]: 'Flares for 3 s when a pressure plate within 6 tiles is stepped on.',
   [T.PLATE]: 'Step on it (you or an enemy) to light charges within 6 tiles.',

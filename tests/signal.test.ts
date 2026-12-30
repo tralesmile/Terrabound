@@ -65,3 +65,31 @@ describe('signal lamp', () => {
     expect(lit.size).toBe(0);
   });
 });
+
+describe('signal gate', () => {
+  it('is craftable, placeable and kept in bases', () => {
+    expect(recipeById('sgate')?.out).toBe('sgate');
+    expect(ITEMS.sgate.places).toBe(T.SGATE);
+    expect(PLACEABLE).toContain('sgate');
+    expect(TILES[T.SGATE].solid).toBe(true);
+    expect(TILES[T.SGATE_OPEN].solid).toBe(false);
+    expect(TILES[T.SGATE_OPEN].drop).toBe('sgate');
+    expect(BASE_KEEP.has(T.SGATE) && BASE_KEEP.has(T.SGATE_OPEN)).toBe(true);
+    expect(iconDef('sgate')).toBeTruthy();
+    expect(TILE_COLORS[T.SGATE]).toBeTruthy();
+  });
+
+  it('a switch opens gates in reach and closes them again', () => {
+    const w = flat();
+    w.set(40, 15, T.SWITCH);
+    w.set(44, 15, T.SGATE);
+    w.set(60, 15, T.SGATE);
+    const lit = new Map<number, number>();
+    const on = new Set<number>();
+    toggleSwitch(w, lit, on, 40, 15);
+    expect(w.get(44, 15)).toBe(T.SGATE_OPEN);
+    expect(w.get(60, 15)).toBe(T.SGATE);
+    toggleSwitch(w, lit, on, 40, 15);
+    expect(w.get(44, 15)).toBe(T.SGATE);
+  });
+});

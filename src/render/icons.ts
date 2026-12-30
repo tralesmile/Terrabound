@@ -1061,6 +1061,23 @@ export const ICONS: Record<string, IconDef> = {
       '            ',
     ],
   },
+  sgate: {
+    pal: { a: '#3d6296', b: '#5a8cc9', c: '#9cc6f0' },
+    rows: [
+      '            ',
+      ' oooooooooo ',
+      ' obcbbcbbco ',
+      ' obbbbbbbbo ',
+      ' oaaaaaaaao ',
+      ' obcbbcbbco ',
+      ' obbbbbbbbo ',
+      ' oaaaaaaaao ',
+      ' obcbbcbbco ',
+      ' obbbbbbbbo ',
+      ' oooooooooo ',
+      '            ',
+    ],
+  },
   shelf: {
     pal: { a: '#8a6a36', b: '#c9a35a', c: '#e04a5a', d: '#36e0e8', e: '#ffcf4a' },
     rows: [

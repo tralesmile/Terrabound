@@ -529,6 +529,8 @@ export const TILE_COLORS: Record<number, string> = {
   [T.SHELF]: '#b08a52',
   [T.SIGNAL]: '#ff6a3a',
   [T.SWITCH]: '#7be0a8',
+  [T.SGATE]: '#5a8cc9',
+  [T.SGATE_OPEN]: '#2b3f5c',
   [T.WINDOW]: '#9fd8ff',
   [T.LIFT]: '#5ad8ff',
   [T.AQUARIUM]: '#6ac8f0',

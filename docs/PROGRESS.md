@@ -1968,3 +1968,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** door trigger wired to plates/switch.
 
 **Known issues:** full check ~8 min; run in background. Stale local main: use `git checkout -B dev origin/main` after `git fetch`.
+
+## 2026-12-30 Scheduled run 197
+
+**Done:** Signal gate (tiles 99/100, item `sgate`, recipe 2 scrap + 1 wire): solid until a wall switch within 8 tiles opens it, flip again to close; `toggleSwitch` in `src/sim/signal.ts`, tests in `tests/signal.test.ts`. No save change (tiles appended, kept in bases). No review or research (lean; Wednesday).
+
+**Next:** trap trigger wired to plates.
+
+**Known issues:** full check ~8 min; run in background. Item `gate` already existed (boss gate): name clashes bit me, so new wiring ids use a distinct prefix.

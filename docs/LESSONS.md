@@ -611,3 +611,5 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - Run 184: local `main`/detached HEAD was behind origin; edits silently missed files. Guard: start with `git fetch && git checkout -B dev origin/main`.
 
 - Run 187: started `npm run ship` before committing; it exits at once on a dirty tree. Guard: `git commit` first, then ship.
+
+- Run 197: reused tile name `GATE` that already existed; typecheck caught it but a blanket sed rewrote the old usages too. Guard: grep the name before adding a tile, and review `git diff` removals after any sed.
