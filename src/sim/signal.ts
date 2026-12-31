@@ -41,12 +41,17 @@ export function lightSignals(world: Reader, lit: Map<number, number>, px: number
   return n;
 }
 
+/** Seconds a pressed plate stays drawn sunk (visual feedback only). */
+export const PLATE_DOWN_S = 0.4;
+
 /** Plates under a body box; lights signal lamps near each one pressed. Returns lamps lit. */
-export function pressSignals(world: Reader, lit: Map<number, number>, x: number, y: number, halfW: number, h: number, doors?: Map<number, number>): number {
+export function pressSignals(world: Reader, lit: Map<number, number>, x: number, y: number, halfW: number, h: number, doors?: Map<number, number>, pressed?: Map<number, number>): number {
   let n = 0;
   for (let ty = Math.floor(y - h); ty <= Math.floor(y); ty++) {
     for (let tx = Math.floor(x - halfW); tx <= Math.floor(x + halfW); tx++) {
-      if (world.get(tx, ty) === T.PLATE) n += lightSignals(world, lit, tx + 0.5, ty + 0.5, doors);
+      if (world.get(tx, ty) !== T.PLATE) continue;
+      pressed?.set(ty * world.w + tx, PLATE_DOWN_S);
+      n += lightSignals(world, lit, tx + 0.5, ty + 0.5, doors);
     }
   }
   return n;

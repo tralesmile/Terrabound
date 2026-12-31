@@ -538,6 +538,7 @@ export class Renderer {
     this.machinesSun = game.power.supply > 0;
     this.turretsOn = game.power.ratio > 0;
     this.signalsLit = game.signals;
+    this.platesDown = game.platesDown;
     this.switchesOn = game.switchesOn;
     this.trophies = game.wardens;
     this.trophiesShown = 0;
@@ -1608,12 +1609,14 @@ export class Renderer {
     }
     if (t === T.PLATE) {
       this.drawBack(ctx, world, tx, ty, dx, dy, ts);
+      const down = this.platesDown.has(ty * world.w + tx);
+      const sink = down ? ts * 0.08 : 0;
       ctx.fillStyle = '#6a5418';
       ctx.fillRect(dx + ts * 0.08, dy + ts * 0.78, ts * 0.84, ts * 0.22);
-      ctx.fillStyle = '#e8c64a';
-      ctx.fillRect(dx + ts * 0.12, dy + ts * 0.72, ts * 0.76, ts * 0.12);
-      ctx.fillStyle = '#ff5a2a';
-      ctx.fillRect(dx + ts * 0.44, dy + ts * 0.72, ts * 0.12, ts * 0.06);
+      ctx.fillStyle = down ? '#8fe86a' : '#e8c64a';
+      ctx.fillRect(dx + ts * 0.12, dy + ts * 0.72 + sink, ts * 0.76, ts * 0.12 - sink * 0.5);
+      ctx.fillStyle = down ? '#d8ffb0' : '#ff5a2a';
+      ctx.fillRect(dx + ts * 0.44, dy + ts * 0.72 + sink, ts * 0.12, ts * 0.06);
       return;
     }
     if (t === T.SPIKES) {
@@ -2569,6 +2572,7 @@ export class Renderer {
   private turretAim = new Map<number, number>();
   private turretsOn = false;
   private signalsLit: ReadonlyMap<number, number> = new Map();
+  private platesDown: ReadonlyMap<number, number> = new Map();
   private switchesOn: ReadonlySet<number> = new Set();
   private machinesOn = false;
   private minersOn = false;

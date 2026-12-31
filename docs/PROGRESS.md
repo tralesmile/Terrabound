@@ -1992,3 +1992,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** wiring polish (visual feedback), then other backlog lines.
 
 **Known issues:** full check ~10 min; run in background. Fresh clone needs `npm ci` before check (else TS2688 missing types).
+
+## 2026-12-31 Scheduled run 200
+
+**Done:** Wiring feedback: a pressure plate now sinks and turns green for 0.4 s when stepped on (`platesDown` map in game, `pressSignals` optional arg, drawn in renderer); test in `tests/signal.test.ts`. No save change. No review or research (lean; Thursday).
+
+**Next:** more wiring polish (door/gate open flash), then other backlog lines.
+
+**Known issues:** full check ~10 min; run in background.

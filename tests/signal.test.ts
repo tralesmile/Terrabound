@@ -161,3 +161,15 @@ describe('timer door', () => {
     expect(doors.size).toBe(0);
   });
 });
+
+describe('plate press feedback', () => {
+  it('marks a pressed plate sunk and lets it rise again', () => {
+    const w = { w: 100, get: (x: number, y: number) => (x === 40 && y === 19 ? T.PLATE : 0), set: () => {} };
+    const lit = new Map<number, number>();
+    const down = new Map<number, number>();
+    pressSignals(w, lit, 40.5, 19.9, 0.3, 1.8, undefined, down);
+    expect(down.has(19 * 100 + 40)).toBe(true);
+    stepSignals(down, 0.5);
+    expect(down.size).toBe(0);
+  });
+});

@@ -548,6 +548,8 @@ export class Game {
   fuses: Fuse[] = [];
   /** Lit signal lamps: cell index -> seconds of glow left. */
   signals = new Map<number, number>();
+  /** Plates currently sunk (cell -> seconds left); drawing only. */
+  platesDown = new Map<number, number>();
   /** Open timer doors: cell index -> seconds until they shut. */
   tdoors = new Map<number, number>();
   /** Wall switches that are on (cell indices); not saved. */
@@ -1732,7 +1734,7 @@ export class Game {
   /** Lit charges burn down and go off; each blast lights any charge next to it (chain reaction). */
   private stepCharges(dt: number): void {
     this.tripCharges();
-    pressSignals(this.world, this.signals, this.body.x, this.body.y, HALF_W, 1.8, this.tdoors);
+    pressSignals(this.world, this.signals, this.body.x, this.body.y, HALF_W, 1.8, this.tdoors, this.platesDown);
     if (this.tdoors.size > 0) stepTimerDoors(this.world, this.tdoors, dt, (x, y) => this.bodyTouches(x, y));
     if (this.signals.size > 0) {
       for (const e of strapVictims(this.world, this.signals, this.enemies, (en) => ENEMIES[en.kind].halfW)) {
@@ -1743,6 +1745,7 @@ export class Game {
         this.emit({ t: 'spikehit', x: e.x, y: e.y });
       }
       stepSignals(this.signals, dt);
+      stepSignals(this.platesDown, dt);
     }
     if (this.fuses.length < CHARGE.maxFuses) pressPlates(this.world, this.fuses, this.body.x, this.body.y, HALF_W, 1.8);
     if (this.fuses.length === 0) return;
@@ -1761,7 +1764,7 @@ export class Game {
         if (this.world.get(tx, ty) === T.CHARGE) igniteWithin(this.world, this.fuses, tx + 0.5, ty + 0.5, 0.4);
       }
       pressPlates(this.world, this.fuses, e.x, e.y, d.halfW, d.h);
-      pressSignals(this.world, this.signals, e.x, e.y, d.halfW, d.h, this.tdoors);
+      pressSignals(this.world, this.signals, e.x, e.y, d.halfW, d.h, this.tdoors, this.platesDown);
     }
   }
 
