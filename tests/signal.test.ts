@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { World } from '../src/sim/world';
 import { T, TILES, ITEMS, PLACEABLE } from '../src/sim/tiles';
-import { pressSignals, stepSignals, toggleSwitch, SIGNAL } from '../src/sim/signal';
+import { pressSignals, stepSignals, toggleSwitch, strapVictims, SIGNAL } from '../src/sim/signal';
 import { BASE_KEEP } from '../src/sim/base';
 import { recipeById } from '../src/sim/recipes';
 import { iconDef } from '../src/render/icons';
@@ -91,5 +91,41 @@ describe('signal gate', () => {
     expect(w.get(60, 15)).toBe(T.SGATE);
     toggleSwitch(w, lit, on, 40, 15);
     expect(w.get(44, 15)).toBe(T.SGATE);
+  });
+});
+
+describe('snap trap', () => {
+  it('is craftable, placeable and kept in bases', () => {
+    expect(recipeById('strap')?.out).toBe('strap');
+    expect(ITEMS.strap.places).toBe(T.STRAP);
+    expect(PLACEABLE).toContain('strap');
+    expect(TILES[T.STRAP].solid).toBe(false);
+    expect(TILES[T.STRAP].drop).toBe('strap');
+    expect(BASE_KEEP.has(T.STRAP)).toBe(true);
+    expect(iconDef('strap')).toBeTruthy();
+    expect(TILE_COLORS[T.STRAP]).toBeTruthy();
+  });
+
+  it('a plate press springs it, and it bites an enemy standing on it once', () => {
+    const w = flat();
+    w.set(40, 19, T.PLATE);
+    w.set(43, 19, T.STRAP);
+    const lit = new Map<number, number>();
+    const foe = { x: 43.5, y: 20, hp: 50 };
+    expect(strapVictims(w, lit, [foe], () => 0.3)).toHaveLength(0); // not sprung yet
+    pressSignals(w, lit, 40.5, 20, 0.3, 1);
+    expect(lit.size).toBe(1);
+    expect(strapVictims(w, lit, [foe], () => 0.3)).toEqual([foe]);
+    expect(strapVictims(w, lit, [foe], () => 0.3)).toHaveLength(0); // one bite per press
+  });
+
+  it('ignores enemies beside the trap and out-of-reach plates', () => {
+    const w = flat();
+    w.set(43, 19, T.STRAP);
+    const lit = new Map<number, number>();
+    pressSignals(w, lit, 70.5, 20, 0.3, 1);
+    expect(lit.size).toBe(0);
+    lit.set(19 * w.w + 43, 3);
+    expect(strapVictims(w, lit, [{ x: 50, y: 20, hp: 10 }], () => 0.3)).toHaveLength(0);
   });
 });

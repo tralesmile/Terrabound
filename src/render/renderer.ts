@@ -1621,6 +1621,23 @@ export class Renderer {
       this.drawSpikes(ctx, dx, dy, ts);
       return;
     }
+    if (t === T.STRAP) {
+      this.drawBack(ctx, world, tx, ty, dx, dy, ts);
+      const sprung = this.signalsLit.has(ty * world.w + tx);
+      ctx.fillStyle = '#6b5420';
+      ctx.fillRect(dx, dy + ts * 0.8, ts, ts * 0.2);
+      ctx.fillStyle = sprung ? '#ff6a4a' : '#d9b25a';
+      const h = sprung ? ts * 0.7 : ts * 0.3;
+      for (let i = 0; i < 4; i++) {
+        const x = dx + ts * (0.06 + i * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(x, dy + ts * 0.8);
+        ctx.lineTo(x + ts * 0.11, dy + ts * 0.8 - h);
+        ctx.lineTo(x + ts * 0.22, dy + ts * 0.8);
+        ctx.fill();
+      }
+      return;
+    }
     if (t === T.JUMP_PAD) {
       this.drawBack(ctx, world, tx, ty, dx, dy, ts);
       this.drawJumpPad(ctx, dx, dy, ts, 0);

@@ -24,7 +24,8 @@ export function lightSignals(world: Reader, lit: Map<number, number>, px: number
   const r = CHARGE.plateReach;
   for (let ty = Math.floor(py - r); ty <= Math.ceil(py + r); ty++) {
     for (let tx = Math.floor(px - r); tx <= Math.ceil(px + r); tx++) {
-      if (world.get(tx, ty) !== T.SIGNAL) continue;
+      const g = world.get(tx, ty);
+      if (g !== T.SIGNAL && g !== T.STRAP) continue;
       if (Math.hypot(tx + 0.5 - px, ty + 0.5 - py) > r) continue;
       if (lit.size >= SIGNAL.max && !lit.has(ty * world.w + tx)) return n;
       lit.set(ty * world.w + tx, SIGNAL.glow);
@@ -43,6 +44,33 @@ export function pressSignals(world: Reader, lit: Map<number, number>, x: number,
     }
   }
   return n;
+}
+
+/** Damage of one snap-trap bite. */
+export const STRAP_DMG = 30;
+
+/** Enemies standing on a sprung snap trap (lit cell). Each sprung trap bites once: its glow is cleared. Pure. */
+export function strapVictims<E extends { x: number; y: number; hp: number }>(
+  world: Reader,
+  lit: Map<number, number>,
+  enemies: readonly E[],
+  halfW: (e: E) => number,
+): E[] {
+  const out: E[] = [];
+  for (const e of enemies) {
+    if (e.hp <= 0) continue;
+    const y = Math.floor(e.y - 0.05);
+    const hw = halfW(e);
+    for (let x = Math.floor(e.x - hw); x <= Math.floor(e.x + hw - 1e-6); x++) {
+      const k = y * world.w + x;
+      if (world.get(x, y) === T.STRAP && lit.has(k)) {
+        lit.delete(k);
+        out.push(e);
+        break;
+      }
+    }
+  }
+  return out;
 }
 
 /** Burn the glow down; lamps that run out are dropped. */

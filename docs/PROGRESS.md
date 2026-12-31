@@ -1976,3 +1976,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** trap trigger wired to plates.
 
 **Known issues:** full check ~8 min; run in background. Item `gate` already existed (boss gate): name clashes bit me, so new wiring ids use a distinct prefix.
+
+## 2026-12-31 Scheduled run 198
+
+**Done:** Snap trap (tile 101, item `strap`, recipe 3 scrap + 1 wire): floor trap, sprung by a plate within 6 tiles, bites a grounded enemy once for 30 (counts as a raid spike kill); `strapVictims` in `src/sim/signal.ts`, jaws draw red when sprung, tests in `tests/signal.test.ts`. No save change (tile appended, kept in bases). No review or research (lean; Thursday).
+
+**Next:** timer door, or switch the wiring line to polish/visual feedback.
+
+**Known issues:** full check ~8 min; run in background. Fresh clone: `git fetch && git checkout -B dev origin/main`.

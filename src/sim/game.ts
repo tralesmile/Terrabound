@@ -36,7 +36,7 @@ import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
 import { blastBreaks } from './blastreach';
 import { stepRide, zipOffer, type Ride } from './zipline';
-import { pressSignals, stepSignals, toggleSwitch } from './signal';
+import { pressSignals, stepSignals, toggleSwitch, strapVictims, STRAP_DMG } from './signal';
 import { CHARGE, igniteWithin, pressPlates, stepFuses, type Fuse } from './charges';
 import { COLLAPSE, isCollapseDepth, pickCollapse, stepCollapse, type CollapseWarn } from './collapse';
 import { FALL, FALLS, disturb, stepFalling, stepPour, type PourMeter, type FallBody, type FallWarn } from './falling';
@@ -1724,7 +1724,16 @@ export class Game {
   private stepCharges(dt: number): void {
     this.tripCharges();
     pressSignals(this.world, this.signals, this.body.x, this.body.y, HALF_W, 1.8);
-    if (this.signals.size > 0) stepSignals(this.signals, dt);
+    if (this.signals.size > 0) {
+      for (const e of strapVictims(this.world, this.signals, this.enemies, (en) => ENEMIES[en.kind].halfW)) {
+        if (ENEMIES[e.kind].flying) continue;
+        const alive = e.hp > 0;
+        this.damageEnemy(e, STRAP_DMG, -e.dir || 1, 'defence');
+        if (alive && this.raid && e.raid && e.hp <= 0) this.raid.spikeKills++;
+        this.emit({ t: 'spikehit', x: e.x, y: e.y });
+      }
+      stepSignals(this.signals, dt);
+    }
     if (this.fuses.length < CHARGE.maxFuses) pressPlates(this.world, this.fuses, this.body.x, this.body.y, HALF_W, 1.8);
     if (this.fuses.length === 0) return;
     for (const f of stepFuses(this.fuses, dt)) this.explode(f.x, f.y, CHARGE.dmg, CHARGE.radius, true);
