@@ -59,6 +59,8 @@ const STYLE_OF: Partial<Record<number, BreakStyle>> = {
   [T.SGATE]: 'tech',
   [T.SGATE_OPEN]: 'tech',
   [T.STRAP]: 'tech',
+  [T.TDOOR]: 'tech',
+  [T.TDOOR_OPEN]: 'tech',
   [T.BED]: 'wood',
   [T.BED_FOOT]: 'wood',
   [T.CHEST]: 'wood',

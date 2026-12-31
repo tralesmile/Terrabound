@@ -1984,3 +1984,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** timer door, or switch the wiring line to polish/visual feedback.
 
 **Known issues:** full check ~8 min; run in background. Fresh clone: `git fetch && git checkout -B dev origin/main`.
+
+## 2026-12-31 Scheduled run 199
+
+**Done:** Timer door (tiles 102/103, item `tdoor`, recipe 2 scrap + 1 wire): solid until a plate within 6 tiles is stepped on, stays open 4 s, waits while a body is in it, then shuts; `stepTimerDoors` in `src/sim/signal.ts`, tests in `tests/signal.test.ts`. No save change (tiles appended, kept in bases). No review or research (lean; Thursday).
+
+**Next:** wiring polish (visual feedback), then other backlog lines.
+
+**Known issues:** full check ~10 min; run in background. Fresh clone needs `npm ci` before check (else TS2688 missing types).

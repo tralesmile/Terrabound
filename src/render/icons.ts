@@ -1078,6 +1078,23 @@ export const ICONS: Record<string, IconDef> = {
       '            ',
     ],
   },
+  tdoor: {
+    pal: { a: '#8a5a32', b: '#c98a5a', c: '#ffd9a0' },
+    rows: [
+      '            ',
+      ' oooooooooo ',
+      ' obbbccbbbo ',
+      ' obbbccbbbo ',
+      ' oaaaaaaaao ',
+      ' obbbbbbbbo ',
+      ' obbbbbbbbo ',
+      ' oaaaaaaaao ',
+      ' obbbccbbbo ',
+      ' obbbccbbbo ',
+      ' oooooooooo ',
+      '            ',
+    ],
+  },
   sgate: {
     pal: { a: '#3d6296', b: '#5a8cc9', c: '#9cc6f0' },
     rows: [

@@ -88,7 +88,8 @@ export type ItemId =
   | 'signal'
   | 'switch'
   | 'sgate'
-  | 'strap';
+  | 'strap'
+  | 'tdoor';
 export const ITEM_IDS: ItemId[] = [
   'rust',
   'metal',
@@ -116,6 +117,7 @@ export const ITEM_IDS: ItemId[] = [
   'switch',
   'sgate',
   'strap',
+  'tdoor',
   'hare_meat',
   'prime_meat',
   'lunker',
@@ -321,6 +323,10 @@ export const T = {
   SGATE_OPEN: 100,
   /** Snap trap (signal.ts): a floor trap that bites hard once, when a pressure plate nearby is stepped on. */
   STRAP: 101,
+  /** Timer door (signal.ts): opens when a pressure plate nearby is stepped on, closes itself after a few seconds. */
+  TDOOR: 102,
+  /** Open timer door: passable until its timer runs out. */
+  TDOOR_OPEN: 103,
 } as const;
 
 export interface TileDef {
@@ -453,6 +459,8 @@ export const TILES: TileDef[] = [
   { name: 'Signal gate', hardness: 1.2, solid: true, drop: 'sgate' },
   { name: 'Open signal gate', hardness: 0.3, solid: false, drop: 'sgate', minable: true },
   { name: 'Snap trap', hardness: 0.4, solid: false, drop: 'strap', minable: true },
+  { name: 'Timer door', hardness: 1.2, solid: true, drop: 'tdoor' },
+  { name: 'Open timer door', hardness: 0.3, solid: false, drop: 'tdoor', minable: true },
 ];
 
 export interface ItemDef {
@@ -489,6 +497,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   switch: { name: 'Wall switch', color: '#7be0a8', places: T.SWITCH, kit: true },
   sgate: { name: 'Signal gate', color: '#5a8cc9', places: T.SGATE, kit: true },
   strap: { name: 'Snap trap', color: '#d9b25a', places: T.STRAP, kit: true },
+  tdoor: { name: 'Timer door', color: '#c98a5a', places: T.TDOOR, kit: true },
   pressure_plate: { name: 'Pressure plate', color: '#c9a23a', places: T.PLATE, kit: true },
   charge: { name: 'Blast charge', color: '#ff6a3a', places: T.CHARGE, kit: true },
   hut_kit: { name: 'Hut kit', color: '#c9a35a', places: null, kit: true },
@@ -560,7 +569,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   neon_pink: { name: 'Pink neon', color: '#ff5ac8', places: T.NEON_PINK, kit: true },
 };
 
-export const PLACEABLE: ItemId[] = ['rust', 'metal', 'torch', 'ladder', 'scaffold', 'platform', 'door', 'wall', 'chest', 'seed', 'solar', 'smelter', 'battery', 'miner', 'drone', 'turret', 'spikes', 'reinforced', 'shield', 'table', 'lamp', 'screen', 'potplant', 'banner', 'bed', 'chair', 'window', 'lift', 'corn_seed', 'root_seed', 'berry_seed', 'sprinkler', 'pot', 'garage_kit', 'jump_pad', 'panel', 'hazard', 'brick', 'grate', 'neon_cyan', 'neon_pink', 'wall_panel', 'wall_brick', 'wall_stripe', 'hut_kit', 'gravel', 'charge', 'pepper_seed', 'aquarium', 'pressure_plate', 'zipline', 'cleanser', 'shelf', 'signal', 'switch', 'sgate', 'strap'];
+export const PLACEABLE: ItemId[] = ['rust', 'metal', 'torch', 'ladder', 'scaffold', 'platform', 'door', 'wall', 'chest', 'seed', 'solar', 'smelter', 'battery', 'miner', 'drone', 'turret', 'spikes', 'reinforced', 'shield', 'table', 'lamp', 'screen', 'potplant', 'banner', 'bed', 'chair', 'window', 'lift', 'corn_seed', 'root_seed', 'berry_seed', 'sprinkler', 'pot', 'garage_kit', 'jump_pad', 'panel', 'hazard', 'brick', 'grate', 'neon_cyan', 'neon_pink', 'wall_panel', 'wall_brick', 'wall_stripe', 'hut_kit', 'gravel', 'charge', 'pepper_seed', 'aquarium', 'pressure_plate', 'zipline', 'cleanser', 'shelf', 'signal', 'switch', 'sgate', 'strap', 'tdoor'];
 
 /**
  * Full build-bar order: the player's arranged order first (unknown and duplicate ids dropped),

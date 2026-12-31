@@ -613,3 +613,5 @@ Edited source while `npm run check` ran in the background; the gate tested half-
 - Run 187: started `npm run ship` before committing; it exits at once on a dirty tree. Guard: `git commit` first, then ship.
 
 - Run 197: reused tile name `GATE` that already existed; typecheck caught it but a blanket sed rewrote the old usages too. Guard: grep the name before adding a tile, and review `git diff` removals after any sed.
+
+- 2026-12-31: a fresh clone failed `npm run check` with TS2688 (missing node/vite types) because `npm ci` had not run. Guard: runbook step 3 already says `npm ci` first; always do it before the gate.

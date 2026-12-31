@@ -46,6 +46,8 @@ const NOTES: Partial<Record<number, string>> = {
   [T.ZIP]: 'Two with a clear run link into a cable. Stand at one and press {use} to ride. Move or jump to let go.',
   [T.SGATE]: 'Solid until a wall switch within 8 tiles opens it. Flip again to close.',
   [T.STRAP]: 'Floor trap. Springs shut for 30 damage on an enemy standing on it when a pressure plate within 6 tiles is stepped on; resets after.',
+  [T.TDOOR]: 'Solid. Opens for about 4 seconds when a pressure plate within 6 tiles is stepped on, then closes.',
+  [T.TDOOR_OPEN]: 'Open for now: walk through. It shuts itself soon.',
   [T.SGATE_OPEN]: 'Open: walk through. A wall switch within 8 tiles closes it.',
   [T.SWITCH]: 'Tap to latch signal lamps within 8 tiles on or off. Hold to dig up.',
   [T.SIGNAL]: 'Flares for 3 s when a pressure plate within 6 tiles is stepped on.',

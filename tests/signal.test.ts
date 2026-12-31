@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { World } from '../src/sim/world';
 import { T, TILES, ITEMS, PLACEABLE } from '../src/sim/tiles';
-import { pressSignals, stepSignals, toggleSwitch, strapVictims, SIGNAL } from '../src/sim/signal';
+import { pressSignals, stepSignals, toggleSwitch, strapVictims, stepTimerDoors, SIGNAL } from '../src/sim/signal';
 import { BASE_KEEP } from '../src/sim/base';
 import { recipeById } from '../src/sim/recipes';
 import { iconDef } from '../src/render/icons';
@@ -127,5 +127,37 @@ describe('snap trap', () => {
     expect(lit.size).toBe(0);
     lit.set(19 * w.w + 43, 3);
     expect(strapVictims(w, lit, [{ x: 50, y: 20, hp: 10 }], () => 0.3)).toHaveLength(0);
+  });
+});
+
+describe('timer door', () => {
+  it('is craftable, placeable and kept in bases', () => {
+    expect(recipeById('tdoor')?.out).toBe('tdoor');
+    expect(ITEMS.tdoor.places).toBe(T.TDOOR);
+    expect(PLACEABLE).toContain('tdoor');
+    expect(TILES[T.TDOOR].solid).toBe(true);
+    expect(TILES[T.TDOOR_OPEN].solid).toBe(false);
+    expect(BASE_KEEP.has(T.TDOOR) && BASE_KEEP.has(T.TDOOR_OPEN)).toBe(true);
+    expect(iconDef('tdoor')).toBeTruthy();
+    expect(TILE_COLORS[T.TDOOR]).toBeTruthy();
+  });
+
+  it('opens on a plate press, waits while someone stands in it, then shuts', () => {
+    const w = flat();
+    w.set(40, 19, T.PLATE);
+    w.set(43, 18, T.TDOOR);
+    w.set(70, 18, T.TDOOR);
+    const lit = new Map<number, number>();
+    const doors = new Map<number, number>();
+    pressSignals(w, lit, 40.5, 19.9, 0.3, 1.8, doors);
+    expect(w.get(43, 18)).toBe(T.TDOOR_OPEN);
+    expect(w.get(70, 18)).toBe(T.TDOOR);
+    stepTimerDoors(w, doors, 3, () => false);
+    expect(w.get(43, 18)).toBe(T.TDOOR_OPEN);
+    stepTimerDoors(w, doors, 2, () => true);
+    expect(w.get(43, 18)).toBe(T.TDOOR_OPEN);
+    stepTimerDoors(w, doors, 1, () => false);
+    expect(w.get(43, 18)).toBe(T.TDOOR);
+    expect(doors.size).toBe(0);
   });
 });

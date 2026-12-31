@@ -36,7 +36,7 @@ import { AIM_ASSIST, pickTarget, type AimTarget } from './aimassist';
 import { blastPush } from './blastjump';
 import { blastBreaks } from './blastreach';
 import { stepRide, zipOffer, type Ride } from './zipline';
-import { pressSignals, stepSignals, toggleSwitch, strapVictims, STRAP_DMG } from './signal';
+import { pressSignals, stepSignals, toggleSwitch, strapVictims, STRAP_DMG, stepTimerDoors } from './signal';
 import { CHARGE, igniteWithin, pressPlates, stepFuses, type Fuse } from './charges';
 import { COLLAPSE, isCollapseDepth, pickCollapse, stepCollapse, type CollapseWarn } from './collapse';
 import { FALL, FALLS, disturb, stepFalling, stepPour, type PourMeter, type FallBody, type FallWarn } from './falling';
@@ -548,6 +548,8 @@ export class Game {
   fuses: Fuse[] = [];
   /** Lit signal lamps: cell index -> seconds of glow left. */
   signals = new Map<number, number>();
+  /** Open timer doors: cell index -> seconds until they shut. */
+  tdoors = new Map<number, number>();
   /** Wall switches that are on (cell indices); not saved. */
   switchesOn = new Set<number>();
   /** A cone that is rumbling before it erupts (t counts up to ERUPT.rumbleT), or null. */
@@ -1447,6 +1449,7 @@ export class Game {
     this.lavaBombs = [];
     this.fuses = [];
     this.signals.clear();
+    this.tdoors.clear();
     this.switchesOn.clear();
     this.rumble = null;
     this.eruptCd = 12;
@@ -1719,11 +1722,18 @@ export class Game {
     this.meteors = keep;
   }
 
-  /** Cinder cones near the player rumble, then lob lava bombs that burn and splash where they land. */
+  /** True when the player or a ground enemy overlaps tile (x, y). */
+  private bodyTouches(x: number, y: number): boolean {
+    const hit = (bx: number, by: number, hw: number, h: number) => bx + hw > x && bx - hw < x + 1 && by > y && by - h < y + 1;
+    if (hit(this.body.x, this.body.y, HALF_W, 1.8)) return true;
+    return this.enemies.some((e) => e.hp > 0 && hit(e.x, e.y, ENEMIES[e.kind].halfW, ENEMIES[e.kind].h));
+  }
+
   /** Lit charges burn down and go off; each blast lights any charge next to it (chain reaction). */
   private stepCharges(dt: number): void {
     this.tripCharges();
-    pressSignals(this.world, this.signals, this.body.x, this.body.y, HALF_W, 1.8);
+    pressSignals(this.world, this.signals, this.body.x, this.body.y, HALF_W, 1.8, this.tdoors);
+    if (this.tdoors.size > 0) stepTimerDoors(this.world, this.tdoors, dt, (x, y) => this.bodyTouches(x, y));
     if (this.signals.size > 0) {
       for (const e of strapVictims(this.world, this.signals, this.enemies, (en) => ENEMIES[en.kind].halfW)) {
         if (ENEMIES[e.kind].flying) continue;
@@ -1751,7 +1761,7 @@ export class Game {
         if (this.world.get(tx, ty) === T.CHARGE) igniteWithin(this.world, this.fuses, tx + 0.5, ty + 0.5, 0.4);
       }
       pressPlates(this.world, this.fuses, e.x, e.y, d.halfW, d.h);
-      pressSignals(this.world, this.signals, e.x, e.y, d.halfW, d.h);
+      pressSignals(this.world, this.signals, e.x, e.y, d.halfW, d.h, this.tdoors);
     }
   }
 

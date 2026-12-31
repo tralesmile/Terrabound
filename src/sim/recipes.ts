@@ -48,6 +48,7 @@ export const RECIPES: Recipe[] = [
   { id: 'potplant', name: 'Potted plant x1', out: 'potplant', qty: 1, cost: { rust: 1, biomass: 2 } },
   { id: 'signal', name: 'Signal lamp x2 (flares when a plate nearby is stepped on)', out: 'signal', qty: 2, cost: { iron_scrap: 1, copper_wire: 1, crystal: 1 } },
   { id: 'strap', name: 'Snap trap x1 (springs shut when a plate nearby is stepped on)', out: 'strap', qty: 1, cost: { iron_scrap: 3, copper_wire: 1 } },
+  { id: 'tdoor', name: 'Timer door x1 (opens when a plate nearby is stepped on, then closes)', out: 'tdoor', qty: 1, cost: { iron_scrap: 2, copper_wire: 1 } },
   { id: 'sgate', name: 'Signal gate x1 (a wall switch opens and closes it)', out: 'sgate', qty: 1, cost: { iron_scrap: 2, copper_wire: 1 } },
   { id: 'switch', name: 'Wall switch x1 (tap to latch nearby signal lamps on or off)', out: 'switch', qty: 1, cost: { iron_scrap: 1, copper_wire: 1 } },
   { id: 'shelf', name: 'Wall shelf x2 (decor: a room comfort point)', out: 'shelf', qty: 2, cost: { rust: 2, crystal: 1 } },

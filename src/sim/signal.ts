@@ -19,14 +19,20 @@ interface Reader {
 }
 
 /** Light every signal lamp within the plate reach of (px, py). Returns how many were lit. */
-export function lightSignals(world: Reader, lit: Map<number, number>, px: number, py: number): number {
+export function lightSignals(world: Reader, lit: Map<number, number>, px: number, py: number, doors?: Map<number, number>): number {
   let n = 0;
   const r = CHARGE.plateReach;
   for (let ty = Math.floor(py - r); ty <= Math.ceil(py + r); ty++) {
     for (let tx = Math.floor(px - r); tx <= Math.ceil(px + r); tx++) {
       const g = world.get(tx, ty);
-      if (g !== T.SIGNAL && g !== T.STRAP) continue;
+      if (g !== T.SIGNAL && g !== T.STRAP && g !== T.TDOOR && g !== T.TDOOR_OPEN) continue;
       if (Math.hypot(tx + 0.5 - px, ty + 0.5 - py) > r) continue;
+      if (g === T.TDOOR || g === T.TDOOR_OPEN) {
+        if (!doors) continue;
+        world.set(tx, ty, T.TDOOR_OPEN);
+        doors.set(ty * world.w + tx, TDOOR_OPEN_S);
+        continue;
+      }
       if (lit.size >= SIGNAL.max && !lit.has(ty * world.w + tx)) return n;
       lit.set(ty * world.w + tx, SIGNAL.glow);
       n++;
@@ -36,14 +42,35 @@ export function lightSignals(world: Reader, lit: Map<number, number>, px: number
 }
 
 /** Plates under a body box; lights signal lamps near each one pressed. Returns lamps lit. */
-export function pressSignals(world: Reader, lit: Map<number, number>, x: number, y: number, halfW: number, h: number): number {
+export function pressSignals(world: Reader, lit: Map<number, number>, x: number, y: number, halfW: number, h: number, doors?: Map<number, number>): number {
   let n = 0;
   for (let ty = Math.floor(y - h); ty <= Math.floor(y); ty++) {
     for (let tx = Math.floor(x - halfW); tx <= Math.floor(x + halfW); tx++) {
-      if (world.get(tx, ty) === T.PLATE) n += lightSignals(world, lit, tx + 0.5, ty + 0.5);
+      if (world.get(tx, ty) === T.PLATE) n += lightSignals(world, lit, tx + 0.5, ty + 0.5, doors);
     }
   }
   return n;
+}
+
+/** Seconds a timer door stays open after a plate press. */
+export const TDOOR_OPEN_S = 4;
+
+/** Count down open timer doors and shut them; a door with a body in it waits (never traps anyone). */
+export function stepTimerDoors(world: Reader, doors: Map<number, number>, dt: number, occupied: (x: number, y: number) => boolean): void {
+  for (const [k, t] of doors) {
+    const x = k % world.w;
+    const y = Math.floor(k / world.w);
+    if (world.get(x, y) !== T.TDOOR_OPEN) {
+      doors.delete(k);
+      continue;
+    }
+    if (t - dt > 0) doors.set(k, t - dt);
+    else if (occupied(x, y)) doors.set(k, 0.25);
+    else {
+      world.set(x, y, T.TDOOR);
+      doors.delete(k);
+    }
+  }
 }
 
 /** Damage of one snap-trap bite. */
