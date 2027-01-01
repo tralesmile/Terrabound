@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { World } from '../src/sim/world';
 import { T, TILES, ITEMS, PLACEABLE } from '../src/sim/tiles';
-import { pressSignals, stepSignals, toggleSwitch, strapVictims, stepTimerDoors, SIGNAL } from '../src/sim/signal';
+import { pressSignals, stepSignals, toggleSwitch, strapVictims, stepTimerDoors, SIGNAL, TDOOR_OPEN_S } from '../src/sim/signal';
 import { BASE_KEEP } from '../src/sim/base';
 import { recipeById } from '../src/sim/recipes';
 import { iconDef } from '../src/render/icons';
@@ -171,5 +171,11 @@ describe('plate press feedback', () => {
     expect(down.has(19 * 100 + 40)).toBe(true);
     stepSignals(down, 0.5);
     expect(down.size).toBe(0);
+  });
+});
+
+describe('timer door countdown constant', () => {
+  it('is positive so the renderer bar fraction stays in 0..1', () => {
+    expect(TDOOR_OPEN_S).toBeGreaterThan(0);
   });
 });

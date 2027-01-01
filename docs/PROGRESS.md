@@ -2000,3 +2000,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more wiring polish (door/gate open flash), then other backlog lines.
 
 **Known issues:** full check ~10 min; run in background.
+
+## 2027-01-01 Scheduled run 201
+
+**Done:** Open timer door draws a draining countdown bar (green, orange under 30%); renderer reads `game.tdoors`. Test added in `tests/signal.test.ts`. No save change. No review or research (lean; Friday).
+
+**Next:** more wiring polish (gate open flash), then other backlog lines.
+
+**Known issues:** full check ~9 min. Fresh clone: `git fetch && git checkout -B dev origin/dev`.

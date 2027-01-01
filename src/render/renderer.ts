@@ -1,3 +1,4 @@
+import { TDOOR_OPEN_S } from '../sim/signal';
 import { SPIRE_MAX, SPIRE_SPACING, drawSpire, spireAt } from './spires';
 import { clumpPieces } from './clumpfx';
 import { aoRects } from './ao';
@@ -539,6 +540,7 @@ export class Renderer {
     this.turretsOn = game.power.ratio > 0;
     this.signalsLit = game.signals;
     this.platesDown = game.platesDown;
+    this.tdoors = game.tdoors;
     this.switchesOn = game.switchesOn;
     this.trophies = game.wardens;
     this.trophiesShown = 0;
@@ -1619,6 +1621,15 @@ export class Renderer {
       ctx.fillRect(dx + ts * 0.44, dy + ts * 0.72 + sink, ts * 0.12, ts * 0.06);
       return;
     }
+    if (t === T.TDOOR_OPEN) {
+      this.drawBack(ctx, world, tx, ty, dx, dy, ts);
+      const left = Math.min(1, (this.tdoors.get(ty * world.w + tx) ?? 0) / TDOOR_OPEN_S);
+      ctx.fillStyle = '#3a4a2a';
+      ctx.fillRect(dx, dy, ts * 0.14, ts);
+      ctx.fillStyle = left > 0.3 ? '#8fe86a' : '#ff8a4a';
+      ctx.fillRect(dx + ts * 0.02, dy + ts * (1 - left), ts * 0.1, ts * left);
+      return;
+    }
     if (t === T.SPIKES) {
       this.drawBack(ctx, world, tx, ty, dx, dy, ts);
       this.drawSpikes(ctx, dx, dy, ts);
@@ -2573,6 +2584,7 @@ export class Renderer {
   private turretsOn = false;
   private signalsLit: ReadonlyMap<number, number> = new Map();
   private platesDown: ReadonlyMap<number, number> = new Map();
+  private tdoors: ReadonlyMap<number, number> = new Map();
   private switchesOn: ReadonlySet<number> = new Set();
   private machinesOn = false;
   private minersOn = false;
