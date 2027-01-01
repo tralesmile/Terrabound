@@ -1630,6 +1630,17 @@ export class Renderer {
       ctx.fillRect(dx + ts * 0.02, dy + ts * (1 - left), ts * 0.1, ts * left);
       return;
     }
+    if (t === T.SGATE || t === T.SGATE_OPEN) {
+      const open = t === T.SGATE_OPEN;
+      this.drawBack(ctx, world, tx, ty, dx, dy, ts);
+      ctx.fillStyle = open ? '#3a4a2a' : '#5a6a7a';
+      ctx.fillRect(dx, dy, ts * 0.14, ts);
+      ctx.fillRect(dx + ts * 0.86, dy, ts * 0.14, ts);
+      if (!open) for (let i = 0; i < 3; i++) ctx.fillRect(dx + ts * (0.2 + i * 0.25), dy, ts * 0.12, ts);
+      ctx.fillStyle = open ? '#8fe86a' : '#ff5a2a';
+      ctx.fillRect(dx + ts * 0.42, dy + ts * 0.42, ts * 0.16, ts * 0.16);
+      return;
+    }
     if (t === T.SPIKES) {
       this.drawBack(ctx, world, tx, ty, dx, dy, ts);
       this.drawSpikes(ctx, dx, dy, ts);

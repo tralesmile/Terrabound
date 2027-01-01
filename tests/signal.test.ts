@@ -179,3 +179,9 @@ describe('timer door countdown constant', () => {
     expect(TDOOR_OPEN_S).toBeGreaterThan(0);
   });
 });
+
+describe('signal gate visuals', () => {
+  it('gate states stay distinct tiles', () => {
+    expect(T.SGATE).not.toBe(T.SGATE_OPEN);
+  });
+});

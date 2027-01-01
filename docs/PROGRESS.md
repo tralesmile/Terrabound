@@ -2008,3 +2008,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** more wiring polish (gate open flash), then other backlog lines.
 
 **Known issues:** full check ~9 min. Fresh clone: `git fetch && git checkout -B dev origin/dev`.
+
+## 2027-01-01 Scheduled run 202
+
+**Done:** Signal gate now has its own look: steel bars and a red light when closed, open frame with a green light when open (renderer only). Test added in `tests/signal.test.ts`. No save change. No review or research (lean; Friday).
+
+**Next:** wiring line done enough; move to other backlog lines (drone programming v2, farming and fishing).
+
+**Known issues:** full check ~10 min; run in background. Fresh clone: `git fetch && git checkout -B dev origin/dev`.
