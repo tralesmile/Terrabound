@@ -2016,3 +2016,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** wiring line done enough; move to other backlog lines (drone programming v2, farming and fishing).
 
 **Known issues:** full check ~10 min; run in background. Fresh clone: `git fetch && git checkout -B dev origin/dev`.
+
+## 2027-01-01 Scheduled run 203
+
+**Done:** Drone rules gained three conditions: "it is day", "pack 90% full", "battery < 30%" (`drones.ts`, `ruleFacts` in game). Rules are stored as strings, so no save change. Test added in `tests/dronerules.test.ts`. No review or research (lean; Friday).
+
+**Next:** drone programming v2 remainder (more actions, path visualisation, blueprints), then farming and fishing.
+
+**Known issues:** full check ~10 min; run in background.

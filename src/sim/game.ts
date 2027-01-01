@@ -2012,7 +2012,7 @@ export class Game {
   }
 
   /** What drone rule conditions see this frame. */
-  ruleFacts(): { night: boolean; enemy: boolean; packHalf: boolean; hpLow: boolean; deep: boolean; raid: boolean } {
+  ruleFacts(): { night: boolean; enemy: boolean; packHalf: boolean; hpLow: boolean; deep: boolean; raid: boolean; day: boolean; packFull: boolean; batLow: boolean } {
     const b = this.body;
     let haul = 0;
     for (const k in this.carried) if (!ITEMS[k as ItemId].kit) haul += this.carried[k as ItemId] ?? 0;
@@ -2023,6 +2023,9 @@ export class Game {
       hpLow: this.hp < this.derived.maxHp * HP_LOW,
       deep: this.depth >= DEEP_AT,
       raid: this.raid !== null,
+      day: !isNight(this.time),
+      packFull: haul * 10 >= this.derived.packCap * 9,
+      batLow: this.battery < this.derived.maxBattery * 0.3,
     };
   }
 

@@ -140,3 +140,14 @@ describe('save v13 drone rules', () => {
     expect(() => parseSave(JSON.stringify({ ...defaultSave(), droneRules: [1, 2] }))).not.toThrow();
   });
 });
+
+describe('drone rules v2 conditions', () => {
+  it('day, pack_full and bat_low read their facts and survive sanitize', () => {
+    expect(actingRole('miner', [{ when: 'day', then: 'guard' }], { ...NONE, day: true })).toBe('guard');
+    expect(actingRole('miner', [{ when: 'pack_full', then: 'hauler' }], { ...NONE, packFull: true })).toBe('hauler');
+    expect(actingRole('miner', [{ when: 'bat_low', then: 'home' }], NONE)).toBe('miner');
+    expect(actingRole('miner', [{ when: 'bat_low', then: 'home' }], { ...NONE, batLow: true })).toBe('home');
+    expect(sanitizeRules([{ when: 'bat_low', then: 'home' }])).toHaveLength(1);
+    expect(RULE_CONDS).toContain('day');
+  });
+});
