@@ -157,3 +157,13 @@ describe('drone rules v2 conditions', () => {
     expect(sanitizeRules([{ when: 'shallow', then: 'home' }])).toHaveLength(1);
   });
 });
+
+describe('drone rules v2 more opposites', () => {
+  it('healthy and pack_light mirror hp_low and pack_half', () => {
+    expect(actingRole('miner', [{ when: 'healthy', then: 'guard' }], NONE)).toBe('guard');
+    expect(actingRole('miner', [{ when: 'healthy', then: 'guard' }], { ...NONE, hpLow: true })).toBe('miner');
+    expect(actingRole('guard', [{ when: 'pack_light', then: 'miner' }], NONE)).toBe('miner');
+    expect(actingRole('guard', [{ when: 'pack_light', then: 'miner' }], { ...NONE, packHalf: true })).toBe('guard');
+    expect(sanitizeRules([{ when: 'healthy', then: 'home' }, { when: 'pack_light', then: 'home' }])).toHaveLength(2);
+  });
+});
