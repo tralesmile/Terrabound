@@ -150,4 +150,10 @@ describe('drone rules v2 conditions', () => {
     expect(sanitizeRules([{ when: 'bat_low', then: 'home' }])).toHaveLength(1);
     expect(RULE_CONDS).toContain('day');
   });
+  it('calm and shallow are the opposites of enemy and deep', () => {
+    expect(actingRole('guard', [{ when: 'calm', then: 'miner' }], NONE)).toBe('miner');
+    expect(actingRole('guard', [{ when: 'calm', then: 'miner' }], { ...NONE, enemy: true })).toBe('guard');
+    expect(actingRole('guard', [{ when: 'shallow', then: 'hauler' }], { ...NONE, deep: true })).toBe('guard');
+    expect(sanitizeRules([{ when: 'shallow', then: 'home' }])).toHaveLength(1);
+  });
 });

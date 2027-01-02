@@ -2024,3 +2024,11 @@ GitHub Pages is enabled by the owner and the web build is live at https://trales
 **Next:** drone programming v2 remainder (more actions, path visualisation, blueprints), then farming and fishing.
 
 **Known issues:** full check ~10 min; run in background.
+
+## 2027-01-02 Scheduled run 204
+
+**Done:** Two more drone rule conditions: "no enemy near me" (calm) and "above 60 m" (shallow), `drones.ts`; test in `tests/dronerules.test.ts`. No save change (rules are strings). No review or research (lean; Saturday).
+
+**Next:** drone programming v2 remainder (more actions, path visualisation, blueprints), then farming and fishing.
+
+**Known issues:** full check ~10 min; run in background. Fresh clone: `git fetch && git checkout -B dev origin/dev`.

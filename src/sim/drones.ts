@@ -27,14 +27,14 @@ export const ROLE_INFO: Record<DroneRole, { name: string; color: string; desc: s
  * Drone rules (slice 2): up to RULE_MAX "IF condition THEN action" lines per bay, checked top to
  * bottom; the first true one decides what the drone does right now, otherwise it does its role.
  */
-export type RuleCond = 'night' | 'enemy' | 'pack_half' | 'hp_low' | 'deep' | 'raid' | 'day' | 'pack_full' | 'bat_low';
+export type RuleCond = 'night' | 'enemy' | 'pack_half' | 'hp_low' | 'deep' | 'raid' | 'day' | 'pack_full' | 'bat_low' | 'calm' | 'shallow';
 export type RuleAct = 'miner' | 'guard' | 'hauler' | 'repair' | 'home';
 export interface DroneRule {
   when: RuleCond;
   then: RuleAct;
 }
 export const RULE_MAX = 3;
-export const RULE_CONDS: readonly RuleCond[] = ['night', 'enemy', 'pack_half', 'hp_low', 'deep', 'raid', 'day', 'pack_full', 'bat_low'];
+export const RULE_CONDS: readonly RuleCond[] = ['night', 'enemy', 'pack_half', 'hp_low', 'deep', 'raid', 'day', 'pack_full', 'bat_low', 'calm', 'shallow'];
 export const RULE_ACTS: readonly RuleAct[] = ['guard', 'repair', 'hauler', 'miner', 'home'];
 export const COND_INFO: Record<RuleCond, string> = {
   night: 'it is night',
@@ -46,6 +46,8 @@ export const COND_INFO: Record<RuleCond, string> = {
   day: 'it is day',
   pack_full: 'pack 90% full',
   bat_low: 'battery < 30%',
+  calm: 'no enemy near me',
+  shallow: 'above 60 m',
 };
 export const ACT_INFO: Record<RuleAct, { name: string; color: string }> = {
   miner: { name: 'mine', color: '#ffb03a' },
@@ -102,6 +104,10 @@ export function condTrue(c: RuleCond, f: RuleFacts): boolean {
       return f.packFull === true;
     case 'bat_low':
       return f.batLow === true;
+    case 'calm':
+      return !f.enemy;
+    case 'shallow':
+      return !f.deep;
   }
 }
 
